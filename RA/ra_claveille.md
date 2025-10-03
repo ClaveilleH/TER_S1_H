@@ -1,0 +1,9 @@
+## Jour 1 :
+
+    J'ai lu les premieres pages du livre Maze for programmers de Jamis Buck.
+    J'ai aussi lu l'article Wikipedia sur les algorithmes de generation de labyrinthe : https://en.wikipedia.org/wiki/Maze_generation_algorithm
+    J'ai enfin consulte le site https://professor-l.github.io/mazes/
+    Puis
+    On a commence a implementer l'algorithme de recursive backtracker en Python.
+
+## 
