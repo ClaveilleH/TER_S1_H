@@ -1,1 +1,5 @@
 # TER_S1_H
+
+CUVILLIEZ Fiona
+FRELAT Jade
+CLAVEILLE Hugo
