@@ -6,4 +6,4 @@
     Puis
     On a commence a implementer l'algorithme de recursive backtracker en Python.
 
-## 
+On est donc parti sur l'algo de backtracking afin de générer un labyrinthe parfait
