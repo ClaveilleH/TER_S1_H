@@ -1,0 +1,2 @@
+Jour 1 :
+    Dans un premier temps, nous avons crée le github. J'ai pris connaissance des modalités du projet. Egalement, j'ai lu le livre Mazes for programmers de Jamis Buck. Puis nous avons commencé à implémenter un prototype de génération de labyrinthe.
