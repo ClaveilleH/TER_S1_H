@@ -108,21 +108,22 @@ def remplie_case(i, j, cell, startX, startY, cell_size):
     turtle.goto(startX + i * cell_size + 1, startY - j * cell_size - 1)
     # print(cell)
     count = cell.count('0')
+    colors = ["blue", "yellow", "green", "orange", "red"]
     if count == 0:
-        turtle.fillcolor("green")
-        turtle.pencolor("green")
+        turtle.fillcolor(colors[0])
+        turtle.pencolor(colors[0])
     elif count == 1:
-        turtle.fillcolor("blue")
-        turtle.pencolor("blue")
+        turtle.fillcolor(colors[1])
+        turtle.pencolor(colors[1])
     elif count == 2:
-        turtle.fillcolor("yellow")
-        turtle.pencolor("yellow")
+        turtle.fillcolor(colors[2])
+        turtle.pencolor(colors[2])
     elif count == 3:
-        turtle.fillcolor("orange")
-        turtle.pencolor("orange")
+        turtle.fillcolor(colors[3])
+        turtle.pencolor(colors[3])
     else:
-        turtle.fillcolor("red")
-        turtle.pencolor("red")
+        turtle.fillcolor(colors[4])
+        turtle.pencolor(colors[4])
 
     turtle.pendown()
     turtle.begin_fill()
