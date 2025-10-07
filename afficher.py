@@ -265,7 +265,7 @@ class Game():
     
     def main_loop(self):
         self.new_maze()
-        self.test_veracite()
+        # self.test_veracite()
         while self.run:
             for event in pygame.event.get():
                 if event.type == QUIT:
@@ -305,10 +305,10 @@ def main(func=None):
 
 
 if __name__ == "__main__":
-    import jade
-    mase = jade.create_maze(20, 20)
+    import maze
+    # maze = maze.create_maze(20, 20)
 
-    main(jade.create_maze)
+    main(maze.create_maze)
 
 
 
