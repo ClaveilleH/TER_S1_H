@@ -114,7 +114,13 @@ def get_sample_data():
         ['1011', '0010', '1110', '0111', '0111']
     ]
 
-def draw_maze(screen, maze, tailleX, tailleY, margin=20, color=False, text=False):
+def get_sample_maze_dict():
+    """Retourne un dictionnaire de labyrinthe d'exemple."""
+    return {
+        
+    }
+
+def draw_maze(screen: pygame.Surface, maze: dict, tailleX: int, tailleY: int, margin:int=20, color:bool=False, text:bool=False):
     cell_width = (SCREEN_WIDTH - margin*2 - RESERVED_SPACE) // tailleX
     cell_height = (SCREEN_HEIGHT - margin*2) // tailleY
     cell_size = min(cell_width, cell_height)
@@ -123,14 +129,14 @@ def draw_maze(screen, maze, tailleX, tailleY, margin=20, color=False, text=False
     font = pygame.font.SysFont("Arial", fontSize)
 
     # print(f"tailleX: {tailleX}, tailleY: {tailleY}, cell_size: {cell_size}")
-    for j in range(tailleY):
-        for i in range(tailleX):
-            cell = maze[j][i]
+    for i in range(tailleX):
+        for j in range(tailleY):
+            # cell = maze[i][j]
             x = margin + i * cell_size
             y = margin + j * cell_size
             if color:
                 # colors = ["blue", "yellow", "green", "orange", "red"]
-                count = cell.count('1')
+                count = len(maze[i][j])
                 pygame.draw.rect(screen, (200, 200, 255), (x, y, cell_size, cell_size))
                 if count == 1:
                     pygame.draw.rect(screen, (100, 100, 255), (x, y, cell_size, cell_size))
@@ -144,38 +150,51 @@ def draw_maze(screen, maze, tailleX, tailleY, margin=20, color=False, text=False
                     pass
             
             if text:
-                txt = f"({j},{i})"
+                txt = f"({i},{j})"
                 text_surf = font.render(txt, True, (0, 0, 0))
                 screen.blit(text_surf, (margin + i * cell_size + 5, margin + j * cell_size + 5))
 
-            if cell[0] == '1':  # Mur en haut
-                pygame.draw.line(screen, (0, 0, 0), (x, y), (x + cell_size, y), 2)
-            if cell[1] == '1':  # Mur à droite
+            # if (i, j) == (1, 0):
+            #     print(f"Case ({i}, {j}) connections: {maze.get((i, j), [])}")
+            #     print((i, j+1) == maze.get((i, j))[0])
+            #     print(not (i, j+1) in maze.get((i, j), []))
+            if not (i+1, j) in maze.get((i, j), []): # pas de connexion à droite
                 pygame.draw.line(screen, (0, 0, 0), (x + cell_size, y), (x + cell_size, y + cell_size), 2)
-            if cell[2] == '1':  # Mur en bas
-                pygame.draw.line(screen, (0, 0, 0), (x + cell_size, y + cell_size), (x, y + cell_size), 2)
-            if cell[3] == '1':  # Mur à gauche
-                pygame.draw.line(screen, (0, 0, 0), (x, y + cell_size), (x, y), 2)
+            if not (i-1, j) in maze.get((i, j), []): # pas de connexion à gauche
+                pygame.draw.line(screen, (0, 0, 0), (x, y), (x, y + cell_size), 2)
+            if not (i, j+1) in maze.get((i, j), []): # pas de connexion en bas
+                pygame.draw.line(screen, (0, 0, 0), (x, y + cell_size), (x + cell_size, y + cell_size), 2)
+            if not (i, j-1) in maze.get((i, j), []): # pas de connexion en haut
+                pygame.draw.line(screen, (0, 0, 0), (x, y), (x + cell_size, y), 2)
+
+            # if cell[0] == '1':  # Mur en haut
+            #     pygame.draw.line(screen, (0, 0, 0), (x, y), (x + cell_size, y), 2)
+            # if cell[1] == '1':  # Mur à droite
+            #     pygame.draw.line(screen, (0, 0, 0), (x + cell_size, y), (x + cell_size, y + cell_size), 2)
+            # if cell[2] == '1':  # Mur en bas
+            #     pygame.draw.line(screen, (0, 0, 0), (x + cell_size, y + cell_size), (x, y + cell_size), 2)
+            # if cell[3] == '1':  # Mur à gauche
+            #     pygame.draw.line(screen, (0, 0, 0), (x, y + cell_size), (x, y), 2)
     
-def convert_maze_to_cells(maze_dict, taillex, tailley):
-    """Convertit un dictionnaire de labyrinthe en format de cellules avec murs."""
-    cells = []
-    for j in range(tailley):
-        row = []
-        for i in range(taillex):
-            #        N    E    S    W
-            cell = ['1', '1', '1', '1']  # [top, right, bottom, left]
-            if (j, i+1) in maze_dict.get((j, i), []):
-                cell[1] = '0'  # Pas de mur à droite
-            if (j, i-1) in maze_dict.get((j, i), []):
-                cell[3] = '0'  # Pas de mur à gauche
-            if (j+1, i) in maze_dict.get((j, i), []):
-                cell[2] = '0'  # Pas de mur en bas
-            if (j-1, i) in maze_dict.get((j, i), []):
-                cell[0] = '0'  # Pas de mur en haut
-            row.append(''.join(cell))
-        cells.append(row)
-    return cells
+# def convert_maze_to_cells(maze_dict, taillex, tailley):
+#     """Convertit un dictionnaire de labyrinthe en format de cellules avec murs."""
+#     cells = []
+#     for j in range(tailley):
+#         row = []
+#         for i in range(taillex):
+#             #        N    E    S    W
+#             cell = ['1', '1', '1', '1']  # [top, right, bottom, left]
+#             if (j, i+1) in maze_dict.get((j, i), []):
+#                 cell[1] = '0'  # Pas de mur à droite
+#             if (j, i-1) in maze_dict.get((j, i), []):
+#                 cell[3] = '0'  # Pas de mur à gauche
+#             if (j+1, i) in maze_dict.get((j, i), []):
+#                 cell[2] = '0'  # Pas de mur en bas
+#             if (j-1, i) in maze_dict.get((j, i), []):
+#                 cell[0] = '0'  # Pas de mur en haut
+#             row.append(''.join(cell))
+#         cells.append(row)
+#     return cells
 
 def nul():
     pass
@@ -194,7 +213,7 @@ class Game():
         self.newSizeX = self.tailleX
         self.newSizeY = self.tailleY
         self.maze = {}
-        self.cells = convert_maze_to_cells(self.maze, self.tailleX, self.tailleY)
+        # self.cells = convert_maze_to_cells(self.maze, self.tailleX, self.tailleY)
         # self.cells = get_sample_data()
         # self.tailleX, self.tailleY = len(self.cells[0]), len(self.cells)
         inputbox_width = 140
@@ -238,34 +257,46 @@ class Game():
                 self.tailleX, self.tailleY = self.newSizeX, self.newSizeY
             # print(f"Generating new maze : size {self.tailleX}x{self.tailleY}...")
             self.maze = self.gen_func(self.tailleX, self.tailleY)
-            self.cells = convert_maze_to_cells(self.maze, self.tailleX, self.tailleY)
+            # self.cells = convert_maze_to_cells(self.maze, self.tailleX, self.tailleY)
             # print("New maze generated.")
         else:
             print("No generation function provided.")
 
     def test_veracite(self):
-        dico = {(0, 0): [(1, 0)],
-            (0, 1): [(1, 1)],
-            (0, 2): [],
-            (1, 0): [(0, 0), (2, 0)],
-            (1, 1): [(0, 1), (1, 2), (2, 1)],
-            (1, 2): [(1, 1), (2, 2)],
-            (2, 0): [(1, 0), (2, 1)],
-            (2, 1): [(2, 0), (1, 1)],
-            (2, 2): [(1, 2)]
-        }
+        # dico = {(0, 0): [(1, 0)],
+        #     (0, 1): [(1, 1)],
+        #     (0, 2): [],
+        #     (1, 0): [(0, 0), (2, 0)],
+        #     (1, 1): [(0, 1), (1, 2), (2, 1)],
+        #     (1, 2): [(1, 1), (2, 2)],
+        #     (2, 0): [(1, 0), (2, 1)],
+        #     (2, 1): [(2, 0), (1, 1)],
+        #     (2, 2): [(1, 2)]
+        # }
 
-        self.cells = convert_maze_to_cells(dico, 3, 3)
+        dico = {
+            (0, 0): [(0, 1)],
+            (0, 1): [(0, 0), (0, 2)],
+            (0, 2): [(0, 1), (1, 2)],
+            (1, 0): [(1, 1)],
+            (1, 1): [(1, 2), (2, 1), (1, 0)],
+            (1, 2): [(0, 2), (1, 1)],
+            (2, 0): [],
+            (2, 1): [(1, 1), (2, 2)],
+            (2, 2): [(2, 1)]
+        }
+        self.maze = dico
+        # self.cells = convert_maze_to_cells(dico, 3, 3)
         self.tailleX, self.tailleY = 3, 3
 
-        for row in self.cells:
-            print(row)
+        # for row in self.cells:
+        #     print(row)
 
 
     
     def main_loop(self):
         self.new_maze()
-        # self.test_veracite()
+        self.test_veracite()
         while self.run:
             for event in pygame.event.get():
                 if event.type == QUIT:
@@ -281,9 +312,10 @@ class Game():
 
             self.screen.fill((255, 255, 255))  # Fill the screen with white
 
-            if self.cells:
+            # if self.cells:
+            if self.maze:
                 # print("Drawing maze...")
-                draw_maze(self.screen, self.cells, self.tailleX, self.tailleY, color=self.toggle_btn_color.state, text=self.toggle_btn_pos.state)
+                draw_maze(self.screen, self.maze, self.tailleX, self.tailleY, color=self.toggle_btn_color.state, text=self.toggle_btn_pos.state)
             self.btn_generer.draw(self.screen)
             self.toggle_btn_color.draw(self.screen)
             self.toggle_btn_pos.draw(self.screen)

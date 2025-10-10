@@ -11,7 +11,7 @@ def create_maze(width, height): #generer un labyrinthe avec l'algorithme de back
         unvisited_neighbors = [
             (nx, ny) for (nx, ny) in neighbors
             if 0 <= nx < width and 0 <= ny < height and (nx, ny) not in visited
-        ]
+        ] # ajoute les voisins si ils sont dans la grille et pas encore visités
         if unvisited_neighbors:
             new_cell = random.choice(unvisited_neighbors)
             visited.append(new_cell)
@@ -105,7 +105,7 @@ def create_ghost_home_maze(maze): # ajouter la maison des fantomes au milieu du 
     width_maze = max(x for x, y in maze.keys())  + 1
     height_maze = max(y for x, y in maze.keys()) + 1
     centerx = 0
-    centery = height_maze // 2
+    centery = 3
     width_home = (width_maze // 5)  if width_maze // 5 % 2 == 0 else (width_maze // 5+1) #arbitraire
     height_home = height_maze // 5 #arbitraire
     top_left_x = 0
@@ -126,3 +126,26 @@ def create_pacman_maze(taillex, tailley): # creer un labyrinthe pacman
     maze = create_ghost_home_maze(maze)
     maze = create_mirror_maze(maze)
     return maze
+
+def test_function(tailleX, tailleY):
+    m = create_maze(tailleX, tailleY)
+    print(m)
+    return m
+
+
+if __name__ == "__main__":
+    if True:
+        import afficher
+        import test
+        def create_maze_function(x, y):
+            return test.convert_jade_jsp_pk_tu_mets_des_positions_negatives(create_pacman_maze(x, y))
+        
+        # game = afficher.Game(create_maze_function)
+        game = afficher.Game(test_function)
+        game.set_newSize(3, 3)
+        print(type(game))
+        game.main_loop()
+    else:
+        m = create_maze(5, 5)
+        print("Maze 5x5:")
+        print(m)
