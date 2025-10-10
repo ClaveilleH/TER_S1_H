@@ -105,33 +105,40 @@ def miroir ( listeA, width, impair ) : # rajouter si width impair
     maze = {}
     if impair :
         for (x,y), voisins in listeA.items():
+            maze[(x,y)] = list(voisins) #cellule d'origine
+
             if (x,y) == (width -1,y) : 
-                maze[(x,y)] = list(voisins) #cellule d'origine
                 maze[(x,y)].append((x+1,y)) #cellule d'origine
-                maze[(x+1,y)].append((x,y)) #cellule d'origine
+                # maze[(x+1,y)].append((x,y)) #cellule d'origine
+                maze.setdefault((x+1,y), []).append((x,y))
 
             else :
-                maze[(x,y)] = list(voisins) #cellule d'origine
+                # maze[(x,y)] = list(voisins) #cellule d'origine
                 voisinsMiroirs = []
                 if x == (width - 1) : 
                     voisinsMiroirs.append((x,y))
                     maze[(x,y)].append((2 * width - 2 - x,  y ))
                 for (vx, vy) in voisins:
                     voisinsMiroirs.append((2 * width - 2 - vx, vy))
-                maze[(2 * width - 2 - x,  y )] = voisinsMiroirs
+                # maze[(2 * width - 2 - x,  y )] = voisinsMiroirs
+                maze.setdefault((2 * width - 2 - x,  y ), []).extend(voisinsMiroirs)
             
     else : #pair
         for (x,y), voisins in listeA.items():
             if (x,y) != (width-1,y) : 
                 maze[(x,y)] = list(voisins) #cellule d'origine
                 voisinsMiroirs = []
-                if x == (width - 1) : 
+                if x == (width - 1) : #si la cellule est dans la derniere colonne
                     voisinsMiroirs.append((x,y))
                     maze[(x,y)].append((2 * width - 3 - x,  y ))
                 for (vx, vy) in voisins:
                     voisinsMiroirs.append((2 * width - 3 - vx, vy))
                 maze[(2 * width - 3 - x,  y )] = voisinsMiroirs
-
+                for voisin in voisinsMiroirs :
+                    if voisin not in maze :
+                        maze[voisin] = []
+                    if (2 * width - 3 - x,  y ) not in maze[voisin] :
+                        maze[voisin].append((2 * width - 3 - x,  y ))
     return maze
         
 

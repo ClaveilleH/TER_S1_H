@@ -1,9 +1,9 @@
 from maze import *
 
 
-def miroir_impair_to_pair(maze, tailleX, tailleY):
+def miroir_impair_to_impair(maze, tailleX, tailleY):
     """
-    copie les x-1 premieres colonnes du labyrinthe et les colle en miroir en ecrasant la derniere colonne
+    copie les x-1 premieres colonnes du labyrinthe et les colle en miroir
     tailleX et tailleY sont les dimensions de la liste d'adjacence en entree
     1ere colonne = x=0
     derniere colonne = x=tailleX-1
@@ -13,10 +13,6 @@ def miroir_impair_to_pair(maze, tailleX, tailleY):
         mirror_maze[(x, y)] = list(voisins)  # cellule d'origine
         if x == tailleX: continue  # on ne fait rien pour la derniere colonne
         mirror_cell = (tailleX - x - 1, y)  # cellule miroir
-        # if mirror_cell[1] == tailleY - 2:  # si la cellule miroir est dans la derniere ligne
-
-
-
         for (nx, ny) in voisins:
             if nx == tailleX:  # si le voisin est dans la derniere colonne
                 mirror_maze.setdefault((tailleX - x - 1, ny), []).append(mirror_cell)
@@ -25,11 +21,30 @@ def miroir_impair_to_pair(maze, tailleX, tailleY):
     return mirror_maze
 
     
+def miroir_impair_to_pair(maze, tailleX, tailleY):
+    """
+    copie les x premieres colonnes du labyrinthe et les colle en miroir en ecrasant la derniere colonne
+    tailleX et tailleY sont les dimensions de la liste d'adjacence en entree
+    1ere colonne = x=0
+    derniere colonne = x=tailleX-1
+    """
+    mirror_maze = {}
+    for (x, y), voisins in maze.items():
+        if x == tailleX - 1:  # on ne fait rien pour la derniere colonne
+            # mirror_maze[(x, y)] = list(voisins)  # cellule d'origine
+            continue
+        mirror_maze[(x, y)] = list(voisins)  # cellule d'origine
+        mirror_cell = (tailleX * 2 - x - 2, y)  # cellule miroir
+        for (nx, ny) in voisins:
+            if nx == tailleX - 1:  # si le voisin est dans la derniere colonne
+                mirror_maze.setdefault((tailleX * 2 - x - 2, ny), []).append(mirror_cell)
+            else:
+                mirror_maze.setdefault(mirror_cell, []).append((tailleX * 2 - nx - 2, ny))
+    return mirror_maze
 
-def test():
-    tailleX = 5
-    tailleY = 5
-    maze = create_maze(tailleX//2 + 1, tailleY)
+
+def get_maze(tailleX, tailleY):
+    import validator
     maze = {
         (0, 0): [(0, 1)],
         (0, 1): [(0, 0), (1, 1)],
@@ -39,15 +54,29 @@ def test():
         (1, 1): [(0, 1), (1, 2), (2, 1)],
         (1, 2): [(1, 1)],
         (1, 3): [(2, 3)],
-        (2, 0): [(1, 1)],
-        (2, 1): [(1, 1), (2, 2)],
+        (2, 0): [(2, 1)],
+        (2, 1): [(1, 1), (2, 2), (2, 0)],
         (2, 2): [(2, 1), (2, 3)],
         (2, 3): [(1, 3), (2, 2)]
     }
-    print(maze)
-    print(maze.keys())
+    # maze = create_maze(tailleX//2 + 1, tailleY)
+    validator.check_maze(maze, tailleX, tailleY)
+    # maze = miroir_impair_to_impair(maze, tailleX, tailleY)
+    maze = miroir_impair_to_pair(maze, tailleX, tailleY)
+    validator.check_maze(maze, tailleX*2-1, tailleY)
+    return maze
+
+def test():
+    tailleX = 4
+    tailleY = 4
+    # maze = create_maze(tailleX//2 + 1, tailleY)
+    
+    # print(maze)
+    # print(maze.keys())
     import afficher
-    game = afficher.Game(create_maze)
+    import validator
+    # game = afficher.Game(create_maze)
+    game = afficher.Game(get_maze)
     game.tailleX = tailleX
     game.tailleY = tailleY
     game.set_newSize(tailleX, tailleY)

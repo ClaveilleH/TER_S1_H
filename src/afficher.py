@@ -561,10 +561,10 @@ def main(func=None):
 
 
 if __name__ == "__main__":
-    import maze
+    import src.maze_jade as maze_jade
     # maze = maze.create_maze(20, 20)
 
-    main(maze.create_maze)
+    main(maze_jade.create_maze)
 
 
 

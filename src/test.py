@@ -1,6 +1,6 @@
 import afficher
 import maze_generator as maze_fiona
-import maze as maze_jade
+import src.maze_jade as maze_jade
 import random
 
 
