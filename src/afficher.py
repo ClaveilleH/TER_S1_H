@@ -331,13 +331,6 @@ def get_sample_maze_dict():
     }
 
 def draw_maze(screen: pygame.Surface, maze: dict, tailleX: int, tailleY: int, margin:int=20, color:bool=False, text:bool=False):
-def get_sample_maze_dict():
-    """Retourne un dictionnaire de labyrinthe d'exemple."""
-    return {
-        
-    }
-
-def draw_maze(screen: pygame.Surface, maze: dict, tailleX: int, tailleY: int, margin:int=20, color:bool=False, text:bool=False):
     cell_width = (SCREEN_WIDTH - margin*2 - RESERVED_SPACE) // tailleX
     cell_height = (SCREEN_HEIGHT - margin*2) // tailleY
     cell_size = min(cell_width, cell_height)
@@ -346,9 +339,6 @@ def draw_maze(screen: pygame.Surface, maze: dict, tailleX: int, tailleY: int, ma
     font = pygame.font.SysFont("Arial", fontSize)
 
     # print(f"tailleX: {tailleX}, tailleY: {tailleY}, cell_size: {cell_size}")
-    for i in range(tailleX):
-        for j in range(tailleY):
-            # cell = maze[i][j]
     for i in range(tailleX):
         for j in range(tailleY):
             # cell = maze[i][j]
@@ -376,11 +366,6 @@ def draw_maze(screen: pygame.Surface, maze: dict, tailleX: int, tailleY: int, ma
                 text_surf = font.render(txt, True, (0, 0, 0))
                 screen.blit(text_surf, (margin + i * cell_size + 5, margin + j * cell_size + 5))
 
-            # if (i, j) == (1, 0):
-            #     print(f"Case ({i}, {j}) connections: {maze.get((i, j), [])}")
-            #     print((i, j+1) == maze.get((i, j))[0])
-            #     print(not (i, j+1) in maze.get((i, j), []))
-            if not (i+1, j) in maze.get((i, j), []): # pas de connexion à droite
             # if (i, j) == (1, 0):
             #     print(f"Case ({i}, {j}) connections: {maze.get((i, j), [])}")
             #     print((i, j+1) == maze.get((i, j))[0])
@@ -548,8 +533,6 @@ class Game():
 
             self.screen.fill((255, 255, 255))  # Fill the screen with white
 
-            # if self.cells:
-            if self.maze:
             # if self.cells:
             if self.maze:
                 # print("Drawing maze...")
