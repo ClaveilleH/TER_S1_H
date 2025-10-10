@@ -193,8 +193,8 @@ class Game():
         self.tailleX, self.tailleY = 20, 20
         self.newSizeX = self.tailleX
         self.newSizeY = self.tailleY
-        self.mase = {}
-        self.cells = convert_maze_to_cells(self.mase, self.tailleX, self.tailleY)
+        self.maze = {}
+        self.cells = convert_maze_to_cells(self.maze, self.tailleX, self.tailleY)
         # self.cells = get_sample_data()
         # self.tailleX, self.tailleY = len(self.cells[0]), len(self.cells)
         inputbox_width = 140
@@ -237,8 +237,8 @@ class Game():
             if (self.newSizeX, self.newSizeY) != (self.tailleX, self.tailleY):
                 self.tailleX, self.tailleY = self.newSizeX, self.newSizeY
             # print(f"Generating new maze : size {self.tailleX}x{self.tailleY}...")
-            self.mase = self.gen_func(self.tailleX, self.tailleY)
-            self.cells = convert_maze_to_cells(self.mase, self.tailleX, self.tailleY)
+            self.maze = self.gen_func(self.tailleX, self.tailleY)
+            self.cells = convert_maze_to_cells(self.maze, self.tailleX, self.tailleY)
             # print("New maze generated.")
         else:
             print("No generation function provided.")
