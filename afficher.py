@@ -1,21 +1,108 @@
-import turtle
-import json
-from maze import* 
-# Constants
-SCREEN_WIDTH = 400
-SCREEN_HEIGHT = 400
+import pygame
+import sys
+from pygame.locals import QUIT
 
-def init_turtle_screen():
-    """Initialise la fenêtre Turtle avec les paramètres de base."""
-    turtle.setup(width=SCREEN_WIDTH, height=SCREEN_HEIGHT)
-    turtle.title("Visualiseur de Labyrinthe")
-    turtle.bgcolor("white")
-    turtle.speed(0)
 
-    turtle.hideturtle()
-    turtle.penup()
-    turtle.pensize(2)
-    turtle.color("black")
+SCREEN_WIDTH = 800
+SCREEN_HEIGHT = 600
+MARGIN = 20
+RESERVED_SPACE = 200
+
+FONT = None
+
+class Button:
+    def __init__(self, x, y, w, h, text, callback):
+        self.rect = pygame.Rect(x, y, w, h)
+        self.text = text
+        self.callback = callback
+        self.base_color = (100, 100, 255)
+        self.hover_color = (150, 150, 255)
+        self.text_color = (255, 255, 255)
+
+    def draw(self, surface):
+        mouse_pos = pygame.mouse.get_pos()
+        color = self.hover_color if self.rect.collidepoint(mouse_pos) else self.base_color
+        pygame.draw.rect(surface, color, self.rect, border_radius=8)
+        pygame.draw.rect(surface, (0,0,0), self.rect, 2, border_radius=8)
+        text_surf = FONT.render(self.text, True, self.text_color)
+        surface.blit(text_surf, text_surf.get_rect(center=self.rect.center))
+
+    def handle_event(self, event):
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.rect.collidepoint(event.pos):
+                self.callback()  # exécute la fonction liée
+
+class ToggleButton:
+    def __init__(self, x, y, w, h, text_on="ON", text_off="OFF", initial_state=False):
+        self.rect = pygame.Rect(x, y, w, h)
+        self.text_on = text_on
+        self.text_off = text_off
+        self.state = initial_state
+        self.color_on = (0, 180, 0)
+        self.color_off = (180, 0, 0)
+
+    def handle_event(self, event):
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.rect.collidepoint(event.pos):
+                self.state = not self.state  # inverse l'état
+
+    def draw(self, surface):
+        color = self.color_on if self.state else self.color_off
+        pygame.draw.rect(surface, color, self.rect, border_radius=10)
+        pygame.draw.rect(surface, (0,0,0), self.rect, 2, border_radius=10)
+
+        text = self.text_on if self.state else self.text_off
+        text_surf = FONT.render(text, True, (255,255,255))
+        surface.blit(text_surf, text_surf.get_rect(center=self.rect.center))
+
+
+class InputBox:
+    def __init__(self, x, y, w, h, func = None, text=''):
+        self.rect = pygame.Rect(x, y, w, h)
+        self.color_inactive = (150, 150, 150)
+        self.color_active = (100, 100, 255)
+        self.color = self.color_inactive
+        self.func = func
+        self.text = text
+        self.txt_surface = FONT.render(text, True, (0, 0, 0))
+        self.active = False
+
+    def handle_event(self, event):
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            # Clique sur la zone ?
+            if self.rect.collidepoint(event.pos):
+                self.active = not self.active
+            else:
+                self.active = False
+            self.color = self.color_active if self.active else self.color_inactive
+
+        if event.type == pygame.KEYDOWN and self.active:
+            if event.key == pygame.K_RETURN or event.key == pygame.K_KP_ENTER:
+                print("Texte saisi :", self.text)
+                self.active = False
+                self.color = self.color_inactive
+                # Appeler une fonction de mise à jour si nécessaire
+                if self.func:
+                    self.func(self.text)
+            elif event.key == pygame.K_BACKSPACE:
+                self.text = self.text[:-1]
+            else:
+                self.text += event.unicode
+            self.txt_surface = FONT.render(self.text, True, (0, 0, 0))
+
+    def update(self):
+        # Ajuste largeur minimale selon le texte
+        width = max(200, self.txt_surface.get_width() + 10)
+        self.rect.w = width
+
+    def draw(self, screen):
+        # Texte
+        screen.blit(self.txt_surface, (self.rect.x + 5, self.rect.y + 5))
+        # Rectangle
+        pygame.draw.rect(screen, self.color, self.rect, 2)
+
+
+
 
 def get_sample_data():
     """Retourne des données d'exemple pour le labyrinthe."""
@@ -24,192 +111,226 @@ def get_sample_data():
         ['1001', '0010', '1110', '0001', '0010'],
         ['0011', '1010', '1100', '0011', '1100'],
         ['1011', '1000', '0110', '1101', '0101'],
-        ['1011', '0010', '1110', '0111', '0111'],
-        
-        ['1011', '1000', '1110', '1101', '1101'],
-        ['1011', '0010', '1100', '0111', '0101'],
-        ['1001', '1010', '0110', '1001', '0110'],
-        ['0011', '1000', '1110', '0001', '1000'],
-        ['1011', '0010', '1010', '0110', '0111'],
+        ['1011', '0010', '1110', '0111', '0111']
     ]
 
-def calculate_dimensions(data, margin=50):
-    """Calcule les dimensions et positions pour le dessin du labyrinthe."""
-    startX = SCREEN_WIDTH // 2 * -1 + margin
-    startY = SCREEN_HEIGHT // 2 - margin
-    lenX = len(data[0])
-    lenY = len(data)
-    cell_size = min((SCREEN_WIDTH - 2 * margin) // lenX, (SCREEN_HEIGHT - 2 * margin) // lenY)
+def draw_maze(screen, maze, tailleX, tailleY, margin=20, color=False, text=False):
+    cell_width = (SCREEN_WIDTH - margin*2 - RESERVED_SPACE) // tailleX
+    cell_height = (SCREEN_HEIGHT - margin*2) // tailleY
+    cell_size = min(cell_width, cell_height)
+    pygame.draw.rect(screen, (255, 0, 0), (margin, margin, cell_size * tailleX + 2, cell_size * tailleY + 2), 2)
+    fontSize = cell_size // 4
+    font = pygame.font.SysFont("Arial", fontSize)
+
+    # print(f"tailleX: {tailleX}, tailleY: {tailleY}, cell_size: {cell_size}")
+    for j in range(tailleY):
+        for i in range(tailleX):
+            cell = maze[j][i]
+            x = margin + i * cell_size
+            y = margin + j * cell_size
+            if color:
+                # colors = ["blue", "yellow", "green", "orange", "red"]
+                count = cell.count('1')
+                pygame.draw.rect(screen, (200, 200, 255), (x, y, cell_size, cell_size))
+                if count == 1:
+                    pygame.draw.rect(screen, (100, 100, 255), (x, y, cell_size, cell_size))
+                elif count == 2:
+                    pygame.draw.rect(screen, (150, 150, 150), (x, y, cell_size, cell_size))
+                elif count == 3:
+                    pygame.draw.rect(screen, (255, 150, 150), (x, y, cell_size, cell_size))
+                elif count == 4:
+                    pygame.draw.rect(screen, (0, 255, 0), (x, y, cell_size, cell_size))
+                else:
+                    pass
+            
+            if text:
+                txt = f"({j},{i})"
+                text_surf = font.render(txt, True, (0, 0, 0))
+                screen.blit(text_surf, (margin + i * cell_size + 5, margin + j * cell_size + 5))
+
+            if cell[0] == '1':  # Mur en haut
+                pygame.draw.line(screen, (0, 0, 0), (x, y), (x + cell_size, y), 2)
+            if cell[1] == '1':  # Mur à droite
+                pygame.draw.line(screen, (0, 0, 0), (x + cell_size, y), (x + cell_size, y + cell_size), 2)
+            if cell[2] == '1':  # Mur en bas
+                pygame.draw.line(screen, (0, 0, 0), (x + cell_size, y + cell_size), (x, y + cell_size), 2)
+            if cell[3] == '1':  # Mur à gauche
+                pygame.draw.line(screen, (0, 0, 0), (x, y + cell_size), (x, y), 2)
     
-    return startX, startY, lenX, lenY, cell_size
-
-def draw_maze_border(startX, startY, lenX, lenY, cell_size):
-    """Dessine le cadre extérieur du labyrinthe."""
-    turtle.goto(startX, startY)
-    turtle.pendown()
-    turtle.goto(startX + cell_size * lenX, startY)  # Ligne du haut
-    turtle.goto(startX + cell_size * lenX, startY - cell_size * lenY)  # Ligne de droite
-    turtle.goto(startX, startY - cell_size * lenY)  # Ligne du bas
-    turtle.goto(startX, startY)  # Ligne de gauche
-    turtle.penup()
-
-def draw_cell(i, j, cell, startX, startY, cell_size):
-    """Dessine une cellule du labyrinthe en fonction de ses murs."""
-    remplie_case(i, j, cell, startX, startY, cell_size)
-    if cell[0] == '1':  # Mur en haut
-        turtle.goto(startX + i * cell_size, startY - j * cell_size)
-        turtle.pendown()
-        turtle.goto(startX + (i + 1) * cell_size, startY - j * cell_size)
-        turtle.penup()
-    if cell[1] == '1':  # Mur à droite
-        turtle.goto(startX + (i + 1) * cell_size, startY - j * cell_size)
-        turtle.pendown()
-        turtle.goto(startX + (i + 1) * cell_size, startY - (j + 1) * cell_size)
-        turtle.penup()
-    if cell[2] == '1':  # Mur en bas
-        turtle.goto(startX + (i + 1) * cell_size, startY - (j + 1) * cell_size)
-        turtle.pendown()
-        turtle.goto(startX + i * cell_size, startY - (j + 1) * cell_size)
-        turtle.penup()
-    if cell[3] == '1':  # Mur à gauche
-        turtle.goto(startX + i * cell_size, startY - (j + 1) * cell_size)
-        turtle.pendown()
-        turtle.goto(startX + i * cell_size, startY - j * cell_size)
-        turtle.penup()
-
 def convert_maze_to_cells(maze_dict, taillex, tailley):
     """Convertit un dictionnaire de labyrinthe en format de cellules avec murs."""
     cells = []
     for j in range(tailley):
         row = []
         for i in range(taillex):
+            #        N    E    S    W
             cell = ['1', '1', '1', '1']  # [top, right, bottom, left]
-            if (i+1, j) in maze_dict.get((i, j), []):
+            if (j, i+1) in maze_dict.get((j, i), []):
                 cell[1] = '0'  # Pas de mur à droite
-            if (i-1, j) in maze_dict.get((i, j), []):
+            if (j, i-1) in maze_dict.get((j, i), []):
                 cell[3] = '0'  # Pas de mur à gauche
-            if (i, j+1) in maze_dict.get((i, j), []):
+            if (j+1, i) in maze_dict.get((j, i), []):
                 cell[2] = '0'  # Pas de mur en bas
-            if (i, j-1) in maze_dict.get((i, j), []):
-                cell[0] = '0'  # Pas de mur en haut
-            row.append(''.join(cell))
-        cells.append(row)
-    return cells
-def convert_sym_maze_to_cells(maze_dict, taillex, tailley):
-    """Convertit un dictionnaire de labyrinthe en format de cellules avec murs."""
-    cells = []
-    for j in range(tailley):
-        row = []
-        for i in range(-taillex//2+1, taillex//2+1):
-            cell = ['1', '1', '1', '1']  # [top, right, bottom, left]
-            if (i+1, j) in maze_dict.get((i, j), []):
-                cell[1] = '0'  # Pas de mur à droite
-            if (i-1, j) in maze_dict.get((i, j), []):
-                cell[3] = '0'  # Pas de mur à gauche
-            if (i, j+1) in maze_dict.get((i, j), []):
-                cell[2] = '0'  # Pas de mur en bas
-            if (i, j-1) in maze_dict.get((i, j), []):
+            if (j-1, i) in maze_dict.get((j, i), []):
                 cell[0] = '0'  # Pas de mur en haut
             row.append(''.join(cell))
         cells.append(row)
     return cells
 
-def draw_maze(data, startX, startY, lenX, lenY, cell_size):
-    """Dessine tout le labyrinthe en parcourant toutes les cellules."""
-    for j in range(lenY):
-        for i in range(lenX):
-            cell = data[j][i]
-            draw_cell(i, j, cell, startX, startY, cell_size)
-
-def remplie_case(i, j, cell, startX, startY, cell_size):
-    """Remplit une cellule du labyrinthe."""
-    turtle.goto(startX + i * cell_size + 1, startY - j * cell_size - 1)
-    # print(cell)
-    count = cell.count('0')
-    if count == 0:
-        turtle.fillcolor("green")
-        turtle.pencolor("green")
-    elif count == 1:
-        turtle.fillcolor("blue")
-        turtle.pencolor("blue")
-    elif count == 2:
-        turtle.fillcolor("yellow")
-        turtle.pencolor("yellow")
-    elif count == 3:
-        turtle.fillcolor("orange")
-        turtle.pencolor("orange")
-    else:
-        turtle.fillcolor("red")
-        turtle.pencolor("red")
-
-    turtle.pendown()
-    turtle.begin_fill()
-    for _ in range(4):
-        turtle.forward(cell_size - 2)
-        turtle.right(90)
-    turtle.end_fill()
-    turtle.penup()
-    turtle.pencolor("black")
+def nul():
+    pass
 
 
-def visualize_maze_from_dict(maze_dict, taillex, tailley):
-    """Visualise un labyrinthe à partir d'un dictionnaire de connexions."""
-    # Initialisation
-    init_turtle_screen()
-    
-    # Conversion en format de cellules
-    data = convert_sym_maze_to_cells(maze_dict, taillex, tailley)
-    
-    # Calcul des dimensions
-    startX, startY, lenX, lenY, cell_size = calculate_dimensions(data)
-    
-    # Dessin du cadre
-    draw_maze_border(startX, startY, lenX, lenY, cell_size)
-    
-    # Dessin du labyrinthe
-    draw_maze(data, startX, startY, lenX, lenY, cell_size)
+class Game():
+    def __init__(self, gen_func=None):
+        pygame.init()
+        self.gen_func = gen_func
+        screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+        pygame.display.set_caption("Maze Display")
+        global FONT
+        FONT = pygame.font.SysFont("Arial", 20)
 
-def visualize_maze_from_data(data):
-    """Visualise un labyrinthe à partir de données de cellules directes."""
-    # Initialisation
-    init_turtle_screen()
-    
-    # Calcul des dimensions
-    startX, startY, lenX, lenY, cell_size = calculate_dimensions(data)
-    
-    # Dessin du cadre
-    draw_maze_border(startX, startY, lenX, lenY, cell_size)
-    
-    # Dessin du labyrinthe
-    draw_maze(data, startX, startY, lenX, lenY, cell_size)
+        self.tailleX, self.tailleY = 20, 20
+        self.newSizeX = self.tailleX
+        self.newSizeY = self.tailleY
+        self.mase = {}
+        self.cells = convert_maze_to_cells(self.mase, self.tailleX, self.tailleY)
+        # self.cells = get_sample_data()
+        # self.tailleX, self.tailleY = len(self.cells[0]), len(self.cells)
+        inputbox_width = 140
 
-def finish_turtle():
-    """Finalise et ferme la fenêtre Turtle."""
-    turtle.done()
-    turtle.exitonclick()
-    turtle.bye()
+        self.textX = FONT.render("X:", True, (0, 0, 0))
+        self.textY = FONT.render("Y:", True, (0, 0, 0))
 
-def main_jade():
-    """Fonction principale pour tester le visualiseur."""
-    # Test avec un labyrinthe généré
+        self.btn_generer = Button(SCREEN_WIDTH - RESERVED_SPACE - 10, MARGIN, RESERVED_SPACE, 50, "NEW", self.new_maze)
+        self.input_box_X = InputBox(SCREEN_WIDTH - RESERVED_SPACE + 50, MARGIN + 50 + 10, inputbox_width, 40, self.set_newSize_x, str(self.tailleX))
+        self.input_box_Y = InputBox(SCREEN_WIDTH - RESERVED_SPACE + 50, MARGIN + 50 + 10 + 50, inputbox_width, 40, self.set_newSize_y, str(self.tailleY))
+        self.toggle_btn_color = ToggleButton(SCREEN_WIDTH - RESERVED_SPACE - 10, SCREEN_HEIGHT - MARGIN - 40, 100, 40, "COLOR", "COLOR", initial_state=False)
+        self.toggle_btn_pos = ToggleButton(SCREEN_WIDTH - RESERVED_SPACE - 10, SCREEN_HEIGHT - MARGIN - 40 - 50, 100, 40, "POS", "POS", initial_state=False)
+        
+        self.btn_save = Button(SCREEN_WIDTH - RESERVED_SPACE + 95, SCREEN_HEIGHT - MARGIN - 40, 100, 40, "Save", self.new_maze)
+
+        self.clock = pygame.time.Clock()
+        self.run = True
+        self.screen = screen
+
+    def set_newSize(self, x, y):
+        try:
+            x, y = int(x), int(y)
+            if x > 0 and y > 0:
+                self.newSizeX, self.newSizeY = x, y
+                print(f"New size set: {self.newSizeX}x{self.newSizeY}")
+            else:
+                print("Size must be positive integers.")
+        except ValueError:
+            print("Invalid size input. Please enter integers.")
+
+    def set_newSize_x(self, x):
+
+        self.set_newSize(x, self.tailleY)
+
+    def set_newSize_y(self, y):
+        self.set_newSize(self.tailleX, y)
+
+    def new_maze(self):
+        if self.gen_func:
+            if (self.newSizeX, self.newSizeY) != (self.tailleX, self.tailleY):
+                self.tailleX, self.tailleY = self.newSizeX, self.newSizeY
+            # print(f"Generating new maze : size {self.tailleX}x{self.tailleY}...")
+            self.mase = self.gen_func(self.tailleX, self.tailleY)
+            self.cells = convert_maze_to_cells(self.mase, self.tailleX, self.tailleY)
+            # print("New maze generated.")
+        else:
+            print("No generation function provided.")
+
+    def test_veracite(self):
+        dico = {(0, 0): [(1, 0)],
+            (0, 1): [(1, 1)],
+            (0, 2): [],
+            (1, 0): [(0, 0), (2, 0)],
+            (1, 1): [(0, 1), (1, 2), (2, 1)],
+            (1, 2): [(1, 1), (2, 2)],
+            (2, 0): [(1, 0), (2, 1)],
+            (2, 1): [(2, 0), (1, 1)],
+            (2, 2): [(1, 2)]
+        }
+
+        self.cells = convert_maze_to_cells(dico, 3, 3)
+        self.tailleX, self.tailleY = 3, 3
+
+        for row in self.cells:
+            print(row)
+
+
     
-    taillex = 10
-    tailley = 11
-    if taillex % 2 == 0:
-        taillex += 1
-    maze= create_pacman_maze(taillex, tailley)
-    visualize_maze_from_dict(maze, taillex, tailley)
+    def main_loop(self):
+        self.new_maze()
+        self.test_veracite()
+        while self.run:
+            for event in pygame.event.get():
+                if event.type == QUIT:
+                    self.run = False
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        self.run = False
+                self.btn_generer.handle_event(event)
+                self.toggle_btn_color.handle_event(event)
+                self.toggle_btn_pos.handle_event(event)
+                self.input_box_X.handle_event(event)
+                self.input_box_Y.handle_event(event)
 
-    
-    # Finalisation
-    finish_turtle()
+            self.screen.fill((255, 255, 255))  # Fill the screen with white
 
-def main_data():
-    """Fonction principale pour tester le visualiseur avec des données d'exemple."""
-    data = get_sample_data()
-    visualize_maze_from_data(data)
-    finish_turtle()
+            if self.cells:
+                # print("Drawing maze...")
+                draw_maze(self.screen, self.cells, self.tailleX, self.tailleY, color=self.toggle_btn_color.state, text=self.toggle_btn_pos.state)
+            self.btn_generer.draw(self.screen)
+            self.toggle_btn_color.draw(self.screen)
+            self.toggle_btn_pos.draw(self.screen)
+            self.input_box_X.draw(self.screen)
+            self.input_box_Y.draw(self.screen)
+            self.btn_save.draw(self.screen)
+            self.screen.blit(self.textX, (SCREEN_WIDTH - RESERVED_SPACE - 10, MARGIN + 50 + 10 + 5 ))
+            self.screen.blit(self.textY, (SCREEN_WIDTH - RESERVED_SPACE - 10, MARGIN + 50 + 10 + 5 + 50 ))
+            pygame.display.flip()
+            self.clock.tick(60)
+        pygame.quit()
 
-    
+
+
+
+def main(func=None):
+    game = Game(func)
+    game.main_loop()
+
+
 if __name__ == "__main__":
-    main_jade()
+    import maze as  jade
+    mase = jade.create_pacman_maze(20, 20)
+
+    main(jade.create_pacman_maze)
+
+
+
+
+"""
+
+def draw_maze(screen, maze, tailleX, tailleY, margin=20):
+    cell_width = (SCREEN_WIDTH - margin*2) // tailleX
+    cell_height = (SCREEN_HEIGHT - margin*2) // tailleY
+    cell_size = min(cell_width, cell_height)
+
+    pygame.draw.rect(screen, (0, 0, 0), (margin, margin, cell_size * tailleX, cell_size * tailleY), 2)
+    print(f"tailleX: {tailleX}, tailleY: {tailleY}, cell_size: {cell_size}")
+    for (x, y), neighbors in maze.items():
+        for (nx, ny) in neighbors:
+            print(f"Case ({x}, {y}) connected to ({nx}, {ny})")
+            start_x = margin + x * cell_size + cell_size // 2
+            start_y = margin + y * cell_size + cell_size // 2
+            end_x = margin + nx * cell_size + cell_size // 2
+            end_y = margin + ny * cell_size + cell_size // 2
+            pygame.draw.line(screen, (0, 0, 0), (start_x, start_y), (end_x, end_y), 2)
+            break
+
+
+"""

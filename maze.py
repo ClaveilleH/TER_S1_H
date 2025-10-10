@@ -40,7 +40,7 @@ def create_no_dead_ends_maze(maze): # supprimer les deads ends + ca va creer des
     return loop_maze
         
 
-
+""""
 def create_mirror_maze(maze): #rendre un labyrinthe symetrique impaire 
     mirror = maze.copy()
     for (x, y), liste_adj in maze.items():
@@ -50,10 +50,25 @@ def create_mirror_maze(maze): #rendre un labyrinthe symetrique impaire
                 if nx == 0:
                     mirror.setdefault((0, ny), []).append(mirror_cell)
                 mirror.setdefault(mirror_cell, []).append((-nx, ny)) 
-    return mirror
+    return mirror"""
 
 
-  
+def create_mirror_maze(maze):
+    width= max(x for x, y in maze.keys()) + 1
+    mirror_maze = {}
+    for (x,y), voisins in maze.items():
+        mirror_maze[(x,y)] = list(voisins) #cellule d'origine
+        #cellule miroir
+        #on crée les voisins miroirs
+        voisinsMiroirs = []
+        #On ajoute une arête entre (width-1,y) et (2 * width - 1 - x,  y ) afin d'enlever le mur du milieu
+        if x == (width - 1) : 
+            voisinsMiroirs.append((x,y))
+            mirror_maze[(x,y)].append((2 * width - 1 - x,  y ))
+        for (vx, vy) in voisins:
+            voisinsMiroirs.append((2 * width - 1 - vx, vy))
+        mirror_maze[(2 * width - 1 - x,  y )] = voisinsMiroirs
+    return mirror_maze
     
 
 def add_closed_area(maze, height, width, top_left_x, top_left_y): #fonction auxiliaire pour ajouter  un circuit fermé au labyrinthe 
@@ -104,11 +119,11 @@ def create_ghost_home_maze(maze): # ajouter la maison des fantomes au milieu du 
     ghost_home_maze = copy.copy(maze)
     width_maze = max(x for x, y in maze.keys())  + 1
     height_maze = max(y for x, y in maze.keys()) + 1
-    centerx = 0
+    centerx = width_maze//2
     centery = height_maze // 2
     width_home = (width_maze // 5)  if width_maze // 5 % 2 == 0 else (width_maze // 5+1) #arbitraire
     height_home = height_maze // 5 #arbitraire
-    top_left_x = 0
+    top_left_x = centerx+ width_home//2
     top_left_y = centery + height_home // 2
     ghost_home_maze = add_closed_area(ghost_home_maze, height_home, width_home, top_left_x, top_left_y)
     door= (centerx, top_left_y-height_home)
@@ -120,9 +135,10 @@ def create_ghost_home_maze(maze): # ajouter la maison des fantomes au milieu du 
 
 def create_pacman_maze(taillex, tailley): # creer un labyrinthe pacman  
     
-    maze = create_maze(taillex//2+1, tailley)
+    maze = create_maze(taillex, tailley)
     maze = create_no_dead_ends_maze(maze)
     maze = create_closed_area_maze(maze)
     maze = create_ghost_home_maze(maze)
     maze = create_mirror_maze(maze)
     return maze
+
