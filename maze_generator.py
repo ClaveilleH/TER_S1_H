@@ -101,20 +101,35 @@ def ghostHouse (listeA, width, height):
           
 
 #on applique une symmétrie horizontale
-def miroir ( listeA, width ) :
+def miroir ( listeA, width, impair ) : # rajouter si width impair
     maze = {}
-    for (x,y), voisins in listeA.items():
-        maze[(x,y)] = list(voisins) #cellule d'origine
-        #cellule miroir
-        #on crée les voisins miroirs
-        voisinsMiroirs = []
-        #On ajoute une arête entre (width-1,y) et (2 * width - 1 - x,  y ) afin d'enlever le mur du milieu
-        if x == (width - 1) : 
-            voisinsMiroirs.append((x,y))
-            maze[(x,y)].append((2 * width - 1 - x,  y ))
-        for (vx, vy) in voisins:
-            voisinsMiroirs.append((2 * width - 1 - vx, vy))
-        maze[(2 * width - 1 - x,  y )] = voisinsMiroirs
+    if impair :
+        for (x,y), voisins in listeA.items():
+            if (x,y) == (width -1,y) : 
+                maze[(x,y)] = list(voisins) #cellule d'origine
+            else :
+                maze[(x,y)] = list(voisins) #cellule d'origine
+                voisinsMiroirs = []
+                #On ajoute une arête entre (width-1,y) et (2 * width - 1 - x,  y ) afin d'enlever le mur du milieu
+                if x == (width - 1) : 
+                    voisinsMiroirs.append((x,y))
+                    maze[(x,y)].append((2 * width - 2 - x,  y ))
+                for (vx, vy) in voisins:
+                    voisinsMiroirs.append((2 * width - 2 - vx, vy))
+                maze[(2 * width - 2 - x,  y )] = voisinsMiroirs
+    else : #pair
+        for (x,y), voisins in listeA.items():
+            if (x,y) != (width-1,y) : 
+                maze[(x,y)] = list(voisins) #cellule d'origine
+                voisinsMiroirs = []
+                #On ajoute une arête entre (width-1,y) et (2 * width - 1 - x,  y ) afin d'enlever le mur du milieu
+                if x == (width - 1) : 
+                    voisinsMiroirs.append((x,y))
+                    maze[(x,y)].append((2 * width - 3 - x,  y ))
+                for (vx, vy) in voisins:
+                    voisinsMiroirs.append((2 * width - 3 - vx, vy))
+                maze[(2 * width - 3 - x,  y )] = voisinsMiroirs
+
     return maze
         
 
@@ -151,11 +166,51 @@ def affiche_ascii_grille(tree, width, height):
     return "\n".join("".join(row) for row in grid)
 
 
+def labyrinthe(width, height): 
+
+    impair = 0
+    if ( width % 2 == 1 ) :
+        impair = 1
+    width = width//2 +1
+
+    tree = listeAdjacence ( height, width )
+    firstCell = (random.randint(0,width-1),random.randint(0,height-1))
+    visited = set()
+    
+    recDFS(tree, firstCell, width, height, visited)
+    print(tree)
+    print("\nLabyrinthe parfait :")
+    print(affiche_ascii_grille(tree, width, height))
+
+    print("\n Labyrinthe imparfait (avec boucles) :")
+    ajouterBoucles( tree, width, height ) 
+    print(affiche_ascii_grille(tree, width, height))
+
+    print("\n Labyrinthe imparfait (avec inaccessibilité) :")
+    inaccessibles( tree, width, height ) 
+    print(affiche_ascii_grille(tree, width, height))
+
+    print("\n Labyrinthe avec ghosthouse :")
+    ghostHouse(tree, width, height ) 
+    print(affiche_ascii_grille(tree, width, height))
+
+    print("\n Labyrinthe symmétrie :")
+    maze = miroir( tree, width, impair) 
+    if impair :
+        print(affiche_ascii_grille(maze, 2*width -1, height))
+    else :
+        print(affiche_ascii_grille(maze, 2*width -2, height))
+
+
+    
+
+
 if __name__ == "__main__":
     # 28 colonnes × 31 lignes
+    
     width = 5
-    height = 8
-
+    height = 5
+    """
     tree = listeAdjacence ( height, width )
     firstCell = (random.randint(0,width-1),random.randint(0,height-1))
     visited = set()
@@ -181,4 +236,5 @@ if __name__ == "__main__":
     maze = miroir( tree, width ) 
     print(affiche_ascii_grille(maze, 2*width, height))
 
-    
+    """
+    labyrinthe(width, height)
