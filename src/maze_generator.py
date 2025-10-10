@@ -104,15 +104,17 @@ def ghostHouse (listeA, width, height):
 def miroir ( listeA, width, impair ) : # rajouter si width impair
     maze = {}
     if impair :
+        maze = listeA.copy()
         for (x,y), voisins in listeA.items():
             if (x,y) == (width -1,y) : 
-                maze[(x,y)] = list(voisins) #cellule d'origine
+                #maze[(x,y)] = list(voisins) #cellule d'origine
+
                 if (x-1,y) in list(voisins) :
                     maze[(x,y)].append((x+1,y)) 
                     maze.setdefault((x+1,y), []).append((x,y)) 
 
             else :
-                maze[(x,y)] = list(voisins) #cellule d'origine
+                #maze[(x,y)] = list(voisins) #cellule d'origine
                 voisinsMiroirs = []
                 #if x == (width - 1) : 
                 #    voisinsMiroirs.append((x,y))
@@ -212,7 +214,7 @@ def labyrinthe(width, height):
 
 if __name__ == "__main__":
     # 28 colonnes × 31 lignes
-    width = 4
+    width = 5
     height = 5
     """
     tree = listeAdjacence ( height, width )
@@ -242,3 +244,5 @@ if __name__ == "__main__":
 
     """
     labyrinthe(width, height)
+    import afficher
+    afficher.Game(labyrinthe).main_loop()
