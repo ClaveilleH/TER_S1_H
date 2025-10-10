@@ -53,8 +53,7 @@ def create_mirror_maze(maze): #rendre un labyrinthe symetrique impaire
     return mirror"""
 
 
-def create_mirror_maze(maze):
-    width= max(x for x, y in maze.keys()) + 1
+def create_mirror_maze(maze,width):
     mirror_maze = {}
     for (x,y), voisins in maze.items():
         mirror_maze[(x,y)] = list(voisins) #cellule d'origine
@@ -73,15 +72,15 @@ def create_mirror_maze(maze):
 
 def add_closed_area(maze, height, width, top_left_x, top_left_y): #fonction auxiliaire pour ajouter  un circuit fermé au labyrinthe 
     closed_area = copy.copy(maze)
-    bottom_y = top_left_y - height + 1
+    bottom_y = top_left_y + height - 1
     for x in range(top_left_x, top_left_x + width):
-        for y in range(bottom_y, top_left_y + 1):
+        for y in range(top_left_y,bottom_y + 1):
             current_cell = (x, y)
             if current_cell in closed_area:
                 neighbors = [(x+1, y), (x-1, y), (x, y+1), (x, y-1)]
                 for neighbor in neighbors:
                     nx, ny = neighbor
-                    if not (top_left_x <= nx < top_left_x + width and bottom_y <= ny <= top_left_y):
+                    if not (top_left_x <= nx < top_left_x + width and bottom_y >= ny >= top_left_y): # on ferme avec l'exterieur du circuit 
                         if neighbor in closed_area.get(current_cell, []):
                             closed_area[current_cell].remove(neighbor)
                             closed_area[neighbor].remove(current_cell)
@@ -90,14 +89,14 @@ def add_closed_area(maze, height, width, top_left_x, top_left_y): #fonction auxi
                                     if (
                                         (nnx, nny) in closed_area and
                                         (nnx, nny) not in closed_area[neighbor] and
-                                        not (top_left_x <= nnx < top_left_x + width and bottom_y <= nny <= top_left_y)
+                                        not (top_left_x <= nnx < top_left_x + width and bottom_y >= nny >= top_left_y)
                                     ):
                                         closed_area[neighbor].append((nnx, nny))
                                         closed_area[nnx, nny].append(neighbor)
                                         break
 
                     else:
-                        if neighbor not in closed_area.get(current_cell, []):
+                        if neighbor not in closed_area.get(current_cell, []): #a l'interieur du circuit ferlmé tout est connexe 
                             closed_area.setdefault(current_cell, []).append(neighbor)
                             closed_area.setdefault(neighbor, []).append(current_cell)
     return closed_area
@@ -109,8 +108,9 @@ def create_closed_area_maze(maze): # ajouter des circuits fermés au labyrinthe 
     for i in range(random.randint(1, 3)):#arbitraire
         width_closed_area = random.randint(2,width_maze // 3)  #arbitraire
         height_closed_area = random.randint(2,height_maze // 3) #arbitraire
-        top_left_x = random.randint(0, width_maze-width_closed_area)
-        top_left_y = random.randint(0, height_maze-height_closed_area   )
+        
+        top_left_x = random.randint(1, width_maze-width_closed_area-1) # pas coller aux extremites on peut toutner autour 
+        top_left_y = random.randint(1, height_maze-height_closed_area -1  )# pas coller aux extremites on peut toutner autour 
         closed_area_maze = add_closed_area(closed_area_maze, height_closed_area, width_closed_area, top_left_x, top_left_y)
     return closed_area_maze
 
@@ -121,24 +121,44 @@ def create_ghost_home_maze(maze): # ajouter la maison des fantomes au milieu du 
     height_maze = max(y for x, y in maze.keys()) + 1
     centerx = width_maze//2
     centery = height_maze // 2
-    width_home = (width_maze // 5)  if width_maze // 5 % 2 == 0 else (width_maze // 5+1) #arbitraire
+    width_home = (width_maze // 5)  #arbitraire
     height_home = height_maze // 5 #arbitraire
-    top_left_x = centerx+ width_home//2
-    top_left_y = centery + height_home // 2
+    top_left_x = width_maze-width_home//2 -1
+    top_left_y = centery - height_home // 2
     ghost_home_maze = add_closed_area(ghost_home_maze, height_home, width_home, top_left_x, top_left_y)
-    door= (centerx, top_left_y-height_home)
-    above_door= (centerx, top_left_y -1)
+    """door= (centerx, top_left_y+1)
+    above_door= (centerx, top_left_y )
     if above_door not in ghost_home_maze.get(door, []):
         ghost_home_maze.setdefault(door, []).append(above_door)
-        ghost_home_maze.setdefault(above_door, []).append(door)
+        ghost_home_maze.setdefault(above_door, []).append(door)"""
     return ghost_home_maze
 
+
+def print_neg(maze):
+    for (x,y) in maze.keys():
+        if x<0 or y<0:
+            print("x:",x,"y",y,"\n")
+
 def create_pacman_maze(taillex, tailley): # creer un labyrinthe pacman  
-    
-    maze = create_maze(taillex, tailley)
+    print("maze######################################")
+    maze = create_maze(taillex//2, tailley)
+    print_neg(maze)
+    print("maze# no dead end #####################################")
+
     maze = create_no_dead_ends_maze(maze)
+    print_neg(maze)
+    print("maze####### closed###############################")
+
     maze = create_closed_area_maze(maze)
+    print_neg(maze)
+    print("maze# ghost#####################################")
+
     maze = create_ghost_home_maze(maze)
-    maze = create_mirror_maze(maze)
+    print_neg(maze)
+    print("maz miroir######################################")
+
+    maze = create_mirror_maze(maze,taillex//2)
+    print_neg(maze)
+
     return maze
 
