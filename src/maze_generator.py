@@ -107,22 +107,24 @@ def miroir ( listeA, width, impair ) : # rajouter si width impair
         for (x,y), voisins in listeA.items():
             if (x,y) == (width -1,y) : 
                 maze[(x,y)] = list(voisins) #cellule d'origine
+                maze[(x,y)].append((x+1,y)) #cellule d'origine
+                maze[(x+1,y)].append((x,y)) #cellule d'origine
+
             else :
                 maze[(x,y)] = list(voisins) #cellule d'origine
                 voisinsMiroirs = []
-                #On ajoute une arête entre (width-1,y) et (2 * width - 1 - x,  y ) afin d'enlever le mur du milieu
                 if x == (width - 1) : 
                     voisinsMiroirs.append((x,y))
                     maze[(x,y)].append((2 * width - 2 - x,  y ))
                 for (vx, vy) in voisins:
                     voisinsMiroirs.append((2 * width - 2 - vx, vy))
                 maze[(2 * width - 2 - x,  y )] = voisinsMiroirs
+            
     else : #pair
         for (x,y), voisins in listeA.items():
             if (x,y) != (width-1,y) : 
                 maze[(x,y)] = list(voisins) #cellule d'origine
                 voisinsMiroirs = []
-                #On ajoute une arête entre (width-1,y) et (2 * width - 1 - x,  y ) afin d'enlever le mur du milieu
                 if x == (width - 1) : 
                     voisinsMiroirs.append((x,y))
                     maze[(x,y)].append((2 * width - 3 - x,  y ))
@@ -208,7 +210,6 @@ def labyrinthe(width, height):
 
 if __name__ == "__main__":
     # 28 colonnes × 31 lignes
-    
     width = 5
     height = 5
     """
