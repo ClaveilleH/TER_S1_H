@@ -136,7 +136,7 @@ def draw_maze(screen: pygame.Surface, maze: dict, tailleX: int, tailleY: int, ma
             y = margin + j * cell_size
             if color:
                 # colors = ["blue", "yellow", "green", "orange", "red"]
-                count = len(maze[i][j])
+                count = len(maze.get((i, j), []))
                 pygame.draw.rect(screen, (200, 200, 255), (x, y, cell_size, cell_size))
                 if count == 1:
                     pygame.draw.rect(screen, (100, 100, 255), (x, y, cell_size, cell_size))
@@ -296,7 +296,7 @@ class Game():
     
     def main_loop(self):
         self.new_maze()
-        self.test_veracite()
+        # self.test_veracite()
         while self.run:
             for event in pygame.event.get():
                 if event.type == QUIT:

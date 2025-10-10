@@ -140,10 +140,9 @@ if __name__ == "__main__":
         def create_maze_function(x, y):
             return test.convert_jade_jsp_pk_tu_mets_des_positions_negatives(create_pacman_maze(x, y))
         
-        # game = afficher.Game(create_maze_function)
         game = afficher.Game(test_function)
-        game.set_newSize(3, 3)
-        print(type(game))
+        game = afficher.Game(create_maze_function)
+        # game.set_newSize(3, 3)
         game.main_loop()
     else:
         m = create_maze(5, 5)
