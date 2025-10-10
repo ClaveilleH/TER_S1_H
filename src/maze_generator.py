@@ -204,6 +204,7 @@ def labyrinthe(width, height):
         print(affiche_ascii_grille(maze, 2*width -1, height))
     else :
         print(affiche_ascii_grille(maze, 2*width -2, height))
+    return maze
 
 
     
