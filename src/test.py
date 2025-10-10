@@ -43,6 +43,6 @@ if __name__ == "__main__":
     function = maze_jade.create_maze
     function = func_fiona
     function = func_jade
-    game = afficher.Game(function)
+    game = afficher.Game(maze_fiona.labyrinthe)
     print(type(game))
     game.main_loop()

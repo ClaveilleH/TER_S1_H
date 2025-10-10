@@ -272,35 +272,6 @@ def draw_maze(screen: pygame.Surface, maze: dict, tailleX: int, tailleY: int, ma
             if not (i, j-1) in maze.get((i, j), []): # pas de connexion en haut
                 pygame.draw.line(screen, (0, 0, 0), (x, y), (x + cell_size, y), 2)
 
-            # if cell[0] == '1':  # Mur en haut
-            #     pygame.draw.line(screen, (0, 0, 0), (x, y), (x + cell_size, y), 2)
-            # if cell[1] == '1':  # Mur à droite
-            #     pygame.draw.line(screen, (0, 0, 0), (x + cell_size, y), (x + cell_size, y + cell_size), 2)
-            # if cell[2] == '1':  # Mur en bas
-            #     pygame.draw.line(screen, (0, 0, 0), (x + cell_size, y + cell_size), (x, y + cell_size), 2)
-            # if cell[3] == '1':  # Mur à gauche
-            #     pygame.draw.line(screen, (0, 0, 0), (x, y + cell_size), (x, y), 2)
-    
-# def convert_maze_to_cells(maze_dict, taillex, tailley):
-#     """Convertit un dictionnaire de labyrinthe en format de cellules avec murs."""
-#     cells = []
-#     for j in range(tailley):
-#         row = []
-#         for i in range(taillex):
-#             #        N    E    S    W
-#             cell = ['1', '1', '1', '1']  # [top, right, bottom, left]
-#             if (j, i+1) in maze_dict.get((j, i), []):
-#                 cell[1] = '0'  # Pas de mur à droite
-#             if (j, i-1) in maze_dict.get((j, i), []):
-#                 cell[3] = '0'  # Pas de mur à gauche
-#             if (j+1, i) in maze_dict.get((j, i), []):
-#                 cell[2] = '0'  # Pas de mur en bas
-#             if (j-1, i) in maze_dict.get((j, i), []):
-#                 cell[0] = '0'  # Pas de mur en haut
-#             row.append(''.join(cell))
-#         cells.append(row)
-#     return cells
-
 def nul():
     pass
 
@@ -332,7 +303,7 @@ class Game():
         self.toggle_btn_color = ToggleButton(SCREEN_WIDTH - RESERVED_SPACE - 10, SCREEN_HEIGHT - MARGIN - 40, 100, 40, "COLOR", "COLOR", initial_state=False)
         self.toggle_btn_pos = ToggleButton(SCREEN_WIDTH - RESERVED_SPACE - 10, SCREEN_HEIGHT - MARGIN - 40 - 50, 100, 40, "POS", "POS", initial_state=False)
         
-        self.btn_save = Button(SCREEN_WIDTH - RESERVED_SPACE + 95, SCREEN_HEIGHT - MARGIN - 40, 100, 40, "Save", self.new_maze)
+        self.btn_save = Button(SCREEN_WIDTH - RESERVED_SPACE + 95, SCREEN_HEIGHT - MARGIN - 40, 100, 40, "Save", self.save_maze)
 
         self.clock = pygame.time.Clock()
         self.run = True
@@ -397,7 +368,17 @@ class Game():
         # for row in self.cells:
         #     print(row)
 
-
+    def save_maze(self):
+        if not self.maze:
+            print("No maze to save.")
+            return
+        filename = f"out/maze_{self.tailleX}x{self.tailleY}.txt"
+        try:
+            with open(filename, 'w') as f:
+                f.write(self.maze.__str__())
+            print(f"Maze saved to {filename}")
+        except Exception as e:
+            print(f"Error saving maze: {e}")
     
     def main_loop(self):
         self.new_maze()
@@ -414,6 +395,7 @@ class Game():
                 self.toggle_btn_pos.handle_event(event)
                 self.input_box_X.handle_event(event)
                 self.input_box_Y.handle_event(event)
+                self.btn_save.handle_event(event)
 
             self.screen.fill((255, 255, 255))  # Fill the screen with white
 
