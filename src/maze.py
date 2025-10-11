@@ -126,11 +126,11 @@ def create_ghost_home_maze(maze): # ajouter la maison des fantomes au milieu du 
     top_left_x = centerx+ width_home//2
     top_left_y = centery + height_home // 2
     ghost_home_maze = add_closed_area(ghost_home_maze, height_home, width_home, top_left_x, top_left_y)
-    door= (centerx, top_left_y-height_home)
-    above_door= (centerx, top_left_y -1)
-    if above_door not in ghost_home_maze.get(door, []):
-        ghost_home_maze.setdefault(door, []).append(above_door)
-        ghost_home_maze.setdefault(above_door, []).append(door)
+    # door= (centerx, top_left_y-height_home)
+    # above_door= (centerx, top_left_y -1)
+    # if above_door not in ghost_home_maze.get(door, []):
+    #     ghost_home_maze.setdefault(door, []).append(above_door)
+    #     ghost_home_maze.setdefault(above_door, []).append(door)
     return ghost_home_maze
 
 def create_pacman_maze(taillex, tailley): # creer un labyrinthe pacman  

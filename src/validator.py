@@ -16,7 +16,7 @@ def check_aretes(maze, width, height):
             if (x, y) not in maze[(vx, vy)]:
                 print(f"Erreur: la connexion entre ({x}, {y}) et ({vx}, {vy}) n'est pas bidirectionnelle.")
                 return False
-    print("Toutes les arêtes sont bidirectionnelles.")
+    # print("Toutes les arêtes sont bidirectionnelles.")
     return True
 
 def check_negative_positions(maze):
@@ -36,6 +36,24 @@ def check_negative_positions(maze):
     # print("Toutes les cellules ont des coordonnées non négatives.")
     return True
 
+def check_size(maze, width, height):
+    """
+    Vérifie que toutes les cellules du labyrinthe sont dans les dimensions spécifiées.
+    ---------
+    :maze: dictionnaire représentant le labyrinthe
+    :width: largeur du labyrinthe
+    :height: hauteur du labyrinthe
+    """
+    for (x, y) in maze.keys():
+        if x >= width or y >= height:
+            print(f"Erreur: la cellule ({x}, {y}) est en dehors des dimensions spécifiées ({width}, {height}).")
+            return False
+        for (vx, vy) in maze[(x, y)]:
+            if vx >= width or vy >= height:
+                print(f"Erreur: le voisin ({vx}, {vy}) de la cellule ({x}, {y}) est en dehors des dimensions spécifiées ({width}, {height}).")
+                return False
+    # print("Toutes les cellules sont dans les dimensions spécifiées.")
+    return True
 
 def check_maze(maze, width, height):
     """
@@ -45,10 +63,12 @@ def check_maze(maze, width, height):
     :width: largeur du labyrinthe
     :height: hauteur du labyrinthe
     """
+    if not check_size(maze, width, height):
+        return False
     if not check_negative_positions(maze):
         return False
     if not check_aretes(maze, width, height):
         return False
-    
+    print("Maze OK")
     return True
     
