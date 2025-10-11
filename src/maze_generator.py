@@ -1,5 +1,5 @@
 import random
-
+import json
 # idée : chaque noeud du graphe est représenté par une cellule comme un tuple de coordonées (x,y) 
 # chaque cellule à jusqu'à 4 voisins potentiels (N,O,S,E)
 
@@ -34,7 +34,10 @@ def recDFS(tree, cell, width, height, visited):
             tree[voisin].append(cell)
             recDFS(tree, voisin, width, height, visited)
  
-   
+
+
+
+
 # L'étape suivante est de rendre le labyrinthe imparfait ( braid maze ).
 # L'arbre devient un graphe simple on ajoute des boucles, retire des connexités.
              
@@ -101,44 +104,47 @@ def ghostHouse (listeA, width, height):
           
 
 #on applique une symmétrie horizontale
-def miroir ( listeA, width, impair ) : # rajouter si width impair
+def miroir ( listeA, width, impair ) : 
+    """
+    Applique une symétrie horizontale à un demi-labyrinthe à partir d'une liste d'adjacence
+    pour construire le labyrinthe complet (maze).
+    
+    listeA : liste d'adjacence
+    width : largeur du demi-labyrinthe ( width = (widthOriginal // 2) + 1)
+    impaire : booléen
+
+    """
     maze = {}
     if impair :
         for (x,y), voisins in listeA.items():
-            maze[(x,y)] = list(voisins) #cellule d'origine
-
-            if (x,y) == (width -1,y) : 
-                maze[(x,y)].append((x+1,y)) #cellule d'origine
-                # maze[(x+1,y)].append((x,y)) #cellule d'origine
-                maze.setdefault((x+1,y), []).append((x,y))
+            maze[(x, y)] = list(voisins)
+            for (vx, vy) in voisins:
+                maze.setdefault((vx, vy), []).append((x, y))
+            if x == width -1 : 
+                if (x-1,y) in voisins :
+                    maze[(x,y)].append((x+1,y)) 
+                    maze.setdefault((x+1,y), []).append((x,y)) 
 
             else :
-                # maze[(x,y)] = list(voisins) #cellule d'origine
-                voisinsMiroirs = []
-                #if x == (width - 1) : 
-                #    voisinsMiroirs.append((x,y))
-                #    maze[(x,y)].append((2 * width - 2 - x,  y ))
                 for (vx, vy) in voisins:
-                    voisinsMiroirs.append((2 * width - 2 - vx, vy))
-                # maze[(2 * width - 2 - x,  y )] = voisinsMiroirs
-                maze.setdefault((2 * width - 2 - x,  y ), []).extend(voisinsMiroirs)
-            
+                    maze.setdefault((2 * width - 2 - x,  y ),[]).append((2 * width - 2 - vx, vy))
+                    maze.setdefault((2 * width - 2 - vx,vy), []).append((2 * width - 2 - x,  y )) 
+                
     else : #pair
         for (x,y), voisins in listeA.items():
-            if (x,y) != (width-1,y) : 
+            if x != width-1 : 
                 maze[(x,y)] = list(voisins) #cellule d'origine
-                voisinsMiroirs = []
-                if x == (width - 1) : #si la cellule est dans la derniere colonne
-                    voisinsMiroirs.append((x,y))
-                    maze[(x,y)].append((2 * width - 3 - x,  y ))
                 for (vx, vy) in voisins:
-                    voisinsMiroirs.append((2 * width - 3 - vx, vy))
-                maze[(2 * width - 3 - x,  y )] = voisinsMiroirs
-                for voisin in voisinsMiroirs :
-                    if voisin not in maze :
-                        maze[voisin] = []
-                    if (2 * width - 3 - x,  y ) not in maze[voisin] :
-                        maze[voisin].append((2 * width - 3 - x,  y ))
+                    maze.setdefault((vx,vy), []).append((x,y))
+
+                for (vx, vy) in voisins:
+                    maze.setdefault((2 * width - 3 - x,  y ),[]).append((2 * width - 3 - vx, vy))
+                    maze.setdefault((2 * width - 3 - vx,vy), []).append((2 * width - 3 - x,  y )) 
+    # Nettoyage : suppression des doublons
+    for key in maze:
+        maze[key] = list(set(maze[key]))
+
+    
     return maze
         
 
@@ -212,38 +218,24 @@ def labyrinthe(width, height):
     return maze
 
 
-    
-
 
 if __name__ == "__main__":
     # 28 colonnes × 31 lignes
     width = 4
-    height = 5
-    """
-    tree = listeAdjacence ( height, width )
-    firstCell = (random.randint(0,width-1),random.randint(0,height-1))
-    visited = set()
+    height = 3
     
-    recDFS(tree, firstCell, width, height, visited)
-    print(tree)
-    print("\nLabyrinthe parfait :")
-    print(affiche_ascii_grille(tree, width, height))
+    maze = labyrinthe(width, height)
+    # Convertir en format JSON-compatible
+    adj_json_ready = {
+        f"{x},{y}": [f"{nx},{ny}" for (nx, ny) in voisins]
+        for (x, y), voisins in maze.items()
+    }
 
-    print("\n Labyrinthe imparfait (avec boucles) :")
-    ajouterBoucles( tree, width, height ) 
-    print(affiche_ascii_grille(tree, width, height))
+    # Sauvegarder
+    with open("maze.json", "w") as f:
+        json.dump(adj_json_ready, f, indent=4)
 
-    print("\n Labyrinthe imparfait (avec inaccessibilité) :")
-    inaccessibles( tree, width, height ) 
-    print(affiche_ascii_grille(tree, width, height))
+    print("✅ Fichier maze.json créé avec succès.")
 
-    print("\n Labyrinthe avec ghosthouse :")
-    ghostHouse(tree, width, height ) 
-    print(affiche_ascii_grille(tree, width, height))
-
-    print("\n Labyrinthe symmétrie :")
-    maze = miroir( tree, width ) 
-    print(affiche_ascii_grille(maze, 2*width, height))
-
-    """
-    labyrinthe(width, height)
+    import afficher
+    #afficher.Game(labyrinthe).main_loop()
