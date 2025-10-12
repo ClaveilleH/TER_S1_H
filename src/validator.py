@@ -63,11 +63,11 @@ def check_maze(maze, width, height):
     :width: largeur du labyrinthe
     :height: hauteur du labyrinthe
     """
-    if not check_size(maze, width, height):
-        return False
     if not check_negative_positions(maze):
         return False
     if not check_aretes(maze, width, height):
+        return False
+    if not check_size(maze, width, height):
         return False
     print("Maze OK")
     return True

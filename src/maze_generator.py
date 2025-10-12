@@ -1,5 +1,9 @@
 import random
 import json
+
+debug = False
+
+
 # idée : chaque noeud du graphe est représenté par une cellule comme un tuple de coordonées (x,y) 
 # chaque cellule à jusqu'à 4 voisins potentiels (N,O,S,E)
 
@@ -193,30 +197,41 @@ def labyrinthe(width, height):
     visited = set()
     
     recDFS(tree, firstCell, width, height, visited)
-    print(tree)
-    print("\nLabyrinthe parfait :")
-    print(affiche_ascii_grille(tree, width, height))
+    if debug: print(tree)
+    if debug: print("\nLabyrinthe parfait :")
+    if debug: print(affiche_ascii_grille(tree, width, height))
 
-    print("\n Labyrinthe imparfait (avec boucles) :")
+    if debug: print("\n Labyrinthe imparfait (avec boucles) :")
     ajouterBoucles( tree, width, height ) 
-    print(affiche_ascii_grille(tree, width, height))
+    if debug: print(affiche_ascii_grille(tree, width, height))
 
-    print("\n Labyrinthe imparfait (avec inaccessibilité) :")
+    if debug: print("\n Labyrinthe imparfait (avec inaccessibilité) :")
     inaccessibles( tree, width, height ) 
-    print(affiche_ascii_grille(tree, width, height))
+    if debug: print(affiche_ascii_grille(tree, width, height))
 
-    print("\n Labyrinthe avec ghosthouse :")
+    if debug: print("\n Labyrinthe avec ghosthouse :")
     ghostHouse(tree, width, height ) 
-    print(affiche_ascii_grille(tree, width, height))
+    if debug: print(affiche_ascii_grille(tree, width, height))
 
-    print("\n Labyrinthe symmétrie :")
+    if debug: print("\n Labyrinthe symmétrie :")
     maze = miroir( tree, width, impair) 
     if impair :
-        print(affiche_ascii_grille(maze, 2*width -1, height))
+        if debug: print(affiche_ascii_grille(maze, 2*width -1, height))
     else :
-        print(affiche_ascii_grille(maze, 2*width -2, height))
+        if debug: print(affiche_ascii_grille(maze, 2*width -2, height))
     return maze
 
+
+def test():
+    import validator
+    import afficher
+    game = afficher.Game(labyrinthe)
+    # tailleX = 6
+    # tailleY = 6
+    # game.tailleX = tailleX
+    # game.tailleY = tailleY
+    # game.set_newSize(tailleX, tailleY)
+    game.main_loop()
 
 
 if __name__ == "__main__":
@@ -239,3 +254,4 @@ if __name__ == "__main__":
 
     import afficher
     #afficher.Game(labyrinthe).main_loop()
+    test()

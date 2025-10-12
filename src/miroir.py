@@ -1,6 +1,6 @@
 from maze import *
 
-debug = False
+debug = True
 
 def miroir_impair_to_impair(maze, tailleX, tailleY):
     """
@@ -39,7 +39,23 @@ def miroir_impair_to_pair(maze, tailleX, tailleY):
         mirror_cell = ((tailleX-1) - x, y)  # cellule miroir
         if debug: print(f"Cellule miroir de ({x},{y}) est {mirror_cell}")
         for (nx, ny) in voisins:
-            mirror_maze.setdefault(mirror_cell, []).append(((tailleX-1) - nx, ny))
+            # mirror_maze.setdefault(mirror_cell, []).append(((tailleX-1) - nx, ny))
+            # mirror_maze.setdefault(((tailleX-1) - nx, ny), []).append(mirror_cell)
+            if nx == x-1: # si le voisin est a gauche
+                # on genere la pos de la case a droite de la cellule miroir
+                nMirror = (mirror_cell[0] + 1, ny)
+                mirror_maze.setdefault(mirror_cell, []).append(nMirror)
+            elif nx == x+1: # si le voisin est a droite
+                # on genere la pos de la case a gauche de la cellule miroir
+                nMirror = (mirror_cell[0] - 1, ny)
+                mirror_maze.setdefault(mirror_cell, []).append(nMirror)
+            else: # si le voisin est en haut ou en bas
+                if ny == y-1: # si le voisin est en haut
+                    nMirror = (mirror_cell[0], mirror_cell[1] - 1)
+                else: # si le voisin est en bas
+                    nMirror = (mirror_cell[0], mirror_cell[1] + 1)
+                mirror_maze.setdefault(mirror_cell, []).append(nMirror)
+                
         if debug: print(f"    Voisins de la cellule :  {mirror_maze[(x,y)]}")
         if debug: print(f"    Voisins de la cellule miroir :  {mirror_maze.get(mirror_cell)}")
     return mirror_maze
@@ -92,10 +108,15 @@ def test():
     game.set_newSize(tailleX, tailleY)
     game.main_loop()
 
+def test2():
+    import main
+    # main.maze_generator_main(10, 10)
+    main.main()
 
 if __name__ == "__main__":
     import afficher
     # # maze = maze.create_maze(5, 5)
-    test()
+    # test()
+    test2()
     # import main
     # main.main()
