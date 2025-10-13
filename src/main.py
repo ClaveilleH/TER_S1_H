@@ -5,6 +5,7 @@ import validator
 import miroir as miroir__
 from maze_generator import *
 from maze import *
+from json_generator import *
 
 
 def get_sample_maze():

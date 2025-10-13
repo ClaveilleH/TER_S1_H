@@ -9,6 +9,29 @@
 import random
 import copy
 import json
+from json_generator import *
+from quality_tester import *
+
+
+donnees = {
+        "nom" : "labyrinthe pacman"
+    }
+
+
+def listeAdjacence ( height, width ) :
+    graphe = {} #dictionnaire
+    for x in range (width) :
+        for y in range (height) :
+            graphe[(x,y)] = [] #key -> tuple de coordonnées, value une liste de tuples
+  
+    return graphe
+
+def suppListeVide(maze) :
+    mazeSub = copy.copy(maze)
+    for key, value in maze.items():
+        if len(value) == 0 :
+            del mazeSub[key]
+    return mazeSub
 
 def Neighbors(cell,width,height): # retourner les  cellules voisines de cell dans un labyrinthe de taille width x height 
     x,y=cell 
@@ -65,6 +88,7 @@ def Create_no_dead_ends_maze(maze,width,height): # supprimer les deads ends + ca
     
 
 def Add_closed_area(maze, width_maze,height_maze,width_area, height_area, left_x, top_y): #fonction auxiliaire pour ajouter  un circuit fermé au labyrinthe 
+    closedSpace = listeAdjacence(width_maze,height_maze)
     closed_area = copy.copy(maze)
     bottom_y = top_y + height_area
     right_x= left_x + width_area 
@@ -72,7 +96,7 @@ def Add_closed_area(maze, width_maze,height_maze,width_area, height_area, left_x
         for y in range(top_y,bottom_y ):
             current_cell = (x, y)
             if current_cell in closed_area: #on verifie au cas ou le circuit ferme sort de la grille
-                neighbors =Neighbors(current_cell,width_maze,height_maze)
+                neighbors = Neighbors(current_cell,width_maze,height_maze)
                 for neighbor in neighbors: #pour chaque case on veut definir ses murs donc on check ses voisins
                     nx, ny = neighbor
                     if not (left_x <= nx < right_x and bottom_y > ny >= top_y): #si voisin a l exterieur du circuit  on veut un mur 
@@ -87,7 +111,8 @@ def Add_closed_area(maze, width_maze,height_maze,width_area, height_area, left_x
                     else:
                         if neighbor not in closed_area.get(current_cell, []): #a l'interieur du circuit fermé tout est connexe 
                             Build_co(closed_area,current_cell,neighbor)
-    return closed_area
+                            Build_co(closedSpace,current_cell,neighbor)
+    return closed_area, closedSpace
 
 
 def Create_closed_area_maze(maze,width,height): # ajouter des circuits fermés au labyrinthe peut creer des zones inaccesibles 
@@ -97,8 +122,8 @@ def Create_closed_area_maze(maze,width,height): # ajouter des circuits fermés a
         height_closed_area = random.randint(2,height // 3) #arbitraire
         top_left_x = random.randint(1, width-width_closed_area-1) # pas coller aux extremites on peut toutner autour 
         top_left_y = random.randint(1, height-height_closed_area -1  )# pas coller aux extremites on peut toutner autour 
-        closed_area_maze = Add_closed_area(closed_area_maze,width,height , width_closed_area,height_closed_area, top_left_x, top_left_y)
-
+        closed_area_maze, closedSpace = Add_closed_area(closed_area_maze,width,height , width_closed_area,height_closed_area, top_left_x, top_left_y)
+        ajoutJson(("closed area " + str(i)), suppListeVide(closedSpace), donnees)
     return closed_area_maze
     
 
@@ -108,12 +133,13 @@ def Create_ghost_home_maze(maze,width,height): # ajouter la maison des fantomes 
     height_home = height // 5 #arbitraire
     left_x = width-width_home//2 -1
     top_y =  height // 2 - height_home // 2
-    ghost_home_maze = Add_closed_area(ghost_home_maze,width,height , width_home,height_home, left_x, top_y)
+    ghost_home_maze, closedSpace = Add_closed_area(ghost_home_maze,width,height , width_home,height_home, left_x, top_y)
+    ajoutJson(("GhostHouse"), suppListeVide(closedSpace), donnees)
     return ghost_home_maze
 
 
 #on applique une symmétrie horizontale
-def Create_mirror_maze ( listeA, width, impair ) : 
+def miroir ( listeA, width, impair ) : 
     """
     Applique une symétrie horizontale à un demi-labyrinthe à partir d'une liste d'adjacence
     pour construire le labyrinthe complet (maze).
@@ -166,45 +192,28 @@ def create_pacman_maze(taillex, tailley): # creer un labyrinthe pacman
     maze = Create_no_dead_ends_maze(maze,taillex_demi,tailley)
     maze = Create_closed_area_maze(maze,taillex_demi,tailley)
     maze = Create_ghost_home_maze(maze,taillex_demi,tailley)
-    maze = Create_mirror_maze(maze,taillex_demi, impair)
+    maze = miroir(maze,taillex_demi, impair)
     return maze
-
-def dicoToStr (dico) :
-    strDico = {}
-    for key, value in dico.items() :
-        strDico[str(key)] = str(value)
-    return strDico
-
-def ajoutJson (key, value, dicoJson) :
-    if type(value) is dict :
-        value = dicoToStr(value)
-    dicoJson[str(key)]= value
 
 
 if __name__ == "__main__":
     # 28 colonnes × 31 lignes
-    width = 15
-    height = 15
+    width = 22
+    height = 22
     
     maze = create_pacman_maze(width, height)
-    # Convertir en format JSON-compatible
-    adj_json_ready = {
-        f"{x},{y}": [f"{nx},{ny}" for (nx, ny) in voisins]
-        for (x, y), voisins in maze.items()
-    }
 
-    donnees = {
-        "nom" : "labyrinthe pacman"
-    }
- 
+    quality(maze,width,height)    
+
     ajoutJson("maze",dicoToStr(maze) , donnees)
+    # faire pareil pour ghosthouse
+    # zones inaccessibles
+    # zones accessibles
     # Sauvegarder
-    with open("maze.json", "w") as f:
+    with open("src/maze.json", "w") as f:
         json.dump(donnees, f, indent=4)
 
-    
 
     print("✅ Fichier maze.json créé avec succès.")
-
     #import afficher
     #afficher.Game(create_pacman_maze).main_loop()
