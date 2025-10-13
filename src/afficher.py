@@ -311,6 +311,10 @@ class InputBox:
         # Rectangle
         pygame.draw.rect(screen, self.color, self.rect, 2)
 
+    def set_text(self, text):
+        self.text = text
+        self.txt_surface = FONT.render(self.text, True, (0, 0, 0))
+
 
 
 
@@ -384,7 +388,7 @@ def nul():
 
 
 class Game():
-    def __init__(self, gen_func=None):
+    def __init__(self, gen_func=None, tailleX=20, tailleY=20):
         pygame.init()
         self.gen_func = gen_func
         screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -392,9 +396,9 @@ class Game():
         global FONT
         FONT = pygame.font.SysFont("Arial", 20)
 
-        self.tailleX, self.tailleY = 20, 20
-        self.newSizeX = self.tailleX
+        self.tailleX, self.tailleY = tailleX, tailleY
         self.newSizeY = self.tailleY
+        self.newSizeX = self.tailleX
         self.maze = {}
         # self.cells = convert_maze_to_cells(self.maze, self.tailleX, self.tailleY)
         # self.cells = convert_maze_to_cells(self.maze, self.tailleX, self.tailleY)
@@ -429,11 +433,12 @@ class Game():
             print("Invalid size input. Please enter integers.")
 
     def set_newSize_x(self, x):
-
         self.set_newSize(x, self.tailleY)
+        # self.input_box_Y.set_text(str(self.newSizeY))
 
     def set_newSize_y(self, y):
         self.set_newSize(self.tailleX, y)
+        # self.input_box_X.set_text(str(self.newSizeX))
 
     def new_maze(self):
         if self.gen_func:
@@ -561,10 +566,11 @@ def main(func=None):
 
 
 if __name__ == "__main__":
-    import maze
+    pass
+    # import src.maze_jade as maze_jade
     # maze = maze.create_maze(20, 20)
 
-    main(maze.create_maze)
+    # main(maze_jade.create_maze)
 
 
 
