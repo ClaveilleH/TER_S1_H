@@ -1,242 +1,210 @@
+#genere labyrinthe symetrique avec boucles sans dead end et ghost house
+# labyrinthe representer pas un graphe chaque case = un sommet chaque passage = une arrete pas d'arret = un mur 
+#structure de données = liste d'adjacence sous forme de dictionaire 
+"""pb quand on ajoute un circuit ferme on creer des dead end on les supprime mais ducoup ca peut casser un autre circuit ferme (pas tres grave)"""
+"""pb on laisse des limites de tailles arbitraires dans create_closed_area ou on les mets en parametres """
+"""futur: tunnel (comment faire sans utiliser de coordonees negatifs?) """
+
+
 import random
+import copy
+import json
 
-# idée : chaque noeud du graphe est représenté par une cellule comme un tuple de coordonées (x,y) 
-# chaque cellule à jusqu'à 4 voisins potentiels (N,O,S,E)
+def Neighbors(cell,width,height): # retourner les  cellules voisines de cell dans un labyrinthe de taille width x height 
+    x,y=cell 
+    neighbors = [(x+1, y), (x-1, y), (x, y+1), (x, y-1)] #voisins de cell
+    valid_neighbors= [(nx,ny) for (nx,ny) in neighbors if 0 <= nx < width and 0 <= ny < height ] #voisins de cell dans la grille
+    return valid_neighbors
 
-# Construction du labyrinthe 
-# On commence par une liste vide car aucune connexion (murs partout)
-# la liste d'adjacence permet de décrire quels voisins sont connectés
-# en espace O(n+m) et optimal en requête de voisinage O(d(u)) (degré du noeud)
-def listeAdjacence ( height, width ) :
-    graphe = {} #dictionnaire
-    for x in range (width) :
-        for y in range (height) :
-            graphe[(x,y)] = [] #key -> tuple de coordonnées, value une liste de tuples
-  
-    return graphe
 
-# On "creuse" le labyrinthe avec un algorithme de recherche afin d'obtenir un arbre couvrant
-# Le labyrinthe sera peu importe l'algorithme choisit parfait
-# ici algo de parcours en profondeur DFS complexité O(n+m) n sommets et m arêtes
-def recDFS(tree, cell, width, height, visited):
-    x, y = cell #cellule courante
-    visited.add(cell) #cellule déjà visitées
-
-    # On mélange les directions pour rendre le labyrinthe aléatoire
-    directions = [(0,1), (0,-1), (1,0), (-1,0)]
-    random.shuffle(directions)
-
-    for dx, dy in directions:
-        nx, ny = x + dx, y + dy
-        voisin = (nx, ny)
-        if 0 <= nx < width and 0 <= ny < height and voisin not in visited: #on vérifie que ce soit un voisin qui existe bien (attention aux cellules aux bords) et non visité
-            tree[cell].append(voisin) #on créé la connexion dans la liste d'adjacence
-            tree[voisin].append(cell)
-            recDFS(tree, voisin, width, height, visited)
- 
-   
-# L'étape suivante est de rendre le labyrinthe imparfait ( braid maze ).
-# L'arbre devient un graphe simple on ajoute des boucles, retire des connexités.
-             
-# Ajouter des boucles c'est retirer des murs et ajouter de la connexité
-def ajouterBoucles ( listeA, width, height ) :
-
-    nb_boucles = int(width * height * 0.6) #on peut augmenter/diminuer la connexité
+def Build_co(maze,cella,cellb): # creer un passage (une arrete ) entre cella et cellb
+    maze.setdefault(cella, []).append(cellb) #si cella deja dans le dico maze on ajoute a la liste qui lui est asociee cellb sinon on la cree 
+    maze.setdefault(cellb, []).append(cella) #si cellb deja dans le dico maze on ajoute a la liste qui lui est asociee cella sinon on la cree 
     
-    for i in range(nb_boucles) :
-        cell = (random.randint(0,width-1),random.randint(0,height-1)) #on choisit une cellule au hasard
-        x, y = cell
 
-        directions = [(0,1), (0,-1), (1,0), (-1,0)]
-        random.shuffle(directions) #un voisin au hasard
-        dx, dy = directions[0]
-
-        nx, ny = x + dx, y + dy
-        voisin = (nx, ny)
-        #pour créer la nouvelle connexion, on vérifie d'abord si le voisin existe et s'il n'y a pas déjà une arête existante
-        if voisin not in listeA[cell] and 0 <= nx < width and 0 <= ny < height :
-            listeA[cell].append(voisin) #on ajoute la connexité à la liste d'adjacence
-            listeA[voisin].append(cell)
-
-
-#ajout d'espaces inaccessibles
-#ici je teste l'idée sur une cellule, voisin de gauche, de droite inaccessibles
-def inaccessibles ( listeA, width, height ) :
-    nb_boucles = int(width * height * 0.05) #on peut augmenter/diminuer
+def Build_wall(maze,cella,cellb): # creer un mur ( pas d'arrete )entre cella et cellb
+    maze[cella].remove(cellb) #on supprime l arrete entre cella et cellb
+    maze[cellb].remove(cella) #on supprime l arrete entre cellb et cella
     
-    for i in range(nb_boucles) :
-        cell = (random.randint(1,width-2),random.randint(1,height-2)) #on choisit une cellule au hasard
-        x, y = cell
-
-        for elem in listeA[cell] : #on retire toutes les arêtes entre cell et les noeuds connexes
-            (listeA[elem]).remove(cell)
-
-        listeA[cell] = [] #on réinitialise la liste de connexité de cell
-
-        voisinG = (x - 1, y )
-        voisinD = (x + 1, y )
     
-        #on fait de même pour les voisins
-        listeA[cell].append(voisinG)
-        for elem in listeA[voisinG] :
-            (listeA[elem]).remove(voisinG)
-        listeA[voisinG] = [cell]
-            
-        listeA[cell].append(voisinD) 
-        for elem in listeA[voisinD] :
-            (listeA[elem]).remove(voisinD)
-        listeA[voisinD] = [cell]
+def Create_maze(width, height): #generer un labyrinthe avec l'algorithme de backtracking
+    res = {}
+    stack = [(0, 0)]
+    visited = [(0, 0)]
+    while stack:
+        current_cell= stack[-1]  
+        neighbors = Neighbors(current_cell,width,height)
+        unvisited_neighbors = [(nx, ny) for (nx, ny) in neighbors if (nx, ny) not in visited ]  # creer conexion avec un voisin pas encore parcouru 
+        if unvisited_neighbors:
+            new_cell = random.choice(unvisited_neighbors)
+            visited.append(new_cell)
+            Build_co(res,current_cell,new_cell)
+            stack.append(new_cell)
+        else:
+            stack.pop()
+    return res
 
 
-#placer la ghost house
-def ghostHouse (listeA, width, height):
-    L = int( 2/5 * width )
-    l = int( 1/4 * height )
+def Remove_dead_end(maze,width,height,cell): #fonction auxiliaire pour supprimer un cul de sac 
+    neighbors = Neighbors(cell,width,height)
+    unlinked_neighbors = [(nx, ny) for (nx, ny) in neighbors if (nx, ny) not in maze[cell]] #liste des murs (pas de conexion = mur )
+    new_neighbor = random.choice(unlinked_neighbors) #on casse un mur au hasard (=creer une conexion)
+    Build_co(maze,cell,new_neighbor)
 
-    x = (width - L) // 2
-    y = (height - l) // 2
-    print((x,y))
 
-   #...
-          
+def Is_dead_end(cell,liste_adj): # renvoie true si il s'agit d'une impasse
+    return (len(liste_adj)==1) # cellules qui ont 1 voisin donc 3 murs donc dead end 
+
+
+def Create_no_dead_ends_maze(maze,width,height): # supprimer les deads ends + ca va creer des boucles
+    loop_maze=maze.copy()
+    dead_ends = [cell for cell, liste_adj in loop_maze.items() if  Is_dead_end(cell,liste_adj)] # cellules sans issues 
+    for cell in dead_ends: # on casse un mur au hasard 
+        Remove_dead_end(loop_maze,width,height,cell)
+    return loop_maze
+    
+
+def Add_closed_area(maze, width_maze,height_maze,width_area, height_area, left_x, top_y): #fonction auxiliaire pour ajouter  un circuit fermé au labyrinthe 
+    closed_area = copy.copy(maze)
+    bottom_y = top_y + height_area
+    right_x= left_x + width_area 
+    for x in range(left_x, right_x ): #on parcour toutes les cases a l interieur du circuit
+        for y in range(top_y,bottom_y ):
+            current_cell = (x, y)
+            if current_cell in closed_area: #on verifie au cas ou le circuit ferme sort de la grille
+                neighbors =Neighbors(current_cell,width_maze,height_maze)
+                for neighbor in neighbors: #pour chaque case on veut definir ses murs donc on check ses voisins
+                    nx, ny = neighbor
+                    if not (left_x <= nx < right_x and bottom_y > ny >= top_y): #si voisin a l exterieur du circuit  on veut un mur 
+                        if neighbor in closed_area.get(current_cell, []): #si pas de mur on le construit 
+                            Build_wall(closed_area,current_cell,neighbor)
+                            if len(closed_area[neighbor]) == 1: #si on creer un dead end on le supprime 
+                                n_neighbors=Neighbors(neighbor,width_maze,height_maze)  #on va casser un mur donc on check la situation actuelle avec les vosins 
+                                #on garde les voisins qui sont separes de neighbor par un mur donc pas dans la liste d'adjacence associe a neigbor et qui ne sont pas dans le circuit ferme 
+                                valid_n_neigbhors= [(nnx,nny) for( nnx ,nny )in n_neighbors if( nnx,nny) not in closed_area[neighbor] and not (left_x <= nnx < right_x and bottom_y > nny >= top_y)]
+                                new_co=random.choice(valid_n_neigbhors)
+                                Build_co(closed_area,new_co,neighbor)
+                    else:
+                        if neighbor not in closed_area.get(current_cell, []): #a l'interieur du circuit fermé tout est connexe 
+                            Build_co(closed_area,current_cell,neighbor)
+    return closed_area
+
+
+def Create_closed_area_maze(maze,width,height): # ajouter des circuits fermés au labyrinthe peut creer des zones inaccesibles 
+    closed_area_maze = copy.copy(maze) #on ajoute un nombre aleatoire de circuits fermes de tailles aleatoires 
+    for i in range(random.randint(1, 3)):#arbitraire
+        width_closed_area = random.randint(2,width // 3)  
+        height_closed_area = random.randint(2,height // 3) #arbitraire
+        top_left_x = random.randint(1, width-width_closed_area-1) # pas coller aux extremites on peut toutner autour 
+        top_left_y = random.randint(1, height-height_closed_area -1  )# pas coller aux extremites on peut toutner autour 
+        closed_area_maze = Add_closed_area(closed_area_maze,width,height , width_closed_area,height_closed_area, top_left_x, top_left_y)
+
+    return closed_area_maze
+    
+
+def Create_ghost_home_maze(maze,width,height): # ajouter la maison des fantomes au milieu du labyrinthe 
+    ghost_home_maze = copy.copy(maze)
+    width_home = width // 5  #arbitraire
+    height_home = height // 5 #arbitraire
+    left_x = width-width_home//2 -1
+    top_y =  height // 2 - height_home // 2
+    ghost_home_maze = Add_closed_area(ghost_home_maze,width,height , width_home,height_home, left_x, top_y)
+    return ghost_home_maze
+
 
 #on applique une symmétrie horizontale
-def miroir ( listeA, width, impair ) : # rajouter si width impair
+def Create_mirror_maze ( listeA, width, impair ) : 
+    """
+    Applique une symétrie horizontale à un demi-labyrinthe à partir d'une liste d'adjacence
+    pour construire le labyrinthe complet (maze).
+    
+    listeA : liste d'adjacence
+    width : largeur du demi-labyrinthe ( width = (widthOriginal // 2) + 1)
+    impaire : booléen
+
+    """
     maze = {}
     if impair :
         for (x,y), voisins in listeA.items():
-            if (x,y) == (width -1,y) : 
-                maze[(x,y)] = list(voisins) #cellule d'origine
-                maze[(x,y)].append((x+1,y)) #cellule d'origine
-                maze[(x+1,y)].append((x,y)) #cellule d'origine
+            maze[(x, y)] = list(voisins)
+            for (vx, vy) in voisins:
+                maze.setdefault((vx, vy), []).append((x, y))
+            if x == width -1 : 
+                if (x-1,y) in voisins :
+                    maze[(x,y)].append((x+1,y)) 
+                    maze.setdefault((x+1,y), []).append((x,y)) 
 
             else :
-                maze[(x,y)] = list(voisins) #cellule d'origine
-                voisinsMiroirs = []
-                if x == (width - 1) : 
-                    voisinsMiroirs.append((x,y))
-                    maze[(x,y)].append((2 * width - 2 - x,  y ))
                 for (vx, vy) in voisins:
-                    voisinsMiroirs.append((2 * width - 2 - vx, vy))
-                maze[(2 * width - 2 - x,  y )] = voisinsMiroirs
-            
+                    maze.setdefault((2 * width - 2 - x,  y ),[]).append((2 * width - 2 - vx, vy))
+                    maze.setdefault((2 * width - 2 - vx,vy), []).append((2 * width - 2 - x,  y )) 
+                
     else : #pair
         for (x,y), voisins in listeA.items():
-            if (x,y) != (width-1,y) : 
+            if x != width-1 : 
                 maze[(x,y)] = list(voisins) #cellule d'origine
-                voisinsMiroirs = []
-                if x == (width - 1) : 
-                    voisinsMiroirs.append((x,y))
-                    maze[(x,y)].append((2 * width - 3 - x,  y ))
                 for (vx, vy) in voisins:
-                    voisinsMiroirs.append((2 * width - 3 - vx, vy))
-                maze[(2 * width - 3 - x,  y )] = voisinsMiroirs
+                    maze.setdefault((vx,vy), []).append((x,y))
 
+                for (vx, vy) in voisins:
+                    maze.setdefault((2 * width - 3 - x,  y ),[]).append((2 * width - 3 - vx, vy))
+                    maze.setdefault((2 * width - 3 - vx,vy), []).append((2 * width - 3 - x,  y )) 
+    # Nettoyage : suppression des doublons
+    for key in maze:
+        maze[key] = list(set(maze[key]))
+
+    
     return maze
-        
-
-
-#transformer la grille pour json/ appercu visuel
-#pas moi 
-def affiche_ascii_grille(tree, width, height):
-    # dimensions ASCII
-    rows = 2 * height + 1
-    cols = 2 * width + 1
-
-    # initialise avec des murs partout
-    grid = [[" "] * cols for _ in range(rows)]
-    for y in range(rows):
-        for x in range(cols):
-            if y % 2 == 0 and x % 2 == 0:
-                grid[y][x] = "+"
-            elif y % 2 == 0:
-                grid[y][x] = "-"
-            elif x % 2 == 0:
-                grid[y][x] = "|"
-
-    # creuser les passages
-    for (x, y), voisins in tree.items():
-        ax, ay = 2 * x + 1, 2 * y + 1
-        grid[ay][ax] = " "  # cellule
-        for (nx, ny) in voisins:
-            bx, by = 2 * nx + 1, 2 * ny + 1
-            grid[by][bx] = " "
-            mx, my = (ax + bx) // 2, (ay + by) // 2
-            grid[my][mx] = " "
-
-    # convertir en texte
-    return "\n".join("".join(row) for row in grid)
-
-
-def labyrinthe(width, height): 
-
+    
+            
+def create_pacman_maze(taillex, tailley): # creer un labyrinthe pacman  
     impair = 0
     if ( width % 2 == 1 ) :
         impair = 1
-    width = width//2 +1
-
-    tree = listeAdjacence ( height, width )
-    firstCell = (random.randint(0,width-1),random.randint(0,height-1))
-    visited = set()
-    
-    recDFS(tree, firstCell, width, height, visited)
-    print(tree)
-    print("\nLabyrinthe parfait :")
-    print(affiche_ascii_grille(tree, width, height))
-
-    print("\n Labyrinthe imparfait (avec boucles) :")
-    ajouterBoucles( tree, width, height ) 
-    print(affiche_ascii_grille(tree, width, height))
-
-    print("\n Labyrinthe imparfait (avec inaccessibilité) :")
-    inaccessibles( tree, width, height ) 
-    print(affiche_ascii_grille(tree, width, height))
-
-    print("\n Labyrinthe avec ghosthouse :")
-    ghostHouse(tree, width, height ) 
-    print(affiche_ascii_grille(tree, width, height))
-
-    print("\n Labyrinthe symmétrie :")
-    maze = miroir( tree, width, impair) 
-    if impair :
-        print(affiche_ascii_grille(maze, 2*width -1, height))
-    else :
-        print(affiche_ascii_grille(maze, 2*width -2, height))
+    taillex_demi = width//2 +1
+    maze = Create_maze(taillex_demi, tailley)
+    maze = Create_no_dead_ends_maze(maze,taillex_demi,tailley)
+    maze = Create_closed_area_maze(maze,taillex_demi,tailley)
+    maze = Create_ghost_home_maze(maze,taillex_demi,tailley)
+    maze = Create_mirror_maze(maze,taillex_demi, impair)
     return maze
 
+def dicoToStr (dico) :
+    strDico = {}
+    for key, value in dico.items() :
+        strDico[str(key)] = str(value)
+    return strDico
 
-    
+def ajoutJson (key, value, dicoJson) :
+    if type(value) is dict :
+        value = dicoToStr(value)
+    dicoJson[str(key)]= value
 
 
 if __name__ == "__main__":
     # 28 colonnes × 31 lignes
-    width = 5
-    height = 5
-    """
-    tree = listeAdjacence ( height, width )
-    firstCell = (random.randint(0,width-1),random.randint(0,height-1))
-    visited = set()
+    width = 15
+    height = 15
     
-    recDFS(tree, firstCell, width, height, visited)
-    print(tree)
-    print("\nLabyrinthe parfait :")
-    print(affiche_ascii_grille(tree, width, height))
+    maze = create_pacman_maze(width, height)
+    # Convertir en format JSON-compatible
+    adj_json_ready = {
+        f"{x},{y}": [f"{nx},{ny}" for (nx, ny) in voisins]
+        for (x, y), voisins in maze.items()
+    }
 
-    print("\n Labyrinthe imparfait (avec boucles) :")
-    ajouterBoucles( tree, width, height ) 
-    print(affiche_ascii_grille(tree, width, height))
+    donnees = {
+        "nom" : "labyrinthe pacman"
+    }
+ 
+    ajoutJson("maze",dicoToStr(maze) , donnees)
+    # Sauvegarder
+    with open("maze.json", "w") as f:
+        json.dump(donnees, f, indent=4)
 
-    print("\n Labyrinthe imparfait (avec inaccessibilité) :")
-    inaccessibles( tree, width, height ) 
-    print(affiche_ascii_grille(tree, width, height))
+    
 
-    print("\n Labyrinthe avec ghosthouse :")
-    ghostHouse(tree, width, height ) 
-    print(affiche_ascii_grille(tree, width, height))
+    print("✅ Fichier maze.json créé avec succès.")
 
-    print("\n Labyrinthe symmétrie :")
-    maze = miroir( tree, width ) 
-    print(affiche_ascii_grille(maze, 2*width, height))
-
-    """
-    labyrinthe(width, height)
+    #import afficher
+    #afficher.Game(create_pacman_maze).main_loop()
