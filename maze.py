@@ -8,6 +8,7 @@ import random
 import copy
 import sys 
 import qualite 
+import validator
 
 
 def Neighbors(cell,width,height): # retourner les  cellules voisines de cell dans un labyrinthe de taille width x height 
@@ -18,6 +19,10 @@ def Neighbors(cell,width,height): # retourner les  cellules voisines de cell dan
 
 
 def Build_co(maze,cella,cellb): # creer un passage (une arrete ) entre cella et cellb
+    assert cellb not in maze.get(cella, []) #on verifie que l'arrete n'existe pas deja
+    assert cella not in maze.get(cellb, [])
+    assert cella != cellb #on verifie que ce ne sont pas les memes cellules
+    assert cella in maze.keys() or cella not in maze.keys() #on verifie que cella et cellb sont dans la grille
     maze.setdefault(cella, []).append(cellb) #si cella deja dans le dico maze on ajoute a la liste qui lui est asociee cellb sinon on la cree 
     maze.setdefault(cellb, []).append(cella) #si cellb deja dans le dico maze on ajoute a la liste qui lui est asociee cella sinon on la cree 
     
@@ -111,20 +116,45 @@ def Create_ghost_home_maze(maze,width,height): # ajouter la maison des fantomes 
     return ghost_home_maze
 
     
-"""a modifier pour gerer paire et impaire """
-def Create_mirror_maze(maze,width): #rendre le labyrinthe symetrique verticalement 
-    mirror_maze = {}
-    for (x,y), voisins in maze.items():
-        mirror_maze[(x,y)] = list(voisins) #cellule d'origine
-        voisinsMiroirs = [] #on crée les voisins miroirs
-        if x == (width - 1) :   #On ajoute une arête entre (width-1,y) et (2 * width - 1 - x,  y ) afin d'enlever le mur du milieu
-            voisinsMiroirs.append((x,y))
-            mirror_maze[(x,y)].append((2 * width - 1 - x,  y ))
-        for (vx, vy) in voisins:
-            voisinsMiroirs.append((2 * width - 1 - vx, vy))        
-        mirror_maze[(2 * width - 1 - x,  y )] = voisinsMiroirs
-    return mirror_maze
+def Create_mirror_maze ( listeA, width, impair ) : #Rendre le labyrinthe symetrique verticalement
+    """
+    Applique une symétrie horizontale à un demi-labyrinthe à partir d'une liste d'adjacence
+    pour construire le labyrinthe complet (maze).
     
+    listeA : liste d'adjacence
+    width : largeur du demi-labyrinthe ( width = (widthOriginal // 2) + 1)
+    impaire : booléen
+
+    """
+    maze = {}
+    if impair :
+        for (x,y), voisins in listeA.items():
+            maze[(x, y)] = list(voisins)
+            for (vx, vy) in voisins:
+                maze.setdefault((vx, vy), []).append((x, y))
+            if x == width -1 : 
+                if (x-1,y) in voisins :
+                    maze[(x,y)].append((x+1,y)) 
+                    maze.setdefault((x+1,y), []).append((x,y)) 
+            else :
+                for (vx, vy) in voisins:
+                    maze.setdefault((2 * width - 2 - x,  y ),[]).append((2 * width - 2 - vx, vy))
+                    maze.setdefault((2 * width - 2 - vx,vy), []).append((2 * width - 2 - x,  y ))        
+    else : #pair
+        for (x,y), voisins in listeA.items():
+            if x != width-1 : 
+                maze[(x,y)] = list(voisins) #cellule d'origine
+                for (vx, vy) in voisins:
+                    maze.setdefault((vx,vy), []).append((x,y))
+
+                for (vx, vy) in voisins:
+                    maze.setdefault((2 * width - 3 - x,  y ),[]).append((2 * width - 3 - vx, vy))
+                    maze.setdefault((2 * width - 3 - vx,vy), []).append((2 * width - 3 - x,  y )) 
+    # Nettoyage : suppression des doublons
+    for key in maze:
+        maze[key] = list(set(maze[key]))
+    return maze
+        
     
 def Create_wrap_around_maze(maze,width,height): # Ajouter le tunel qui relie le centre gauche au centre droit 
     center_y= height//2
@@ -135,14 +165,17 @@ def Create_wrap_around_maze(maze,width,height): # Ajouter le tunel qui relie le 
             
           
 def Create_pacman_maze(taillex, tailley): # creer un labyrinthe pacman  
-    taillex_demi=taillex//2
+    impair = 0
+    if ( taillex % 2 == 1 ) :
+        impair = 1
+    taillex_demi = taillex//2 +1
     maze = Create_maze(taillex_demi, tailley)
     maze = Create_no_dead_ends_maze(maze,taillex_demi,tailley)
     maze = Create_closed_area_maze(maze,taillex_demi,tailley)
     maze = Create_ghost_home_maze(maze,taillex_demi,tailley)
-    maze = Create_mirror_maze(maze,taillex_demi)
+    maze = Create_mirror_maze(maze,taillex_demi,impair)
     maze=Create_wrap_around_maze(maze,taillex,tailley)
-    if not qualite.quality(maze,taillex,tailley):
+    if not qualite.quality(maze,taillex,tailley ) or not validator.check_maze(maze,taillex,tailley):
         maze=Create_pacman_maze(taillex,tailley)
     return maze
 

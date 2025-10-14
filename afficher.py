@@ -446,7 +446,7 @@ if __name__ == "__main__":
     import maze
     # maze = maze.Create_maze(20, 20)
 
-    main(maze.Create_pacman_maze)
+    main(maze.create_pacman_maze)
 
 
 

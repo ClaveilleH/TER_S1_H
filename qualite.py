@@ -24,6 +24,9 @@ def quality(maze,width,height):
     zone_ghost=len(BFS(maze,ghost_start))*100/len(maze)
     print("fantomes",zone_ghost)
     print("pacman",zone_pacman)
-    return zone_pacman>50 and zone_ghost>50
+    if zone_pacman<50 or zone_ghost<50:
+        return False
+    print("maze jouable")
+    return True
             
             
