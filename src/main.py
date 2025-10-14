@@ -2,9 +2,7 @@
 # import maze as maze_jade 
 import afficher
 import validator
-import miroir as miroir__
 from maze_generator import *
-from maze import *
 
 
 def get_sample_maze():

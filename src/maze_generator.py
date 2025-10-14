@@ -10,7 +10,6 @@ import random
 import copy
 import json
 from json_generator import *
-from quality_tester import *
 
 
 donnees = {
@@ -197,6 +196,8 @@ def create_pacman_maze(taillex, tailley): # creer un labyrinthe pacman
 
 
 if __name__ == "__main__":
+    from qualite import *
+
     # 28 colonnes × 31 lignes
     width = 22
     height = 22
