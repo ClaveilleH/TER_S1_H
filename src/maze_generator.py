@@ -22,7 +22,10 @@ donnees = {
 def listeAdjacence(height : int, width : int) -> dict:
     """
     Fonction qui crée une liste d'adjacence pour un labyrinthe de taille height x width.
-
+    ----------
+    :height: hauteur du labyrinthe
+    :width: largeur du labyrinthe
+    :return: dictionnaire représentant la liste d'adjacence du labyrinthe
     """
     graphe = {} #dictionnaire
     for x in range (width) :
@@ -34,6 +37,9 @@ def listeAdjacence(height : int, width : int) -> dict:
 def suppListeVide(maze : dict) -> dict:
     """
     Fonction qui supprime les listes vides du dictionnaire de labyrinthe.
+    ----------
+    :maze: dictionnaire représentant le labyrinthe
+    :return: dictionnaire sans les listes vides
     """
     mazeSub = copy.copy(maze)
     for key, value in maze.items():
@@ -44,9 +50,11 @@ def suppListeVide(maze : dict) -> dict:
 def get_neighbors(cell: tuple, width: int, height: int) -> list:
     """
     Fonction qui retourne les cellules voisines de cell dans un labyrinthe de taille width x height.
-    cell : tuple (x,y) coordonnees de la cellule
-    width : largeur du labyrinthe
-    height : hauteur du labyrinthe
+    ----------
+    :cell: tuple (x,y) coordonnees de la cellule
+    :width: largeur du labyrinthe
+    :height: hauteur du labyrinthe
+    :return: liste des cellules voisines (x,y)
     """
     x,y=cell 
     neighbors = [(x+1, y), (x-1, y), (x, y+1), (x, y-1)] #voisins de cell
@@ -54,18 +62,38 @@ def get_neighbors(cell: tuple, width: int, height: int) -> list:
     return valid_neighbors
 
 
-def link_cells(maze,cella,cellb):
-    # creer un passage (une arrete ) entre cella et cellb
+def link_cells(maze: dict, cella: tuple, cellb: tuple) -> None:
+    """
+    Creer un passage (une arrete ) entre cella et cellb
+    ----------
+    :cella: tuple (x,y) coordonnees de la cellule a relier
+    :cellb: tuple (x,y) coordonnees de la cellule a relier
+    :maze:  liste d'adjacence du labyrinthe
+    """
     maze.setdefault(cella, []).append(cellb) #si cella deja dans le dico maze on ajoute a la liste qui lui est asociee cellb sinon on la cree 
     maze.setdefault(cellb, []).append(cella) #si cellb deja dans le dico maze on ajoute a la liste qui lui est asociee cella sinon on la cree 
     
 
-def create_wall(maze,cella,cellb): # creer un mur ( pas d'arrete )entre cella et cellb
+def create_wall(maze: dict, cella: tuple, cellb: tuple) -> None:
+    """
+    Creer un mur ( pas d'arrete )entre cella et cellb
+    -----------
+    :cella: tuple (x,y) coordonnees de la cellule a relier
+    :cellb: tuple (x,y) coordonnees de la cellule a relier
+    :maze:  liste d'adjacence du labyrinthe
+    """
     maze[cella].remove(cellb) #on supprime l arrete entre cella et cellb
     maze[cellb].remove(cella) #on supprime l arrete entre cellb et cella
     
     
-def create_maze(width, height): #generer un labyrinthe avec l'algorithme de backtracking
+def create_maze(width: int, height: int) -> dict:
+    """
+    Génère un labyrinthe parfait (sans boucles ni impasses) en utilisant l'algorithme de backtracking.
+    ----------
+    :width: largeur du labyrinthe
+    :height: hauteur du labyrinthe
+    :return: dictionnaire représentant la liste d'adjacence du labyrinthe
+    """
     res = {}
     stack = [(0, 0)]
     visited = [(0, 0)]
@@ -83,30 +111,64 @@ def create_maze(width, height): #generer un labyrinthe avec l'algorithme de back
     return res
 
 
-def remove_dead_end(maze,width,height,cell): #fonction auxiliaire pour supprimer un cul de sac 
+def remove_dead_end(maze: dict, width: int, height: int, cell: tuple) -> None:
+    """
+    Supprime un cul-de-sac en cassant un mur aléatoire.
+    ----------
+    :maze: liste d'adjacence du labyrinthe
+    :width: largeur du labyrinthe
+    :height: hauteur du labyrinthe
+    :cell: tuple (x,y) coordonnees de la cellule cul-de-sac
+    """
     neighbors = get_neighbors(cell,width,height)
     unlinked_neighbors = [(nx, ny) for (nx, ny) in neighbors if (nx, ny) not in maze[cell]] #liste des murs (pas de conexion = mur )
     new_neighbor = random.choice(unlinked_neighbors) #on casse un mur au hasard (=creer une conexion)
     link_cells(maze,cell,new_neighbor)
 
 
-def is_dead_end(cell,liste_adj): # renvoie true si il s'agit d'une impasse
+def is_dead_end(liste_adj: list) -> bool:
+    """
+    Renvoie True si la cellule est une impasse (1 seul voisin).
+    ----------
+    :liste_adj: liste des cellules adjacentes (voisines)
+    :return: booléen
+    """
     return (len(liste_adj)==1) # cellules qui ont 1 voisin donc 3 murs donc dead end 
 
 
-def create_no_dead_ends_maze(maze,width,height): # supprimer les deads ends + ca va creer des boucles
-    loop_maze=maze.copy()
-    dead_ends = [cell for cell, liste_adj in loop_maze.items() if  is_dead_end(cell,liste_adj)] # cellules sans issues 
+def create_no_dead_ends_maze(maze: dict, width: int, height: int) -> dict:
+    """
+    Supprime tous les cul-de-sacs du labyrinthe en cassant des murs aléatoires.
+    ----------
+    :maze: liste d'adjacence du labyrinthe
+    :width: largeur du labyrinthe
+    :height: hauteur du labyrinthe
+    :return: liste d'adjacence du labyrinthe sans cul-de-sacs
+    """
+    loop_maze = maze.copy()
+    dead_ends = [cell for cell, liste_adj in loop_maze.items() if  is_dead_end(liste_adj)] # cellules sans issues 
     for cell in dead_ends: # on casse un mur au hasard 
         remove_dead_end(loop_maze,width,height,cell)
     return loop_maze
     
 
-def add_closed_area(maze, width_maze,height_maze,width_area, height_area, left_x, top_y): #fonction auxiliaire pour ajouter  un circuit fermé au labyrinthe 
+def add_closed_area(maze: dict, width_maze: int, height_maze: int, width_area: int, height_area: int, left_x: int, top_y: int) -> dict:
+    """
+    Ajouter un circuit fermé au labyrinthe en modifiant la liste d'adjacence.
+    ----------
+    :maze: liste d'adjacence du labyrinthe
+    :width_maze: largeur du labyrinthe
+    :height_maze: hauteur du labyrinthe
+    :width_area: largeur du circuit fermé
+    :height_area: hauteur du circuit fermé
+    :left_x: coordonnée x du coin supérieur gauche du circuit fermé
+    :top_y: coordonnée y du coin supérieur gauche du circuit fermé
+    :return: liste d'adjacence du labyrinthe avec le circuit fermé ajouté
+    """
     closedSpace = listeAdjacence(width_maze,height_maze)
     closed_area = copy.copy(maze)
     bottom_y = top_y + height_area
-    right_x= left_x + width_area 
+    right_x = left_x + width_area 
     for x in range(left_x, right_x ): #on parcour toutes les cases a l interieur du circuit
         for y in range(top_y,bottom_y ):
             current_cell = (x, y)
@@ -130,8 +192,17 @@ def add_closed_area(maze, width_maze,height_maze,width_area, height_area, left_x
     return closed_area, closedSpace
 
 
-def create_closed_area_maze(maze,width,height): # ajouter des circuits fermés au labyrinthe peut creer des zones inaccesibles 
-    closed_area_maze = copy.copy(maze) #on ajoute un nombre aleatoire de circuits fermes de tailles aleatoires 
+def create_closed_area_maze(maze: dict, width: int, height: int) -> dict:
+    """
+    Ajouter des circuits fermés au labyrinthe en modifiant la liste d'adjacence.
+    ----------
+    :maze: liste d'adjacence du labyrinthe
+    :width: largeur du labyrinthe
+    :height: hauteur du labyrinthe
+    :return: liste d'adjacence du labyrinthe avec des circuits fermés ajout
+    """
+    closed_area_maze = copy.copy(maze) 
+    #on ajoute un nombre aleatoire de circuits fermes de tailles aleatoires 
     for i in range(random.randint(1, 3)):#arbitraire
         width_closed_area = random.randint(2,width // 3)  
         height_closed_area = random.randint(2,height // 3) #arbitraire
@@ -142,7 +213,15 @@ def create_closed_area_maze(maze,width,height): # ajouter des circuits fermés a
     return closed_area_maze
     
 
-def create_ghost_home_maze(maze,width,height): # ajouter la maison des fantomes au milieu du labyrinthe 
+def create_ghost_house_maze(maze: dict, width: int, height: int) -> dict:
+    """
+    Ajouter la maison des fantômes au labyrinthe en modifiant la liste d'adjacence.
+    ----------
+    :maze: liste d'adjacence du labyrinthe
+    :width: largeur du labyrinthe
+    :height: hauteur du labyrinthe
+    :return: liste d'adjacence du labyrinthe avec la maison des fantômes
+    """
     ghost_home_maze = copy.copy(maze)
     width_home = width // 5  #arbitraire
     height_home = height // 5 #arbitraire
@@ -153,16 +232,16 @@ def create_ghost_home_maze(maze,width,height): # ajouter la maison des fantomes 
     return ghost_home_maze
 
 
-#on applique une symmétrie horizontale
-def miroir ( listeA, width, impair ) : 
+def miroir(listeA: dict, width: int, impair: bool) -> dict:
     """
     Applique une symétrie horizontale à un demi-labyrinthe à partir d'une liste d'adjacence
     pour construire le labyrinthe complet (maze).
     
-    listeA : liste d'adjacence
-    width : largeur du demi-labyrinthe ( width = (widthOriginal // 2) + 1)
-    impaire : booléen
+    :listeA:    liste d'adjacence
+    :width:     largeur du demi-labyrinthe ( width = (widthOriginal // 2) + 1)
+    :impaire:   booléen
 
+    :return:    labyrinthe complet (maze)
     """
     maze = {}
     if impair :
@@ -196,9 +275,16 @@ def miroir ( listeA, width, impair ) :
 
     
     return maze
-    
-            
-def create_pacman_maze(taillex, tailley): # creer un labyrinthe pacman  
+
+
+def create_pacman_maze(taillex: int, tailley: int) -> dict:
+    """
+    Fonction principale pour créer un labyrinthe de type Pacman.
+    ----------
+    :taillex: largeur du labyrinthe
+    :tailley: hauteur du labyrinthe
+    :return: liste d'adjacence du labyrinthe 
+    """
     impair = 0
     if ( width % 2 == 1 ) :
         impair = 1
@@ -206,7 +292,7 @@ def create_pacman_maze(taillex, tailley): # creer un labyrinthe pacman
     maze = create_maze(taillex_demi, tailley)
     maze = create_no_dead_ends_maze(maze,taillex_demi,tailley)
     maze = create_closed_area_maze(maze,taillex_demi,tailley)
-    maze = create_ghost_home_maze(maze,taillex_demi,tailley)
+    maze = create_ghost_house_maze(maze,taillex_demi,tailley)
     maze = miroir(maze,taillex_demi, impair)
     return maze
 

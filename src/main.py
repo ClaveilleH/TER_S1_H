@@ -31,7 +31,7 @@ def maze_generator_main(tailleX, tailleY):
     validator.check_maze(maze, tailleX//2+1, tailleY)
 
     print("4 :", end="")
-    maze = create_ghost_home_maze(maze, tailleX//2+1, tailleY)
+    maze = create_ghost_house_maze(maze, tailleX//2+1, tailleY)
     validator.check_maze(maze, tailleX//2+1, tailleY)
 
     # maze_generator.ghostHouse(maze, tailleX//2 + 1, tailleY)
