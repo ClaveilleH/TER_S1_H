@@ -1,14 +1,14 @@
-#genere labyrinthe symetrique avec boucles et zones fermees sans dead end  avec la ghost house et le tunel
+#genere labyrinthe symetrique avec boucles sans dead end et ghost house
 # labyrinthe representer pas un graphe chaque case = un sommet chaque passage = une arrete pas d'arret = un mur 
 #structure de données = liste d'adjacence sous forme de dictionaire 
 """pb quand on ajoute un circuit ferme on creer des dead end on les supprime mais ducoup ca peut casser un autre circuit ferme (pas tres grave)"""
 """pb on laisse des limites de tailles arbitraires dans create_closed_area ou on les mets en parametres """
+"""futur: tunnel (comment faire sans utiliser de coordonees negatifs?) """
+
 
 import random
 import copy
-import sys 
-import qualite 
-
+import json
 
 def Neighbors(cell,width,height): # retourner les  cellules voisines de cell dans un labyrinthe de taille width x height 
     x,y=cell 
@@ -93,7 +93,7 @@ def Add_closed_area(maze, width_maze,height_maze,width_area, height_area, left_x
 def Create_closed_area_maze(maze,width,height): # ajouter des circuits fermés au labyrinthe peut creer des zones inaccesibles 
     closed_area_maze = copy.copy(maze) #on ajoute un nombre aleatoire de circuits fermes de tailles aleatoires 
     for i in range(random.randint(1, 3)):#arbitraire
-        width_closed_area = random.randint(2,width // 3)  #arbitraire
+        width_closed_area = random.randint(2,width // 3)  
         height_closed_area = random.randint(2,height // 3) #arbitraire
         top_left_x = random.randint(1, width-width_closed_area-1) # pas coller aux extremites on peut toutner autour 
         top_left_y = random.randint(1, height-height_closed_area -1  )# pas coller aux extremites on peut toutner autour 
@@ -110,39 +110,83 @@ def Create_ghost_home_maze(maze,width,height): # ajouter la maison des fantomes 
     ghost_home_maze = Add_closed_area(ghost_home_maze,width,height , width_home,height_home, left_x, top_y)
     return ghost_home_maze
 
+
+#on applique une symmétrie horizontale
+def Create_mirror_maze ( listeA, width, impair ) : 
+    """
+    Applique une symétrie horizontale à un demi-labyrinthe à partir d'une liste d'adjacence
+    pour construire le labyrinthe complet (maze).
     
-"""a modifier pour gerer paire et impaire """
-def Create_mirror_maze(maze,width): #rendre le labyrinthe symetrique verticalement 
-    mirror_maze = {}
-    for (x,y), voisins in maze.items():
-        mirror_maze[(x,y)] = list(voisins) #cellule d'origine
-        voisinsMiroirs = [] #on crée les voisins miroirs
-        if x == (width - 1) :   #On ajoute une arête entre (width-1,y) et (2 * width - 1 - x,  y ) afin d'enlever le mur du milieu
-            voisinsMiroirs.append((x,y))
-            mirror_maze[(x,y)].append((2 * width - 1 - x,  y ))
-        for (vx, vy) in voisins:
-            voisinsMiroirs.append((2 * width - 1 - vx, vy))        
-        mirror_maze[(2 * width - 1 - x,  y )] = voisinsMiroirs
-    return mirror_maze
+    listeA : liste d'adjacence
+    width : largeur du demi-labyrinthe ( width = (widthOriginal // 2) + 1)
+    impaire : booléen
+
+    """
+    maze = {}
+    if impair :
+        for (x,y), voisins in listeA.items():
+            maze[(x, y)] = list(voisins)
+            for (vx, vy) in voisins:
+                maze.setdefault((vx, vy), []).append((x, y))
+            if x == width -1 : 
+                if (x-1,y) in voisins :
+                    maze[(x,y)].append((x+1,y)) 
+                    maze.setdefault((x+1,y), []).append((x,y)) 
+
+            else :
+                for (vx, vy) in voisins:
+                    maze.setdefault((2 * width - 2 - x,  y ),[]).append((2 * width - 2 - vx, vy))
+                    maze.setdefault((2 * width - 2 - vx,vy), []).append((2 * width - 2 - x,  y )) 
+                
+    else : #pair
+        for (x,y), voisins in listeA.items():
+            if x != width-1 : 
+                maze[(x,y)] = list(voisins) #cellule d'origine
+                for (vx, vy) in voisins:
+                    maze.setdefault((vx,vy), []).append((x,y))
+
+                for (vx, vy) in voisins:
+                    maze.setdefault((2 * width - 3 - x,  y ),[]).append((2 * width - 3 - vx, vy))
+                    maze.setdefault((2 * width - 3 - vx,vy), []).append((2 * width - 3 - x,  y )) 
+    # Nettoyage : suppression des doublons
+    for key in maze:
+        maze[key] = list(set(maze[key]))
+
     
+    return maze
     
-def Create_wrap_around_maze(maze,width,height): # Ajouter le tunel qui relie le centre gauche au centre droit 
-    center_y= height//2
-    left_cell=(0,center_y)
-    right_cell=(width-1,center_y)
-    Build_co(maze,right_cell,left_cell)
-    return maze           
             
-          
-def Create_pacman_maze(taillex, tailley): # creer un labyrinthe pacman  
-    taillex_demi=taillex//2
+def create_pacman_maze(taillex, tailley): # creer un labyrinthe pacman  
+    impair = 0
+    if ( width % 2 == 1 ) :
+        impair = 1
+    taillex_demi = width//2 +1
     maze = Create_maze(taillex_demi, tailley)
     maze = Create_no_dead_ends_maze(maze,taillex_demi,tailley)
     maze = Create_closed_area_maze(maze,taillex_demi,tailley)
     maze = Create_ghost_home_maze(maze,taillex_demi,tailley)
-    maze = Create_mirror_maze(maze,taillex_demi)
-    maze=Create_wrap_around_maze(maze,taillex,tailley)
-    if not qualite.quality(maze,taillex,tailley):
-        maze=Create_pacman_maze(taillex,tailley)
+    maze = Create_mirror_maze(maze,taillex_demi, impair)
     return maze
 
+
+
+if __name__ == "__main__":
+    # 28 colonnes × 31 lignes
+    width = 21
+    height = 20
+    
+    maze = create_pacman_maze(width, height)
+    # Convertir en format JSON-compatible
+    adj_json_ready = {
+        f"{x},{y}": [f"{nx},{ny}" for (nx, ny) in voisins]
+        for (x, y), voisins in maze.items()
+    }
+
+    # Sauvegarder
+    with open("maze.json", "w", encoding='utf-8') as fichier:
+        json.dump(maze, fichier, indent=4, ensure_ascii=False)
+
+    print("✅ Fichier maze.json créé avec succès.")
+
+    import afficher
+    afficher.Game(create_pacman_maze).main_loop()
