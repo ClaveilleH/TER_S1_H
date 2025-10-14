@@ -1,5 +1,3 @@
-# import maze_generator
-# import maze as maze_jade 
 import afficher
 import validator
 from maze_generator import *
@@ -21,19 +19,19 @@ def get_sample_maze():
 
 def maze_generator_main(tailleX, tailleY):
     print("1 :", end="")
-    maze = Create_maze(tailleX//2+1, tailleY)
+    maze = create_maze(tailleX//2+1, tailleY)
     validator.check_maze(maze, tailleX//2+1, tailleY)
 
     print("2 :", end="")
-    maze = Create_no_dead_ends_maze(maze, tailleX//2+1, tailleY)
+    maze = create_no_dead_ends_maze(maze, tailleX//2+1, tailleY)
     validator.check_maze(maze, tailleX//2+1, tailleY)
 
     print("3 :", end="")
-    maze = Create_closed_area_maze(maze, tailleX//2+1, tailleY)
+    maze = create_closed_area_maze(maze, tailleX//2+1, tailleY)
     validator.check_maze(maze, tailleX//2+1, tailleY)
 
     print("4 :", end="")
-    maze = Create_ghost_home_maze(maze, tailleX//2+1, tailleY)
+    maze = create_ghost_home_maze(maze, tailleX//2+1, tailleY)
     validator.check_maze(maze, tailleX//2+1, tailleY)
 
     # maze_generator.ghostHouse(maze, tailleX//2 + 1, tailleY)
