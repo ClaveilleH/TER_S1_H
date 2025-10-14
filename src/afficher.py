@@ -566,18 +566,11 @@ def main(func=None):
 
 
 if __name__ == "__main__":
-<<<<<<< HEAD:src/afficher.py
     pass
     # import src.maze_jade as maze_jade
     # maze = maze.create_maze(20, 20)
 
     # main(maze_jade.create_maze)
-=======
-    import maze
-    # maze = maze.Create_maze(20, 20)
-
-    main(maze.Create_pacman_maze)
->>>>>>> jade:afficher.py
 
 
 

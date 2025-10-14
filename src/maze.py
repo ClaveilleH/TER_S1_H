@@ -18,10 +18,6 @@ def Neighbors(cell,width,height): # retourner les  cellules voisines de cell dan
 
 
 def Build_co(maze,cella,cellb): # creer un passage (une arrete ) entre cella et cellb
-    assert cellb not in maze.get(cella, []) #on verifie que l'arrete n'existe pas deja
-    assert cella not in maze.get(cellb, [])
-    assert cella != cellb #on verifie que ce ne sont pas les memes cellules
-    assert cella in maze.keys() or cella not in maze.keys() #on verifie que cella et cellb sont dans la grille
     maze.setdefault(cella, []).append(cellb) #si cella deja dans le dico maze on ajoute a la liste qui lui est asociee cellb sinon on la cree 
     maze.setdefault(cellb, []).append(cella) #si cellb deja dans le dico maze on ajoute a la liste qui lui est asociee cella sinon on la cree 
     

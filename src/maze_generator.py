@@ -152,6 +152,12 @@ def miroir ( listeA, width, impair ) :
     return maze
         
 
+=======
+    import maze
+    # maze = maze.Create_maze(20, 20)
+
+    main(maze.Create_pacman_maze)
+>>>>>>> jade:afficher.py
 
 #transformer la grille pour json/ appercu visuel
 #pas moi 
