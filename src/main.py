@@ -52,7 +52,11 @@ def maze_generator_main(tailleX, tailleY):
 
 
 def main():
-    game = afficher.Game(maze_generator_main, 28, 31)
+    
+    game = afficher.Game(maze_generator_main)
+    game.tailleX = 10
+    game.tailleY = 10
+    game.set_newSize(game.tailleX, game.tailleY)
     # game = afficher.Game(maze_generator.labyrinthe)
     game.main_loop()
 
