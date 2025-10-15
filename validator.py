@@ -65,7 +65,7 @@ def check_impasse(maze):
     """
     for (x, y), voisins in maze.items():
         if len(voisins)==1:
-            print(f"Erreur: impasse au noiveau de la cellule ({x}, {y}).")
+            print(f"Erreur: impasse au niveau de la cellule ({x}, {y}).")
             return False
     # print("Pas d'impasse.")
     return True
