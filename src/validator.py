@@ -55,9 +55,26 @@ def check_size(maze, width, height):
     # print("Toutes les cellules sont dans les dimensions spécifiées.")
     return True
 
+def check_impasse(maze):
+    """
+    Vérifie que il n'y a pas d'impasse.
+    ---------
+    :maze: dictionnaire représentant le labyrinthe
+    :width: largeur du labyrinthe
+    :height: hauteur du labyrinthe
+    """
+    for (x, y), voisins in maze.items():
+        if len(voisins)==1:
+            print(f"Erreur: impasse au niveau de la cellule ({x}, {y}).")
+            return False
+    # print("Pas d'impasse.")
+    return True
+            
+            
+    
 def check_maze(maze, width, height):
     """
-    Vérifie que le labyrinthe est valide.
+    Vérifie que chaque cellule du labyrinthe a au moins une connexion.
     ---------
     :maze: dictionnaire représentant le labyrinthe
     :width: largeur du labyrinthe
@@ -68,6 +85,8 @@ def check_maze(maze, width, height):
     if not check_aretes(maze, width, height):
         return False
     if not check_size(maze, width, height):
+        return False
+    if not check_impasse(maze):
         return False
     print("Maze OK")
     return True
