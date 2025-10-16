@@ -13,11 +13,14 @@ def BFS(dico,r):
                     explored.append(n)
         return explored
     
-def quality(maze,width,height): 
+def quality(mazeDict): 
     """on considere un labyrinthe bien si le pacman a une zone de jeu assez grande 
     et aussi les fantomes 
     comme chaqu'un a au moins acces a 50% du labyrinthe ils partagent forcement des zones 
     donc il est possible pour les fantomes d atraper  le pacman"""
+    width= mazeDict["width"]
+    height= mazeDict["height"]
+    maze= mazeDict["adjList"]
     pacman_start= width//2+1,height // 2 +  height  // 10 +1  #coordonnes de depart = sous la ghost house 
     ghost_start= width//2+1,height // 2 -  height  // 10 -1 # coordonnes des fantomes = ils sortent par la porte au dessus de la ghost house
     zone_pacman=len(BFS(maze,pacman_start))*100/len(maze)
