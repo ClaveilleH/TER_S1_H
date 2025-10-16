@@ -287,6 +287,8 @@ class Game():
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
                 self.run = False
+            if event.key == pygame.K_SPACE:
+                self.new_maze()
         
         self.btn_generer.handle_event(event)
         self.toggle_btn_color.handle_event(event)

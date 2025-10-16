@@ -108,6 +108,39 @@ def create_wall(maze: dict, cella: tuple, cellb: tuple) -> None:
     maze[cellb].remove(cella) #on supprime l arrete entre cellb et cella
 
 
+def random_choice(cell: tuple, cell_precedente: tuple, liste: list) -> tuple:
+    """
+    essaie pour faire un random ponderé
+    ----------
+    :cell: tuple (x,y) coordonnees de la cellule
+    :cell_precedente: tuple (x,y) coordonnees de la cellule precedente
+    :liste: liste des cellules voisines (x,y)
+    :return: cellule choisie (x,y)
+    """
+    cell_tout_droit = (2 * cell[0] - cell_precedente[0], 2 * cell[1] - cell_precedente[1])
+    poid_gauche = 1
+    poid_droite = 3
+    poid_tout_droit = 10
+    weights = []
+    for neighbor in liste:
+        if neighbor == cell_tout_droit:
+            weights.append(poid_tout_droit)
+        elif (neighbor[0] == cell[0] and neighbor[1] != cell[1]) or (neighbor[0] != cell[0] and neighbor[1] == cell[1]):
+            # Voisin à gauche ou à droite
+            if (neighbor[0] == cell[0] and neighbor[1] > cell[1]) or (neighbor[0] > cell[0] and neighbor[1] == cell[1]):
+                weights.append(poid_droite)  # Voisin à droite
+            else:
+                weights.append(poid_gauche)  # Voisin à gauche
+        else:
+            weights.append(1)  # Poids par défaut pour les autres voisins
+    # weights = [1 / (abs(cell[0] - neighbor[0]) + abs(cell[1] - neighbor[1]) + 1) for neighbor in liste]
+    if cell_tout_droit in liste:
+        index = liste.index(cell_tout_droit)
+        # weights[index] *= 20  # Double le poids pour la cellule tout droit
+    # print(weights)
+    print(random.choices(liste, weights=weights))
+    return random.choices(liste, weights=weights)[0]
+
 def create_maze(width: int, height: int) -> dict:
     """
     Génère un labyrinthe parfait (sans boucles ni impasses) en utilisant l'algorithme de backtracking.
@@ -119,17 +152,20 @@ def create_maze(width: int, height: int) -> dict:
     res = init_maze(width, height)
     stack = [(0, 0)]
     visited = [(0, 0)]
+    cell_precedente = (0,0)
     while stack:
         current_cell= stack[-1]  
         neighbors = get_neighbors(current_cell,width,height)
         unvisited_neighbors = [(nx, ny) for (nx, ny) in neighbors if (nx, ny) not in visited ]  # creer conexion avec un voisin pas encore parcouru 
         if unvisited_neighbors:
-            new_cell = random.choice(unvisited_neighbors)
+            # new_cell = random.choice(unvisited_neighbors)
+            new_cell = random_choice(current_cell, cell_precedente, unvisited_neighbors)
             visited.append(new_cell)
             link_cells(res["adjList"],current_cell,new_cell)
             stack.append(new_cell)
         else:
             stack.pop()
+        cell_precedente = current_cell
     return res
 
 
@@ -191,6 +227,7 @@ def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, 
     for x in range(left_x, right_x ): #on parcour toutes les cases a l interieur du circuit
         for y in range(top_y,bottom_y ):
             current_cell = (x, y)
+
             if current_cell in maze["adjList"]: #on verifie au cas ou le circuit ferme sort de la grille
                 neighbors = get_neighbors(current_cell,maze["width"],maze["height"])
                 for neighbor in neighbors: #pour chaque case on veut definir ses murs donc on check ses voisins
@@ -212,6 +249,58 @@ def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, 
     suppListeVide(closedSpace) #on supprime les listes vides du circuit ferme
     maze["closedSpaces"].append(closedSpace)
     return closedSpace
+
+
+def add_closed_area2(maze: dict, width_area: int, height_area: int, left_x: int, top_y: int) -> list:
+    """
+    Ajouter un circuit fermé au labyrinthe en modifiant la liste d'adjacence.
+    Modifications : le dictionnaire est modifié en place.
+    ----------
+    :maze: liste d'adjacence du labyrinthe
+    :width_area: largeur du circuit fermé
+    :height_area: hauteur du circuit fermé
+    :left_x: coordonnée x du coin supérieur gauche du circuit fermé
+    :top_y: coordonnée y du coin supérieur gauche du circuit fermé
+    :return: liste d'adjacence du labyrinthe avec le circuit fermé ajouté
+    """
+    closedSpace = listeAdjacence(maze["width"], maze["height"])
+    bottom_y = top_y + height_area
+    right_x = left_x + width_area 
+    for x in range(left_x, right_x ): #on parcour toutes les cases a l interieur du circuit
+        for y in range(top_y,bottom_y ):
+            current_cell = (x, y)
+
+            if not current_cell in maze["adjList"]: #on verifie au cas ou le circuit ferme sort de la grille
+                continue
+
+            neighbors = get_neighbors(current_cell,maze["width"],maze["height"])
+            for neighbor in neighbors: #pour chaque case on veut definir ses murs donc on check ses voisins
+                check_neighbour(maze, left_x, top_y, closedSpace, bottom_y, right_x, current_cell, neighbor)
+                
+    suppListeVide(closedSpace) #on supprime les listes vides du circuit ferme
+    maze["closedSpaces"].append(closedSpace)
+    return closedSpace
+
+def check_neighbour(maze, left_x, top_y, closedSpace, bottom_y, right_x, current_cell, neighbor):
+    """
+    Check and update the connection between the current cell and its neighbor.d
+    """
+    nx, ny = neighbor
+    if not (left_x <= nx < right_x and bottom_y > ny >= top_y): #si voisin a l exterieur du circuit  on veut un mur 
+        if neighbor in maze["adjList"].get(current_cell, []): #si pas de mur on le construit 
+            create_wall(maze["adjList"],current_cell,neighbor)
+            if len(maze["adjList"][neighbor]) == 1: #si on creer un dead end on le supprime
+                n_neighbors=get_neighbors(neighbor,maze["width"],maze["height"])  #on va casser un mur donc on check la situation actuelle avec les vosins
+                            #on garde les voisins qui sont separes de neighbor par un mur donc pas dans la liste d'adjacence associe a neigbor et qui ne sont pas dans le circuit ferme
+                valid_n_neigbhors= [(nnx,nny) for( nnx ,nny )in n_neighbors if( nnx,nny) not in maze["adjList"][neighbor] and not (left_x <= nnx < right_x and bottom_y > nny >= top_y)]
+                new_co=random.choice(valid_n_neigbhors)
+                link_cells(maze["adjList"],new_co,neighbor)
+                            # link_cells(closedSpace,new_co,neighbor)
+    else:
+        if neighbor not in maze["adjList"].get(current_cell, []): #a l'interieur du circuit fermé tout est connexe 
+            link_cells(maze["adjList"],current_cell,neighbor)
+            link_cells(closedSpace,current_cell,neighbor)
+
 
 
 def create_closed_area_maze(maze: dict, num: int=1):
@@ -349,6 +438,11 @@ def afficher_maze(maze: dict) -> None:
     
 
 if __name__ == "__main__":
+    import main
+    main.main()
+
+
+
     from qualite import *
 
     # 28 colonnes × 31 lignes

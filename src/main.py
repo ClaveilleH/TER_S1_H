@@ -49,11 +49,11 @@ def maze_generator_main(tailleX, tailleY):
 
 def main():
     
-    game = afficher.Game(create_pacman_maze)
-    game.tailleX = 13
-    game.tailleY = 13
-    game.set_newSize(game.tailleX, game.tailleY)
-    # game = afficher.Game(maze_generator.labyrinthe)
+    game = afficher.Game(create_pacman_maze, tailleX=31, tailleY=28)
+    # game.tailleX = 13
+    # game.tailleY = 13
+    # game.set_newSize(game.tailleX, game.tailleY)
+    # # game = afficher.Game(maze_generator.labyrinthe)
     game.main_loop()
 
 
