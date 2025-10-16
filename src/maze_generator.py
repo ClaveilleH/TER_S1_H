@@ -30,7 +30,7 @@ def listeAdjacence(height : int, width : int) -> dict:
     graphe = {} #dictionnaire
     for x in range (width) :
         for y in range (height) :
-            graphe[(x,y)] = [] #key -> tuple de coordonnées, value une liste de tuples
+            graphe[(x,y)] = [] #key -> tuple de coordonnées, value une liste de tuplesr
   
     return graphe
 
@@ -192,7 +192,7 @@ def add_closed_area(maze: dict, width_maze: int, height_maze: int, width_area: i
     return closed_area, closedSpace
 
 
-def create_closed_area_maze(maze: dict, width: int, height: int) -> dict:
+def create_closed_area_maze(maze: dict, width: int, height: int, num: int=1) -> dict:
     """
     Ajouter des circuits fermés au labyrinthe en modifiant la liste d'adjacence.
     ----------
@@ -203,7 +203,7 @@ def create_closed_area_maze(maze: dict, width: int, height: int) -> dict:
     """
     closed_area_maze = copy.copy(maze) 
     #on ajoute un nombre aleatoire de circuits fermes de tailles aleatoires 
-    for i in range(random.randint(1, 3)):#arbitraire
+    for i in range(num):#arbitraire
         width_closed_area = random.randint(2,width // 3)  
         height_closed_area = random.randint(2,height // 3) #arbitraire
         top_left_x = random.randint(1, width-width_closed_area-1) # pas coller aux extremites on peut toutner autour 
@@ -291,7 +291,7 @@ def create_pacman_maze(taillex: int, tailley: int) -> dict:
     taillex_demi = width//2 +1
     maze = create_maze(taillex_demi, tailley)
     maze = create_no_dead_ends_maze(maze,taillex_demi,tailley)
-    maze = create_closed_area_maze(maze,taillex_demi,tailley)
+    maze = create_closed_area_maze(maze,taillex_demi,tailley, random.randint(1,3)) #entre 1 et 3 circuits fermes
     maze = create_ghost_house_maze(maze,taillex_demi,tailley)
     maze = miroir(maze,taillex_demi, impair)
     return maze

@@ -57,7 +57,7 @@ def check_size(maze, width, height):
 
 def check_maze(maze, width, height):
     """
-    Vérifie que chaque cellule du labyrinthe a au moins une connexion.
+    Vérifie que le labyrinthe est valide.
     ---------
     :maze: dictionnaire représentant le labyrinthe
     :width: largeur du labyrinthe
