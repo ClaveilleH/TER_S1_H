@@ -3,9 +3,10 @@ import maze_generator
 import sys
 import json
 from flask import Flask, jsonify, request
+import time
 
 
-def get_lab(tailleX, tailleY):
+def get_lab(tailleX: int = 10, tailleY: int = 10) -> dict:
     maze = maze_generator.create_pacman_maze(tailleX, tailleY)
     return maze
 
@@ -28,18 +29,6 @@ def convert_maze_to_json(maze):
     return dico
     # return json.dumps(dico, indent=4, sort_keys=True)
 
-if __name__ == "__main__" and False:
-    if len(sys.argv) == 3:
-        tailleX = int(sys.argv[1])
-        tailleY = int(sys.argv[2])
-    else:
-        tailleX = 31
-        tailleY = 28
-    maze = get_lab(tailleX, tailleY)
-    json_maze = convert_maze_to_json(maze)
-    print(json_maze)
-    # with open("out/maze.json", "w") as f:
-    #     f.write(json_maze)
 
 
 
@@ -59,6 +48,28 @@ def sum_numbers():
     maze = get_lab(a, b)
     json_maze = convert_maze_to_json(maze)
     return jsonify(json_maze)
+
+
+
+@app.route('/data', methods=['POST'])
+def receive_data():
+    data = request.get_json()
+    a = data.get('a')
+    b = data.get('b')
+    if a is None or b is None:
+        return jsonify({"error": "You must provide a and b"}), 400
+    try:
+        a = int(a)
+        b = int(b)
+    except ValueError:
+        return jsonify({"error": "a and b must be integers"}), 400
+    now = time.time()
+    maze = get_lab(a, b)
+    json_maze = convert_maze_to_json(maze)
+    duration = time.time() - now
+    print(f"Maze generated in {duration:.4f} seconds")
+    return jsonify(json_maze)
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080)

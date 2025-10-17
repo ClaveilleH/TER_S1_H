@@ -237,7 +237,7 @@ def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, 
                             if len(maze["adjList"][neighbor]) == 1: #si on creer un dead end on le supprime
                                 n_neighbors=get_neighbors(neighbor,maze["width"],maze["height"])  #on va casser un mur donc on check la situation actuelle avec les vosins
                                 #on garde les voisins qui sont separes de neighbor par un mur donc pas dans la liste d'adjacence associe a neigbor et qui ne sont pas dans le circuit ferme
-                                valid_n_neigbhors= [(nnx,nny) for( nnx ,nny )in n_neighbors if( nnx,nny) not in maze["adjList"][neighbor] and not (left_x <= nnx < right_x and bottom_y > nny >= top_y)]
+                                valid_n_neigbhors = [(nnx,nny) for( nnx ,nny )in n_neighbors if( nnx,nny) not in maze["adjList"][neighbor] and not (left_x <= nnx < right_x and bottom_y > nny >= top_y)]
                                 new_co=random.choice(valid_n_neigbhors)
                                 link_cells(maze["adjList"],new_co,neighbor)
                                 # link_cells(closedSpace,new_co,neighbor)
