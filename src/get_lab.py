@@ -51,7 +51,7 @@ def sum_numbers():
     b = request.args.get('b', type=int)
     if a is None or b is None:
         return jsonify({"error": "You must provide a and b"}), 400
-    try:
+    try: # pas sur d'en avoir besoin
         a = int(a)
         b = int(b)
     except ValueError:

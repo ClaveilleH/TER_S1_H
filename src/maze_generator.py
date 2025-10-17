@@ -473,8 +473,8 @@ def afficher_maze(maze: dict) -> None:
     
 
 if __name__ == "__main__":
-    # import main
-    # main.main()
+    import main
+    main.main()
 
 
 
