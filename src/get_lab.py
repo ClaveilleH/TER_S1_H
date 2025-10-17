@@ -25,7 +25,7 @@ def convert_maze_to_json(maze):
     print(dico)
     return json.dumps(dico, indent=4, sort_keys=True)
 
-if __name__ == "__main__":
+if __name__ == "__main__" and False:
     if len(sys.argv) == 3:
         tailleX = int(sys.argv[1])
         tailleY = int(sys.argv[2])
@@ -37,3 +37,18 @@ if __name__ == "__main__":
     print(json_maze)
     # with open("out/maze.json", "w") as f:
     #     f.write(json_maze)
+
+from flask import Flask, jsonify
+
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    data = {
+        "message": "Hello from Render!",
+        "status": "ok"
+    }
+    return jsonify(data)
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=8080)
