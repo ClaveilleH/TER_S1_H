@@ -245,7 +245,8 @@ def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, 
                             link_cells(maze["adjList"],current_cell,neighbor)
                             link_cells(closedSpace,current_cell,neighbor)
     suppListeVide(closedSpace) #on supprime les listes vides du circuit ferme
-    maze["closedSpaces"].append(closedSpace)
+    lst = [ key for key in closedSpace.keys()]
+    maze["closedSpaces"].append(lst)
     return closedSpace
 
 
@@ -393,36 +394,36 @@ def miroir(mazeDict: dict, fullWidth: int, impair: bool) -> dict:
     mazeDict["width"] = fullWidth
 
     # miroir sur les closedSpaces
-    new_closedSpaces = []
-    for closedSpace in mazeDict["closedSpaces"]:
-        new_closedSpace = {}
-        for (x, y), voisins in closedSpace.items():
-            new_closedSpace[(x, y)] = list(voisins)
-            for (vx, vy) in voisins:
-                new_closedSpace.setdefault((vx, vy), []).append((x, y))
-            if x == width -1 and impair : 
-                if (x-1,y) in voisins :
-                    new_closedSpace[(x,y)].append((x+1,y)) 
-                    new_closedSpace.setdefault((x+1,y), []).append((x,y)) 
+    # new_closedSpaces = []
+    # for closedSpace in mazeDict["closedSpaces"]:
+    #     new_closedSpace = {}
+    #     for (x, y), voisins in closedSpace.items():
+    #         new_closedSpace[(x, y)] = list(voisins)
+    #         for (vx, vy) in voisins:
+    #             new_closedSpace.setdefault((vx, vy), []).append((x, y))
+    #         if x == width -1 and impair : 
+    #             if (x-1,y) in voisins :
+    #                 new_closedSpace[(x,y)].append((x+1,y)) 
+    #                 new_closedSpace.setdefault((x+1,y), []).append((x,y)) 
 
-            else :
-                for (vx, vy) in voisins:
-                    new_closedSpace.setdefault((2 * width - 2 - x,  y ),[]).append((2 * width - 2 - vx, vy))
-                    new_closedSpace.setdefault((2 * width - 2 - vx,vy), []).append((2 * width - 2 - x,  y )) 
-        # Nettoyage : suppression des doublons
-        for key in new_closedSpace:
-            new_closedSpace[key] = list(set(new_closedSpace[key]))
-        new_closedSpaces.append(new_closedSpace)
-    mazeDict["closedSpaces"] = new_closedSpaces
-    # miroir sur ghostHouse
-    new_ghostHouse = []
-    for (x, y) in mazeDict["ghostHouse"]:
-        new_ghostHouse.append((x, y))
-        if x == width -1 and impair : 
-            new_ghostHouse.append((x+1,y)) 
-        else :
-            new_ghostHouse.append((2 * width - 2 - x,  y ))
-    mazeDict["ghostHouse"] = new_ghostHouse
+    #         else :
+    #             for (vx, vy) in voisins:
+    #                 new_closedSpace.setdefault((2 * width - 2 - x,  y ),[]).append((2 * width - 2 - vx, vy))
+    #                 new_closedSpace.setdefault((2 * width - 2 - vx,vy), []).append((2 * width - 2 - x,  y )) 
+    #     # Nettoyage : suppression des doublons
+    #     for key in new_closedSpace:
+    #         new_closedSpace[key] = list(set(new_closedSpace[key]))
+    #     new_closedSpaces.append(new_closedSpace)
+    # mazeDict["closedSpaces"] = new_closedSpaces
+    # # miroir sur ghostHouse
+    # new_ghostHouse = []
+    # for (x, y) in mazeDict["ghostHouse"]:
+    #     new_ghostHouse.append((x, y))
+    #     if x == width -1 and impair : 
+    #         new_ghostHouse.append((x+1,y)) 
+    #     else :
+    #         new_ghostHouse.append((2 * width - 2 - x,  y ))
+    # mazeDict["ghostHouse"] = new_ghostHouse
     
 
 def create_pacman_maze(tailleX: int, tailley: int) -> dict:
@@ -444,7 +445,7 @@ def create_pacman_maze(tailleX: int, tailley: int) -> dict:
     # maze["adjList"] = miroir(maze["adjList"],taillex_demi, impair)
     # maze["width"] = tailleX
     miroir(maze, tailleX, impair)
-    print("maze generated")
+    # print("maze generated")
     # print(maze)
     # afficher_maze(maze)
     validator.check_maze(maze, tailleX, tailley)
@@ -472,8 +473,8 @@ def afficher_maze(maze: dict) -> None:
     
 
 if __name__ == "__main__":
-    import main
-    main.main()
+    # import main
+    # main.main()
 
 
 
