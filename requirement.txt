@@ -1,0 +1,2 @@
+# Dépendances principales du projet de générateur de labyrinthe
+pygame==2.5.2
