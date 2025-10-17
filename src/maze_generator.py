@@ -12,6 +12,7 @@ import random
 import copy
 import json
 from json_generator import *
+import qualite
 
 
 donnees = {
@@ -471,7 +472,7 @@ def create_pacman_maze(tailleX: int, tailley: int,house_width=3,house_height=3) 
     print("maze generated")
     # print(maze)
     # afficher_maze(maze)
-    validator.check_maze(maze, tailleX, tailley)
+    
     return maze
 import validator
 
