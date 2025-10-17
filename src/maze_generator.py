@@ -469,8 +469,6 @@ def create_pacman_maze(tailleX: int, tailley: int,house_width=3,house_height=3) 
     # maze["width"] = tailleX
     
     miroir(maze, tailleX, impair)
-    #if not quality(maze):
-     #   maze=create_pacman_maze(tailleX, tailley,house_width,house_height)
     print("maze generated")
     # print(maze)
     # afficher_maze(maze)

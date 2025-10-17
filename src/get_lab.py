@@ -1,0 +1,64 @@
+#! /usr/bin/env python3
+import maze_generator
+import sys
+import json
+from flask import Flask, jsonify, request
+
+
+def get_lab(tailleX, tailleY):
+    maze = maze_generator.create_pacman_maze(tailleX, tailleY)
+    return maze
+
+def convert_maze_to_json(maze):
+    dico = {}
+    dico["type"] = "PacmanMaze"
+    dico["name"] = f"Pacman Maze {maze['width']}x{maze['height']}"
+    dico["width"] = maze["width"]
+    dico["height"] = maze["height"]
+    dico["adjList"] = {}
+    for (x, y), voisins in maze["adjList"].items():
+        dico["adjList"][f"({x},{y})"] = list(map(lambda v: list(v), voisins))
+    
+    dico["closedSpaces"] = []
+    for liste in maze.get("closedSpaces", []):
+        dico["closedSpaces"].append( list(map(lambda v: list(v), liste)) )
+
+    dico["ghostHouse"] = list(map(lambda v: list(v), maze.get("ghostHouse", [])))
+    # print(dico)
+    return dico
+    # return json.dumps(dico, indent=4, sort_keys=True)
+
+if __name__ == "__main__" and False:
+    if len(sys.argv) == 3:
+        tailleX = int(sys.argv[1])
+        tailleY = int(sys.argv[2])
+    else:
+        tailleX = 31
+        tailleY = 28
+    maze = get_lab(tailleX, tailleY)
+    json_maze = convert_maze_to_json(maze)
+    print(json_maze)
+    # with open("out/maze.json", "w") as f:
+    #     f.write(json_maze)
+
+
+
+app = Flask(__name__)
+
+@app.route('/sum')
+def sum_numbers():
+    a = request.args.get('a', type=int)
+    b = request.args.get('b', type=int)
+    if a is None or b is None:
+        return jsonify({"error": "You must provide a and b"}), 400
+    try: # pas sur d'en avoir besoin
+        a = int(a)
+        b = int(b)
+    except ValueError:
+        return jsonify({"error": "a and b must be integers"}), 400
+    maze = get_lab(a, b)
+    json_maze = convert_maze_to_json(maze)
+    return jsonify(json_maze)
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=8080)

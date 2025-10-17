@@ -157,7 +157,7 @@ def draw_maze(screen: pygame.Surface, mazeDict: dict, tailleX: int, tailleY: int
                 else:
                     pass
             if color2:
-                closedSpaces = [ list(dico.keys()) for dico in mazeDict.get("closedSpaces", [])]
+                closedSpaces = mazeDict.get("closedSpaces", [])
                 fusion = []
                 for sublist in closedSpaces:
                     fusion.extend(sublist)
