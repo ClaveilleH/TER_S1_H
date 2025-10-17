@@ -14,9 +14,6 @@ import json
 from json_generator import *
 from qualite import *
 
-donnees = {
-        "nom" : "labyrinthe pacman"
-    }
 
 
 
@@ -226,6 +223,7 @@ def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, 
     for x in range(left_x, right_x ): #on parcour toutes les cases a l interieur du circuit
         for y in range(top_y,bottom_y ):
             current_cell = (x, y)
+            closedSpace.append((x,y))
 
             if current_cell in maze["adjList"]: #on verifie au cas ou le circuit ferme sort de la grille
                 neighbors = get_neighbors(current_cell,maze["width"],maze["height"])
@@ -248,55 +246,6 @@ def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, 
     return closedSpace
 
 
-def add_closed_area2(maze: dict, width_area: int, height_area: int, left_x: int, top_y: int) -> list:
-    """
-    Ajouter un circuit fermé au labyrinthe en modifiant la liste d'adjacence.
-    Modifications : le dictionnaire est modifié en place.
-    ----------
-    :maze: liste d'adjacence du labyrinthe
-    :width_area: largeur du circuit fermé
-    :height_area: hauteur du circuit fermé
-    :left_x: coordonnée x du coin supérieur gauche du circuit fermé
-    :top_y: coordonnée y du coin supérieur gauche du circuit fermé
-    :return: liste d'adjacence du labyrinthe avec le circuit fermé ajouté
-    """
-    closedSpace = listeAdjacence(maze["width"], maze["height"])
-    bottom_y = top_y + height_area
-    right_x = left_x + width_area 
-    for x in range(left_x, right_x ): #on parcour toutes les cases a l interieur du circuit
-        for y in range(top_y,bottom_y ):
-            current_cell = (x, y)
-
-            if not current_cell in maze["adjList"]: #on verifie au cas ou le circuit ferme sort de la grille
-                continue
-
-            neighbors = get_neighbors(current_cell,maze["width"],maze["height"])
-            for neighbor in neighbors: #pour chaque case on veut definir ses murs donc on check ses voisins
-                check_neighbour(maze, left_x, top_y, closedSpace, bottom_y, right_x, current_cell, neighbor)
-                
-    suppListeVide(closedSpace) #on supprime les listes vides du circuit ferme
-    maze["closedSpaces"].append(closedSpace)
-    return closedSpace
-
-def check_neighbour(maze, left_x, top_y, closedSpace, bottom_y, right_x, current_cell, neighbor):
-    """
-    Check and update the connection between the current cell and its neighbor.d
-    """
-    nx, ny = neighbor
-    if not (left_x <= nx < right_x and bottom_y > ny >= top_y): #si voisin a l exterieur du circuit  on veut un mur 
-        if neighbor in maze["adjList"].get(current_cell, []): #si pas de mur on le construit 
-            create_wall(maze["adjList"],current_cell,neighbor)
-            if len(maze["adjList"][neighbor]) == 1: #si on creer un dead end on le supprime
-                n_neighbors=get_neighbors(neighbor,maze["width"],maze["height"])  #on va casser un mur donc on check la situation actuelle avec les vosins
-                            #on garde les voisins qui sont separes de neighbor par un mur donc pas dans la liste d'adjacence associe a neigbor et qui ne sont pas dans le circuit ferme
-                valid_n_neigbhors= [(nnx,nny) for( nnx ,nny )in n_neighbors if( nnx,nny) not in maze["adjList"][neighbor] and not (left_x <= nnx < right_x and bottom_y > nny >= top_y)]
-                new_co=random.choice(valid_n_neigbhors)
-                link_cells(maze["adjList"],new_co,neighbor)
-                            # link_cells(closedSpace,new_co,neighbor)
-    else:
-        if neighbor not in maze["adjList"].get(current_cell, []): #a l'interieur du circuit fermé tout est connexe 
-            link_cells(maze["adjList"],current_cell,neighbor)
-            link_cells(closedSpace,current_cell,neighbor)
 
 
                 
@@ -362,13 +311,24 @@ def create_ghost_house_maze(maze: dict, house_width: int = 1, house_height: int 
     left_x = maze["width"] - house_width//2 -1
     top_y =  maze["height"] // 2 - house_height // 2
     add_closed_area(maze , house_width,house_height, left_x, top_y)
-    # ajoutJson(("GhostHouse"), suppListeVide(closedSpace), donnees)
-    # print(closedSpace)
-    #ghost_houses_cells = [ key for key in closedSpace.keys()]
-    # print(ghost_houses_cells)
-   # maze["ghostHouse"] = ghost_houses_cells
-    # return maze
+  
+def miroir_list(closedSpaces,impair,width):
+    if impair :
+        for closedSpace in list(closedSpaces):
+            closedSpace_miroir=[]
+            for (x,y) in closedSpace:
+                closedSpace_miroir.append((2 * width - 2 - x,  y ))
+            closedSpaces.append(closedSpace_miroir)
+             
+    else : #pair
+        for closedSpace in closedSpaces:
+            closedSpace_miroir=[]
+            for (x,y) in closedSpace:
+                closedSpace_miroir.append((2 * width - 3 - x,  y ))
+            closedSpaces.append(closedSpace_miroir)
 
+    # Nettoyage : suppression des doublons
+        
 
 def miroir(mazeDict: dict, fullWidth: int, impair: bool) -> dict:
     """
@@ -398,7 +358,8 @@ def miroir(mazeDict: dict, fullWidth: int, impair: bool) -> dict:
                 for (vx, vy) in voisins:
                     maze.setdefault((2 * width - 2 - x,  y ),[]).append((2 * width - 2 - vx, vy))
                     maze.setdefault((2 * width - 2 - vx,vy), []).append((2 * width - 2 - x,  y )) 
-                
+       
+            
     else : #pair
         for (x,y), voisins in listeA.items():
             if x != width-1 : 
@@ -415,41 +376,10 @@ def miroir(mazeDict: dict, fullWidth: int, impair: bool) -> dict:
 
     mazeDict["adjList"] = maze
     mazeDict["width"] = fullWidth
+    miroir_list(mazeDict["closedSpaces"],impair,width)
 
-    # miroir sur les closedSpaces
-    # new_closedSpaces = []
-    # for closedSpace in mazeDict["closedSpaces"]:
-    #     new_closedSpace = {}
-    #     for (x, y), voisins in closedSpace.items():
-    #         new_closedSpace[(x, y)] = list(voisins)
-    #         for (vx, vy) in voisins:
-    #             new_closedSpace.setdefault((vx, vy), []).append((x, y))
-    #         if x == width -1 and impair : 
-    #             if (x-1,y) in voisins :
-    #                 new_closedSpace[(x,y)].append((x+1,y)) 
-    #                 new_closedSpace.setdefault((x+1,y), []).append((x,y)) 
 
-    #         else :
-    #             for (vx, vy) in voisins:
-    #                 new_closedSpace.setdefault((2 * width - 2 - x,  y ),[]).append((2 * width - 2 - vx, vy))
-    #                 new_closedSpace.setdefault((2 * width - 2 - vx,vy), []).append((2 * width - 2 - x,  y )) 
-    #     # Nettoyage : suppression des doublons
-    #     for key in new_closedSpace:
-    #         new_closedSpace[key] = list(set(new_closedSpace[key]))
-    #     new_closedSpaces.append(new_closedSpace)
-    # mazeDict["closedSpaces"] = new_closedSpaces
-    # # miroir sur ghostHouse
-    # new_ghostHouse = []
-    # for (x, y) in mazeDict["ghostHouse"]:
-    #     new_ghostHouse.append((x, y))
-    #     if x == width -1 and impair : 
-    #         new_ghostHouse.append((x+1,y)) 
-    #     else :
-    #         new_ghostHouse.append((2 * width - 2 - x,  y ))
-    # mazeDict["ghostHouse"] = new_ghostHouse
-    
-
-def create_pacman_maze(tailleX: int, tailley: int,house_width=3,house_height=3) -> dict:
+def create_pacman_maze(tailleX: int, tailley: int,house_width=2,house_height=2) -> dict:
     """
     Fonction principale pour créer un labyrinthe de type Pacman.
     ----------
@@ -474,7 +404,6 @@ def create_pacman_maze(tailleX: int, tailley: int,house_width=3,house_height=3) 
     # afficher_maze(maze)
     
     return maze
-import validator
 
 def afficher_maze(maze: dict) -> None:
     """
@@ -494,35 +423,4 @@ def afficher_maze(maze: dict) -> None:
         for cell, neighbors in space.items():
             print(f"  {cell}: {neighbors}")
         print("\n")
-    
-
-if __name__ == "__main__":
-    import main
-    main.main()
-
-
-
-    from qualite import *
-
-    # 28 colonnes × 31 lignes
-    width = 22
-    height = 22
-    width, height = 5, 5  # pour test
-    width, height = 10, 10  # pour test
-    
-    maze = create_pacman_maze(width, height)
-
-    quality(maze)    
-
-    ajoutJson("maze",dicoToStr(maze) , donnees)
-    # faire pareil pour ghosthouse
-    # zones inaccessibles
-    # zones accessibles
-    # Sauvegarder
-    with open("out/maze.json", "w") as f:
-        json.dump(donnees, f, indent=4)
-
-
-    print("✅ Fichier maze.json créé avec succès.")
-    #import afficher
-    #afficher.Game(create_pacman_maze).main_loop()
+   
