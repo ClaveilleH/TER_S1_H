@@ -137,8 +137,6 @@ def random_choice(cell: tuple, cell_precedente: tuple, liste: list) -> tuple:
     if cell_tout_droit in liste:
         index = liste.index(cell_tout_droit)
         # weights[index] *= 20  # Double le poids pour la cellule tout droit
-    # print(weights)
-    print(random.choices(liste, weights=weights))
     return random.choices(liste, weights=weights)[0]
 
 def create_maze(width: int, height: int) -> dict:
@@ -348,7 +346,7 @@ def create_ghost_house_maze(maze: dict, house_width: int = 1, house_height: int 
     # return maze
 
 
-def miroir(listeA: dict, width: int, impair: bool) -> dict:
+def miroir(mazeDict: dict, fullWidth: int, impair: bool) -> dict:
     """
     Applique une symétrie horizontale à un demi-labyrinthe à partir d'une liste d'adjacence
     pour construire le labyrinthe complet (maze).
@@ -360,6 +358,8 @@ def miroir(listeA: dict, width: int, impair: bool) -> dict:
     :return:    labyrinthe complet (maze)
     """
     maze = {}
+    listeA = mazeDict["adjList"]
+    width = mazeDict["width"]
     if impair :
         for (x,y), voisins in listeA.items():
             maze[(x, y)] = list(voisins)
@@ -389,9 +389,41 @@ def miroir(listeA: dict, width: int, impair: bool) -> dict:
     for key in maze:
         maze[key] = list(set(maze[key]))
 
-    
-    return maze
+    mazeDict["adjList"] = maze
+    mazeDict["width"] = fullWidth
 
+    # miroir sur les closedSpaces
+    new_closedSpaces = []
+    for closedSpace in mazeDict["closedSpaces"]:
+        new_closedSpace = {}
+        for (x, y), voisins in closedSpace.items():
+            new_closedSpace[(x, y)] = list(voisins)
+            for (vx, vy) in voisins:
+                new_closedSpace.setdefault((vx, vy), []).append((x, y))
+            if x == width -1 and impair : 
+                if (x-1,y) in voisins :
+                    new_closedSpace[(x,y)].append((x+1,y)) 
+                    new_closedSpace.setdefault((x+1,y), []).append((x,y)) 
+
+            else :
+                for (vx, vy) in voisins:
+                    new_closedSpace.setdefault((2 * width - 2 - x,  y ),[]).append((2 * width - 2 - vx, vy))
+                    new_closedSpace.setdefault((2 * width - 2 - vx,vy), []).append((2 * width - 2 - x,  y )) 
+        # Nettoyage : suppression des doublons
+        for key in new_closedSpace:
+            new_closedSpace[key] = list(set(new_closedSpace[key]))
+        new_closedSpaces.append(new_closedSpace)
+    mazeDict["closedSpaces"] = new_closedSpaces
+    # miroir sur ghostHouse
+    new_ghostHouse = []
+    for (x, y) in mazeDict["ghostHouse"]:
+        new_ghostHouse.append((x, y))
+        if x == width -1 and impair : 
+            new_ghostHouse.append((x+1,y)) 
+        else :
+            new_ghostHouse.append((2 * width - 2 - x,  y ))
+    mazeDict["ghostHouse"] = new_ghostHouse
+    
 
 def create_pacman_maze(tailleX: int, tailley: int) -> dict:
     """
@@ -409,13 +441,15 @@ def create_pacman_maze(tailleX: int, tailley: int) -> dict:
     create_no_dead_ends_maze(maze)
     create_closed_area_maze(maze, random.randint(1,3)) #entre 1 et 3 circuits fermes
     create_ghost_house_maze(maze, house_width=3, house_height=3)
-    maze["adjList"] = miroir(maze["adjList"],taillex_demi, impair)
-    maze["width"] = tailleX
+    # maze["adjList"] = miroir(maze["adjList"],taillex_demi, impair)
+    # maze["width"] = tailleX
+    miroir(maze, tailleX, impair)
     print("maze generated")
     # print(maze)
     # afficher_maze(maze)
+    validator.check_maze(maze, tailleX, tailley)
     return maze
-
+import validator
 
 def afficher_maze(maze: dict) -> None:
     """

@@ -1,0 +1,8 @@
+# Dépendances principales du projet de générateur de labyrinthe
+pygame==2.5.2
+
+# Optionnel : pour les opérations mathématiques et scientifiques
+# numpy==1.26.4
+
+# Optionnel : pour les graphiques et visualisation
+# matplotlib==3.6.3

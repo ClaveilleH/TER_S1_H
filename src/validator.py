@@ -8,12 +8,12 @@ def check_aretes(maze, width, height):
     :width: largeur du labyrinthe
     :height: hauteur du labyrinthe
     """
-    for (x, y), voisins in maze.items():
+    for (x, y), voisins in maze["adjList"].items():
         for (vx, vy) in voisins:
-            if (vx, vy) not in maze:
+            if (vx, vy) not in maze["adjList"]:
                 print(f"Erreur: la cellule ({vx}, {vy}) n'existe pas dans le labyrinthe.")
                 return False
-            if (x, y) not in maze[(vx, vy)]:
+            if (x, y) not in maze["adjList"][(vx, vy)]:
                 print(f"Erreur: la connexion entre ({x}, {y}) et ({vx}, {vy}) n'est pas bidirectionnelle.")
                 return False
     # print("Toutes les arêtes sont bidirectionnelles.")
@@ -25,11 +25,11 @@ def check_negative_positions(maze):
     ---------
     :maze: dictionnaire représentant le labyrinthe
     """
-    for (x, y) in maze.keys():
+    for (x, y) in maze["adjList"].keys():
         if x < 0 or y < 0:
             print(f"Erreur: la cellule ({x}, {y}) a des coordonnées négatives.")
             return False
-        for (vx, vy) in maze[(x, y)]:
+        for (vx, vy) in maze["adjList"][(x, y)]:
             if vx < 0 or vy < 0:
                 print(f"Erreur: le voisin ({vx}, {vy}) de la cellule ({x}, {y}) a des coordonnées négatives.")
                 return False
@@ -44,11 +44,11 @@ def check_size(maze, width, height):
     :width: largeur du labyrinthe
     :height: hauteur du labyrinthe
     """
-    for (x, y) in maze.keys():
+    for (x, y) in maze["adjList"].keys():
         if x >= width or y >= height:
             print(f"Erreur: la cellule ({x}, {y}) est en dehors des dimensions spécifiées ({width}, {height}).")
             return False
-        for (vx, vy) in maze[(x, y)]:
+        for (vx, vy) in maze["adjList"][(x, y)]:
             if vx >= width or vy >= height:
                 print(f"Erreur: le voisin ({vx}, {vy}) de la cellule ({x}, {y}) est en dehors des dimensions spécifiées ({width}, {height}).")
                 return False
@@ -63,7 +63,7 @@ def check_impasse(maze):
     :width: largeur du labyrinthe
     :height: hauteur du labyrinthe
     """
-    for (x, y), voisins in maze.items():
+    for (x, y), voisins in maze["adjList"].items():
         if len(voisins)==1:
             print(f"Erreur: impasse au niveau de la cellule ({x}, {y}).")
             return False
