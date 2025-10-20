@@ -1,17 +1,18 @@
 """
 generer labyrinthes symetriques avec boucles zones fermees ghost housse sans dead end 
 structure de données  = un dico avec comme elements 
-    maze un graphe representé par sa liste d'adjacence
-    height un entier
-    width un entier
-    closedSpaces liste de zones fermées (liste des cases appartenant à cette zone fermée)
-    ghost housse = liste des cases apartenant à la ghost housse
+    maze un graphe representé par sa liste d'adjacence (un dico)
+    height (un entie
+    width (un entier)
+    closedSpaces liste des zones fermées = liste des cases appartenant à chaque zone  ( liste de listes de tuples)
+    ghost housse = liste des cases apartenant à la ghost housse (liste de tuples)
 """
 
 
 import random
 import copy
 from qualite import * 
+from validator import *
 
 
 def listeAdjacence(height : int, width : int) -> dict:
@@ -398,6 +399,7 @@ def create_pacman_maze(tailleX=31, tailley=28,house_width=5,house_height=5,zone_
     miroir(maze, tailleX, impair)
     if not quality(maze):
         maze=create_pacman_maze(tailleX, tailley,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
+    check_maze(maze, tailleX, tailley)
     print("maze generated")
     # afficher_maze(maze)
     return maze
