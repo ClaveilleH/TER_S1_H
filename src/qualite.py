@@ -1,34 +1,36 @@
+from collections import deque 
+
 
 def BFS(dico,r):
-        q= [r]
-        explored=[r]
+        q= deque([r])
+        explored={r}
         while q :
-            v = q[0]
-            q=q[1:]
+            v = q.popleft()
             #print(v)
             neighbors= dico[v]
             for n in neighbors:
                 if n not in explored:
                     q.append(n)
-                    explored.append(n)
+                    explored.add(n)
         return explored
     
+    
 def BFS_extended(dico):
-    not_explored=list(dico.keys())
+    not_explored=set(dico.keys())
     explored=[]
     while not_explored:
-        r=not_explored[0]
-        q= [r]
-        tree=[r]
+        r=next(iter(not_explored))
+        q= deque([r])
+        tree={r}
+        not_explored.remove(r)
         while q :
-            v = q[0]
-            q=q[1:]
+            v = q.popleft()
             #print(v)
             neighbors= dico[v]
             for n in neighbors:
                 if n in not_explored:
                     q.append(n)
-                    tree.append(n)
+                    tree.add(n)
                     not_explored.remove(n)
         explored.append(tree) 
     return explored
