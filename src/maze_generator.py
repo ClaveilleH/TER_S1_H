@@ -1,11 +1,11 @@
 """
-generer labyrinthes symetriques avec boucles zones fermees ghost housse sans dead end 
+generer labyrinthes symetriques avec boucles zones fermees ghost house sans dead end 
 structure de données  = un dico avec comme elements 
     maze un graphe representé par sa liste d'adjacence (un dico)
     height (un entie
     width (un entier)
     closedSpaces liste des zones fermées = liste des cases appartenant à chaque zone  ( liste de listes de tuples)
-    ghost housse = liste des cases apartenant à la ghost housse (liste de tuples)
+    ghost house = liste des cases apartenant à la ghost house (liste de tuples)
 """
 
 
@@ -207,7 +207,7 @@ def create_no_dead_ends_maze(maze: dict) -> None:
         remove_dead_end(maze, cell)
 
 
-def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, top_y: int, is_ghost_housse=0) -> list:
+def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, top_y: int, is_ghost_house=0) -> list:
     """
     Ajouter un circuit fermé au labyrinthe en modifiant la liste d'adjacence.
     Modifications : le dictionnaire est modifié en place.
@@ -242,41 +242,41 @@ def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, 
                     else:
                         if neighbor not in maze["adjList"].get(current_cell, []): #a l'interieur du circuit fermé tout est connexe 
                             link_cells(maze["adjList"],current_cell,neighbor)
-    if is_ghost_housse:
+    if is_ghost_house:
         maze["ghostHouse"]=(closedSpace)
     else:
         maze["closedSpaces"].append(closedSpace)
 
                 
-def create_closed_area_maze(maze: dict,housse_width,housse_height,zone_width,zone_height,alignement, num):
+def create_closed_area_maze(maze: dict,house_width,house_height,zone_width,zone_height,alignement, num):
     assert num >0 ,"ereur : le nombre de zones fermées ne peut être négtaif"
     width = maze["width"]
     height = maze["height"]
     margin= 2  # Pour éviter d'être collé aux bords + eviter dead end 
     if alignement == "horizontal": 
         max_zone_width = (width - (num + 1) * margin) // num # taille max pour garantir un espacement suffisant entre chaque zone et le contour 
-        max_zone_height=( height-housse_height)//2-(margin*2) #taille max pour garantir un espacement suffiant avezc la ghosthousse et le contour du maze
+        max_zone_height=( height-house_height)//2-(margin*2) #taille max pour garantir un espacement suffiant avezc la ghosthouse et le contour du maze
         assert 2<=zone_width and zone_width<=max_zone_width,"erreur: largeur des zones fermées non compatible avec la taille du labyrinthe et le nb de zones demandées"
-        assert 2<=zone_height and zone_height<=max_zone_height, "erreur : hauteur des zones fermées non compatible avec la taile du labyrinthe et la taille de la ghosthousse"
+        assert 2<=zone_height and zone_height<=max_zone_height, "erreur : hauteur des zones fermées non compatible avec la taile du labyrinthe et la taille de la ghosthouse"
         total_zone_width = num * zone_width
         space = width - total_zone_width
         spacing = space // (num + 1)
         assert (spacing >= margin),"erreur : pas assez d'espace entre chaque zone "
         midy=height//2
-        y = random.choice([i for i in range(2,midy-(housse_height//2)-2)]+[j for j in range(midy+(housse_height//2)+2,height-zone_height-2)])
+        y = random.choice([i for i in range(2,midy-(house_height//2)-2)]+[j for j in range(midy+(house_height//2)+2,height-zone_height-2)])
         for i in range(num):
             x = spacing + i * (zone_width + spacing)
             add_closed_area(maze, zone_width, zone_height, x, y)
     else:  # vertical
         max_zone_height = (height - (num + 1) * margin) // num
-        max_zone_width=width-housse_width//2 - (margin*2)
+        max_zone_width=width-house_width//2 - (margin*2)
         assert 2<=zone_height and zone_height<=max_zone_height, "erreur: zone_heigth"
         assert 2 <= zone_width and zone_width<=max_zone_width,"erreur : zone_width"
         total_zones_height = num * zone_height
         space = height - total_zones_height
         spacing = space // (num + 1)
         assert (spacing >= margin),"erreur : pas asser d'espace entre chaque zone "
-        x = random.choice([i for i in range(2,width-(housse_width//2+1)-zone_width-2)])
+        x = random.choice([i for i in range(2,width-(house_width//2+1)-zone_width-2)])
         for i in range(num):
             y = spacing + i * (zone_height + spacing)
             add_closed_area(maze, zone_width, zone_height, x, y)
