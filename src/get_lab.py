@@ -40,25 +40,34 @@ def check_size(a, b) :
         return False, "10 <= a <= 50"
     return True,""
 
+def verif_params():
+    pass
+
+
 app = Flask(__name__)
 
 @app.route('/sum')
 def sum_numbers():
-    a = request.args.get('a', type=int)
-    b = request.args.get('b', type=int)
-    if a is None or b is None:
-        return jsonify({"error": "You must provide a and b"}), 400
+    tailleX = request.args.get('width', type=int)
+    tailleY = request.args.get('height', type=int)
+    house_width = request.args.get('house_width', type=int, default=4)
+    house_height = request.args.get('house_height', type=int, default=4)
+    alignement = request.args.get('alignment', type=str, default='horizontal')
+    nb_zones = request.args.get('nb_zones', type=int, default=4)
+
+    if tailleX is None or tailleY is None:
+        return jsonify({"error": "You must provide width and height"}), 400
     try: # pas sur d'en avoir besoin
-        a = int(a)
-        b = int(b)
+        tailleX = int(tailleX)
+        tailleY = int(tailleY)
     except ValueError:
-        return jsonify({"error": "a and b must be integers"}), 400
-    
-    valid, msg = check_size(a, b)
+        return jsonify({"error": "width and height must be integers"}), 400
+
+    valid, msg = check_size(tailleX, tailleY)
     if not valid:
         return jsonify({"error": msg}), 400
-    
-    maze = get_lab(a, b)
+
+    maze = get_lab(tailleX, tailleY)
     json_maze = convert_maze_to_json(maze)
     return jsonify(json_maze)
 
@@ -67,23 +76,22 @@ def sum_numbers():
 @app.route('/data', methods=['POST'])
 def receive_data():
     data = request.get_json()
-    a = data.get('a')
-    b = data.get('b')
-    if a is None or b is None:
-        return jsonify({"error": "You must provide a and b"}), 400
-    try:
-        a = int(a)
-        b = int(b)
-    except ValueError:
-        return jsonify({"error": "a and b must be integers"}), 400
-    now = time.time()
-    
-    maze = get_lab(a, b)
+    tailleX = data.get('width', 28)
+    tailleY = data.get('height', 31)
+    house_width = data.get('house_width', 4)
+    house_height = data.get('house_height', 4)
+    alignement = data.get('alignment', 'horizontal')
+    nb_zones = data.get('nb_zones', 4)
 
+    if not isinstance(tailleX, int) or not isinstance(tailleY, int):
+        return jsonify({"error": "width and height must be integers"}), 400
+    valid, msg = check_size(tailleX, tailleY)
+    if not valid:
+        return jsonify({"error": msg}), 400
 
+    maze = get_lab(tailleX, tailleY)
     json_maze = convert_maze_to_json(maze)
-    duration = time.time() - now
-    print(f"Maze generated in {duration:.4f} seconds")
+
     return jsonify(json_maze)
 
 
