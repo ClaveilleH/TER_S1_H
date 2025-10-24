@@ -2,7 +2,7 @@ import pygame
 import sys
 from pygame.locals import QUIT
 import json
-import requests
+
 
 
 SCREEN_WIDTH = 800
