@@ -398,7 +398,8 @@ def create_pacman_maze(tailleX=31, tailley=28,house_width=5,house_height=5,zone_
     create_ghost_house_maze(maze, house_width, house_height)
     miroir(maze, tailleX, impair)
     if not quality(maze):
-        maze=create_pacman_maze(tailleX, tailley,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
+        print("Regénération du labyrinthe pour améliorer la qualité...")
+        maze = create_pacman_maze(tailleX, tailley,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
     check_maze(maze, tailleX, tailley)
     print("maze generated")
     # afficher_maze(maze)
@@ -424,3 +425,8 @@ def afficher_maze(maze: dict) -> None:
             print(f"  {cell}: {neighbors}")
         print("\n")
    
+if __name__ == "__main__":
+    tailleX = 31
+    tailleY = 28
+    maze = create_pacman_maze(tailleX, tailleY)
+    # afficher_maze(maze)
