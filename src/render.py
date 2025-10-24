@@ -95,6 +95,10 @@ def receive_data():
     return jsonify(json_maze)
 
 
+@app.route('/')
+def index():
+    return jsonify({"status": "ok", "service": "Pacmaze"}), 200
+
 if __name__ == "__main__":
     import os
     port = int(os.environ.get("PORT", 8080))

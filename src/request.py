@@ -10,7 +10,8 @@ def convert_json_to_maze_dict(json_maze):
 
 
 def request_maze_from_server(width, height):
-    url = f"https://pacmaze_S1_h.onrender.com/"
+    url = f"https://pacmaze-S1-h.onrender.com/"
+    # https://pacmaze-S1-h.onrender.com/?width=15&height=15
     data = {
         "width": width,
         "height": height,
