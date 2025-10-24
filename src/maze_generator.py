@@ -261,7 +261,7 @@ def create_closed_area_maze(maze: dict,housse_width,housse_height,zone_width,zon
         total_zone_width = num * zone_width
         space = width - total_zone_width
         spacing = space // (num + 1)
-        assert (spacing >= margin),"erreur : pas asser d'espace entre chaque zone "
+        assert (spacing >= margin),"erreur : pas assez d'espace entre chaque zone "
         midy=height//2
         y = random.choice([i for i in range(2,midy-(housse_height//2)-2)]+[j for j in range(midy+(housse_height//2)+2,height-zone_height-2)])
         for i in range(num):
