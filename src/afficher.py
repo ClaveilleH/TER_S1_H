@@ -1,6 +1,8 @@
 import pygame
 import sys
 from pygame.locals import QUIT
+import json
+import requests
 
 
 SCREEN_WIDTH = 800
@@ -328,6 +330,8 @@ class Game():
             pygame.display.flip()
             self.clock.tick(60)
         pygame.quit()
+
+
 
 
 def main(func=None):

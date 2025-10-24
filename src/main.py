@@ -1,6 +1,7 @@
 import afficher
 import validator
 from maze_generator import *
+import request
 
 
 def get_sample_maze():
@@ -47,9 +48,10 @@ def maze_generator_main(tailleX, tailleY):
     return maze
 
 
+
 def main():
     
-    game = afficher.Game(create_pacman_maze, tailleX=31, tailleY=28)
+    game = afficher.Game(request.request_maze_from_server, tailleX=31, tailleY=28)
     # game.tailleX = 13
     # game.tailleY = 13
     # game.set_newSize(game.tailleX, game.tailleY)
@@ -62,6 +64,9 @@ def test_maze_generator():
     tailleY = 10
     maze = maze_generator_main(tailleX, tailleY)
     validator.check_maze(maze, tailleX, tailleY)
+
+
+
 
 if __name__ == "__main__":
     main()
