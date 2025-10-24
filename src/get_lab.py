@@ -64,7 +64,10 @@ def receive_data():
     except ValueError:
         return jsonify({"error": "a and b must be integers"}), 400
     now = time.time()
+    
     maze = get_lab(a, b)
+
+
     json_maze = convert_maze_to_json(maze)
     duration = time.time() - now
     print(f"Maze generated in {duration:.4f} seconds")
