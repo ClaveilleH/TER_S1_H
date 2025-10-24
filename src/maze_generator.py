@@ -379,8 +379,48 @@ def miroir(mazeDict: dict, fullWidth: int, impair: bool) -> dict:
     mazeDict["width"] = fullWidth
    
 
+def create_parameters_by_default(tailleX,tailleY,house_width=None,house_height=None,zone_width=None,zone_height=None,alignement="horizontal",nb_zones=None):
+    # Hauteur de la ghost house
+    if  house_height is None:
+        house_height = 1
 
-def create_pacman_maze(tailleX=31, tailley=28,house_width=5,house_height=5,zone_width=3,zone_height=2,alignement=random.choice(["horizontal","vertical"]),nb_zone=4) -> dict:
+    # Largeur de la ghost house
+    if house_width is None:
+        if tailleX >= 10 and tailleX % 2 == 0:
+            house_width = 4
+        elif tailleX >= 9 and tailleX % 2 == 1:
+            house_width = 3
+        else:
+            house_width = 2
+
+    # Nombre de zones
+    if nb_zones is None:
+        max_zone = max(2, int(tailleX / 4 - 2))
+        nb_zones = random.randint(2, max_zone)
+
+    margin = 2
+    num = max(1, (nb_zones // 2))
+    # Si alignement horizontal
+    if alignement == "horizontal":
+        max_zone_width = (tailleX - (num + 1) * margin) // num
+        max_zone_height = (tailleY - house_height) // 2 - (margin * 2)
+    else:  # vertical
+        max_zone_width = tailleX - house_width // 2 - (margin * 2)
+        max_zone_height = (tailleY - (num + 1) * margin) // num
+
+    if zone_width is None:
+        zone_width = random.randint(2, max_zone_width-2)
+    
+    if zone_height is None:
+        zone_height = random.randint(2, max_zone_height-2)
+   
+
+    # Retour des paramètres choisis
+    return tailleX, tailleY, house_width, house_height, zone_width, zone_height, alignement, nb_zones
+
+    
+  
+def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None,zone_width=None,zone_height=None,alignement="horizontal",nb_zone=None) -> dict:
     """
     Fonction principale pour créer un labyrinthe de type Pacman.
     ----------
@@ -392,14 +432,15 @@ def create_pacman_maze(tailleX=31, tailley=28,house_width=5,house_height=5,zone_
     if ( tailleX % 2 == 1 ) :
         impair = 1
     taillex_demi = tailleX//2 +1
-    maze = create_maze(taillex_demi, tailley)
+    tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone = create_parameters_by_default(tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone)
+    maze = create_maze(taillex_demi, tailleY)
     create_no_dead_ends_maze(maze)
     create_closed_area_maze(maze,house_width, house_height,zone_width,zone_height,alignement,nb_zone//2) 
     create_ghost_house_maze(maze, house_width, house_height)
     miroir(maze, tailleX, impair)
     if not quality(maze):
-        maze=create_pacman_maze(tailleX, tailley,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
-    check_maze(maze, tailleX, tailley)
+        maze=create_pacman_maze(tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
+    check_maze(maze, tailleX, tailleY)
     print("maze generated")
     # afficher_maze(maze)
     return maze
