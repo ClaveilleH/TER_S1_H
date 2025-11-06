@@ -514,10 +514,16 @@ def create_parameters_by_default(tailleX,tailleY,house_width=None,house_height=N
         max_zone_height = (tailleY - (num + 1) * margin) // num
 
     if zone_width is None:
-        zone_width = random.randint(2, max_zone_width-2)
+        if max_zone_width <= 4 :
+            zone_width = 2
+        else :
+            zone_width = random.randint(2, max_zone_width-2)
     
     if zone_height is None:
-        zone_height = random.randint(2, max_zone_height-2)
+        if max_zone_height <= 4:
+            zone_height = 2
+        else :
+            zone_height = random.randint(2, max_zone_height-2)
    
 
     # Retour des paramètres choisis
@@ -546,6 +552,9 @@ def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None
     tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone = create_parameters_by_default(tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone)
     maze = create_maze(taillex_demi, tailleY)
     create_no_dead_ends_maze(maze)
+    if tailleX > 16 and tailleY > 16 :
+        create_closed_area_maze(maze,house_width, house_height,zone_width,zone_height,alignement,nb_zone//2) 
+    create_ghost_house_maze(maze, house_width, house_height)
     miroir(maze, tailleX, impair)
     if not quality(maze):
         maze=create_pacman_maze(tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
