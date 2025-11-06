@@ -415,30 +415,36 @@ def create_parameters_by_default(tailleX,tailleY,house_width=None,house_height=N
 
     # Nombre de zones
     if nb_zones is None:
-        max_zone = max(2, int(tailleX / 4 - 2))
-        nb_zones = random.randint(2, max_zone)
+        if tailleX < 16 or tailleY < 16 :
+            nb_zones = 0
+            zone_width = 0
+            zone_height = 0
 
-    margin = 2
-    num = max(1, (nb_zones // 2))
-    # Si alignement horizontal
-    if alignement == "horizontal":
-        max_zone_width = (tailleX//2 - (num + 1) * margin) // num
-        max_zone_height = (tailleY - house_height) // 2 - (margin * 2)
-    else:  # vertical
-        max_zone_width = tailleX//2 - house_width // 2 - (margin * 2)
-        max_zone_height = (tailleY - (num + 1) * margin) // num
+        else :
+            max_zone = max(2, int(tailleX / 4 - 2))
+            nb_zones = random.randint(2, max_zone)
 
-    if zone_width is None:
-        if max_zone_width <= 4 :
-            zone_width = 2
-        else :
-            zone_width = random.randint(2, max_zone_width-2)
-    
-    if zone_height is None:
-        if max_zone_height <= 4:
-            zone_height = 2
-        else :
-            zone_height = random.randint(2, max_zone_height-2)
+            margin = 2
+            num = max(1, (nb_zones // 2))
+            # Si alignement horizontal
+            if alignement == "horizontal":
+                max_zone_width = (tailleX//2 - (num + 1) * margin) // num
+                max_zone_height = (tailleY - house_height) // 2 - (margin * 2)
+            else:  # vertical
+                max_zone_width = tailleX//2 - house_width // 2 - (margin * 2)
+                max_zone_height = (tailleY - (num + 1) * margin) // num
+
+            if zone_width is None:
+                if max_zone_width <= 4 :
+                    zone_width = 2
+                else :
+                    zone_width = random.randint(2, max_zone_width-2)
+            
+            if zone_height is None:
+                if max_zone_height <= 4:
+                    zone_height = 2
+                else :
+                    zone_height = random.randint(2, max_zone_height-2)
    
 
     # Retour des paramètres choisis

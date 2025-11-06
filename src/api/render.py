@@ -123,7 +123,7 @@ def sum_numbers():
     house_height = request.args.get('house_height', type=int)
     zone_width = request.args.get('zone_width', type=int)
     zone_height = request.args.get('zone_height', type=int)
-    alignement = request.args.get('alignment', type=str, default='horizontal')
+    alignement = request.args.get('alignement', type=str, default='horizontal')
     nb_zones = request.args.get('nb_zones', type=int)
 
 
@@ -145,7 +145,7 @@ def receive_data():
     house_height = request.args.get('house_height', type=int)
     zone_width = request.args.get('zone_width', type=int)
     zone_height = request.args.get('zone_height', type=int)
-    alignement = request.args.get('alignment', type=str, default='horizontal')
+    alignement = request.args.get('alignement', type=str, default='horizontal')
     nb_zones = request.args.get('nb_zones', type=int)
 
     valid, msg = check_parameters(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)

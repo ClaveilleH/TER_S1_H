@@ -24,7 +24,7 @@ def request_maze_from_server(width, height):
         "height": height,
         "house_width": 4,
         "house_height": 4,
-        "alignment": "horizontal",
+        "alignement": "horizontal",
         "nb_zones": 4
     }
     response = requests.post(url, json=data)
