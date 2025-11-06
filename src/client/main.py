@@ -8,7 +8,7 @@ if __package__ is None or __package__ == "":
 from .. import validator
 from ..api.maze_generator import *
 import afficher
-import request
+from  . import request
 
 # import validator
 # from src.api import validator

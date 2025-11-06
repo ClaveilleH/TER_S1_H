@@ -141,7 +141,7 @@ def create_closed_area(maze: dict,house_width: int,house_height : int,zone_width
         return
     width = maze["width"]
     height = maze["height"]
-    margin= 1  # Pour éviter d'être collé aux bords + eviter dead end 
+    margin= 2  # Pour éviter d'être collé aux bords + eviter dead end 
     if alignement == "horizontal": 
         max_zone_width = (width - (num + 1) * margin) // num # taille max pour garantir un espacement suffisant entre chaque zone et le contour 
         max_zone_height=( height-house_height)//2-(margin*2) #taille max pour garantir un espacement suffiant avezc la ghosthouse et le contour du maze
@@ -211,7 +211,6 @@ def init_maze(width: int, height: int,house_width: int, house_height: int,zone_w
         "ghostHouse": [],
     }
     maze["adjList"] = listeAdjacence(height, width)
-    print("zone_width:", zone_width, "zone_height:", zone_height)
     create_closed_area(maze,house_width,house_height,zone_width,zone_height,alignement, nb_zone)
     create_ghost_house(maze,house_width,house_height)
     return maze
@@ -442,10 +441,11 @@ def miroir_list(ghostHouse: list,impair:bool,width:int)-> None:
                     ghostHouse.append((2 * width - 2 - x,  y ))
 
     else : #pair
-            for (x,y) in list(ghostHouse):
-                ghostHouse.append((2 * width - 3 - x,  y ))
-    
-    
+        for (x,y) in list(ghostHouse):
+            
+            ghostHouse.append((2 * width - 3 - x,  y ))
+
+
 def miroir(mazeDict: dict, fullWidth: int, impair: bool) -> dict:
     """
     Applique une symétrie horizontale à un demi-labyrinthe à partir d'une liste d'adjacence
@@ -557,15 +557,12 @@ def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None
     tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone = create_parameters_by_default(tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone)
     maze = create_maze(taillex_demi, tailleY, house_width, house_height,zone_width,zone_height,alignement,nb_zone//2)
     create_no_dead_ends_maze(maze)
-    if tailleX > 16 and tailleY > 16 :
-        create_closed_area_maze(maze,house_width, house_height,zone_width,zone_height,alignement,nb_zone//2) 
-    create_ghost_house_maze(maze, house_width, house_height)
     miroir(maze, tailleX, impair)
-    if not quality(maze):
-        maze=create_pacman_maze(tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
+    if  quality(maze)==1:
+        pass
+     #   return create_pacman_maze(tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
     check_maze(maze, tailleX, tailleY)
     print("maze generated")
-    # afficher_maze(maze)
     return maze
 
 
@@ -593,4 +590,4 @@ if __name__ == "__main__":
     tailleX = 31
     tailleY = 28
     maze = create_pacman_maze(tailleX, tailleY)
-    # afficher_maze(maze)
+    afficher_maze(maze)

@@ -46,7 +46,7 @@ def quality(mazeDict):
     pacman_start= width//2+1,height // 2 +  height  // 10 +1  #coordonnes de depart = sous la ghost house 
     zone_accessible=len(BFS(maze,pacman_start))*100/len(maze)
     conexité=BFS_extended(maze)
-    if len(conexité)!= nb_zone_fermees+2 :# zones fermees + ghosthousse+ main
+    if len(conexité)>= nb_zone_fermees+2 :# zones fermees + ghosthousse+ main
         print("qualité = mauvaise (maze non connexe)")
         return 1
     print("zone accessible:",zone_accessible,"%")
