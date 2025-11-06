@@ -505,30 +505,36 @@ def create_parameters_by_default(tailleX,tailleY,house_width=None,house_height=N
 
     # Nombre de zones
     if nb_zones is None:
-        max_zone = max(2, int(tailleX / 4 - 2))
-        nb_zones = random.randint(2, max_zone)
+        if tailleX < 16 or tailleY < 16 :
+            nb_zones = 0
+            zone_width = 0
+            zone_height = 0
 
-    margin = 2
-    num = max(1, (nb_zones // 2))
-    # Si alignement horizontal
-    if alignement == "horizontal":
-        max_zone_width = (tailleX//2 - (num + 1) * margin) // num
-        max_zone_height = (tailleY - house_height) // 2 - (margin * 2)
-    else:  # vertical
-        max_zone_width = tailleX//2 - house_width // 2 - (margin * 2)
-        max_zone_height = (tailleY - (num + 1) * margin) // num
+        else :
+            max_zone = max(2, int(tailleX / 4 - 2))
+            nb_zones = random.randint(2, max_zone)
 
-    if zone_width is None:
-        if max_zone_width <= 4 :
-            zone_width = 2
-        else :
-            zone_width = random.randint(2, max_zone_width-2)
-    
-    if zone_height is None:
-        if max_zone_height <= 4:
-            zone_height = 2
-        else :
-            zone_height = random.randint(2, max_zone_height-2)
+            margin = 2
+            num = max(1, (nb_zones // 2))
+            # Si alignement horizontal
+            if alignement == "horizontal":
+                max_zone_width = (tailleX//2 - (num + 1) * margin) // num
+                max_zone_height = (tailleY - house_height) // 2 - (margin * 2)
+            else:  # vertical
+                max_zone_width = tailleX//2 - house_width // 2 - (margin * 2)
+                max_zone_height = (tailleY - (num + 1) * margin) // num
+
+            if zone_width is None:
+                if max_zone_width <= 4 :
+                    zone_width = 2
+                else :
+                    zone_width = random.randint(2, max_zone_width-2)
+            
+            if zone_height is None:
+                if max_zone_height <= 4:
+                    zone_height = 2
+                else :
+                    zone_height = random.randint(2, max_zone_height-2)
    
 
     # Retour des paramètres choisis
@@ -557,9 +563,6 @@ def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None
     tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone = create_parameters_by_default(tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone)
     maze = create_maze(taillex_demi, tailleY, house_width, house_height,zone_width,zone_height,alignement,nb_zone//2)
     create_no_dead_ends_maze(maze)
-    if tailleX > 16 and tailleY > 16 :
-        create_closed_area_maze(maze,house_width, house_height,zone_width,zone_height,alignement,nb_zone//2) 
-    create_ghost_house_maze(maze, house_width, house_height)
     miroir(maze, tailleX, impair)
     if not quality(maze):
         maze=create_pacman_maze(tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
