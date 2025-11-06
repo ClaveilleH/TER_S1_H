@@ -559,10 +559,10 @@ def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None
     create_no_dead_ends_maze(maze)
     miroir(maze, tailleX, impair)
     if  quality(maze)==1:
-        pass
-     #   return create_pacman_maze(tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
+        return create_pacman_maze(tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone)
     check_maze(maze, tailleX, tailleY)
     print("maze generated")
+    afficher_maze(maze)
     return maze
 
 
