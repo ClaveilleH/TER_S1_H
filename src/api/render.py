@@ -6,8 +6,8 @@ from flask import Flask, jsonify, request
 import time
 
 
-def get_lab(tailleX: int = 10, tailleY: int = 10) -> dict:
-    maze = maze_generator.create_pacman_maze(tailleX, tailleY)
+def get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones) -> dict:
+    maze = maze_generator.create_pacman_maze(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
     return maze
 
 def convert_maze_to_json(maze):
@@ -29,45 +29,109 @@ def convert_maze_to_json(maze):
     return dico
     # return json.dumps(dico, indent=4, sort_keys=True)
 
-#évite width ou/et length < 10 qui déclenche un out of range et on limite la grandeur du labyrinthe
-def check_size(a, b) :
-    """
-    Vérifie que la largeur et la longueur entrée en paramètre par l'utilisateur 
-    """
-    if not(10 <= a <= 50) :
-        return False, "10 <= a <= 50"
-    if not(10 <= b <= 50) :
-        return False, "10 <= a <= 50"
-    return True,""
 
-def verif_params():
-    pass
+def check_parameters(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones) :
+    """
+    Vérifie que les paramètres entrés par l'utilasateur sont corrects
+    ----
+    tailleX : largeur maze int 
+    tailleY : hauteur maze int
+    house_height : hauteur ghosthouse int
+    house_width : largeur ghosthouse int
+    zone_width : largeur closed area int
+    zone_height : hauteur closed area int
+    alignement : int
+    nb_zone : nombre de closed area int
+    
+    Retourne (True, "") si tout va bien, sinon (False, "message d'erreur").
+    """
+    #taille labyrinthe
+    if tailleX is None or tailleY is None:
+        return False, "You must provide width and height"
+    try:
+        tailleX = int(tailleX)
+        tailleY = int(tailleY)
+    except (ValueError,TypeError):
+        return False, "Width and height must be integers"
+
+    if tailleX < 3:
+        return False, "The width of the maze must be at least 3"
+    if tailleY < 3:
+        return False, "The height of the maze must be at least 3"
+    #taille ghost thouse
+    if house_height :
+        try:
+            house_height = int(house_height)
+        except (ValueError,TypeError):
+            return False, "House height must be an integer"
+        if not(1<= house_height <= tailleY -2) :
+            return False, "House height must be between 1 and maze height - 2"
+
+    if house_width :
+        try : 
+            house_width = int(house_width)
+        except (ValueError,TypeError) :
+            return False, "House width must be an integer"
+        if not(1<= house_width <= tailleX-2) :
+            return False, "House width must be between 1 and maze height - 2"
+        if not ((tailleX%2== 0 and house_width%2== 0) or (tailleX%2==1 and house_width%2==1)):
+            return False, "The maze and the ghost house need to be of the same parity"
+    #check alignement
+    if alignement :
+        if alignement not in ("horizontal", "vertical"):
+            return False, "Alignement must be 'horizontal' or 'vertical'"
+    #on vérifie les param de closed areas
+    if nb_zones :
+        try :
+            nb_zones = int(nb_zones)
+        except (ValueError,TypeError) :
+            return False, "The number of zone must be an integer"
+        max_nb_zone = int(2 * (tailleX / 4 - 2))
+        if nb_zones > max_nb_zone:
+            return False, f"Too many closed areas (max {max_nb_zone})"
+        #on vérifie les dimensions des zones    
+        if zone_height and zone_width:
+            try: 
+                zone_height = int(zone_height)
+                zone_width = int(zone_width)
+            except (ValueError,TypeError):
+                return False, "Zone width and height must be integers"
+            
+            if alignement == "horizontal":
+                max_zone_width = (tailleX - (nb_zones + 1) * 2) // nb_zones if nb_zones else tailleX // 2
+                max_zone_height = (tailleY - (house_height or 1)) // 2 - 4
+            else:  # vertical
+                max_zone_height = (tailleY - (nb_zones + 1) * 2) // nb_zones if nb_zones else tailleY // 2
+                max_zone_width = tailleX - (house_width or 1) // 2 - 4
+
+            if not (2 <= zone_width <= max_zone_width):
+                return False, "Zone width incompatible with maze size or number of zones"
+            if not (2 <= zone_height <= max_zone_height):
+                return False, "Zone height incompatible with maze size or ghost house"
+        
+    return True,""
 
 
 app = Flask(__name__)
+
 
 @app.route('/sum')
 def sum_numbers():
     tailleX = request.args.get('width', type=int)
     tailleY = request.args.get('height', type=int)
-    house_width = request.args.get('house_width', type=int, default=4)
-    house_height = request.args.get('house_height', type=int, default=4)
+    house_width = request.args.get('house_width', type=int)
+    house_height = request.args.get('house_height', type=int)
+    zone_width = request.args.get('zone_width', type=int)
+    zone_height = request.args.get('zone_height', type=int)
     alignement = request.args.get('alignment', type=str, default='horizontal')
-    nb_zones = request.args.get('nb_zones', type=int, default=4)
+    nb_zones = request.args.get('nb_zones', type=int)
 
-    if tailleX is None or tailleY is None:
-        return jsonify({"error": "You must provide width and height"}), 400
-    try: # pas sur d'en avoir besoin
-        tailleX = int(tailleX)
-        tailleY = int(tailleY)
-    except ValueError:
-        return jsonify({"error": "width and height must be integers"}), 400
 
-    valid, msg = check_size(tailleX, tailleY)
+    valid, msg = check_parameters(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
     if not valid:
         return jsonify({"error": msg}), 400
 
-    maze = get_lab(tailleX, tailleY)
+    maze = get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
     json_maze = convert_maze_to_json(maze)
     return jsonify(json_maze)
 
@@ -75,29 +139,24 @@ def sum_numbers():
 
 @app.route('/data', methods=['POST'])
 def receive_data():
-    data = request.get_json()
-    tailleX = data.get('width', 28)
-    tailleY = data.get('height', 31)
-    house_width = data.get('house_width', 4)
-    house_height = data.get('house_height', 4)
-    alignement = data.get('alignment', 'horizontal')
-    nb_zones = data.get('nb_zones', 4)
+    tailleX = request.args.get('width', type=int)
+    tailleY = request.args.get('height', type=int)
+    house_width = request.args.get('house_width', type=int)
+    house_height = request.args.get('house_height', type=int)
+    zone_width = request.args.get('zone_width', type=int)
+    zone_height = request.args.get('zone_height', type=int)
+    alignement = request.args.get('alignment', type=str, default='horizontal')
+    nb_zones = request.args.get('nb_zones', type=int)
 
-    if not isinstance(tailleX, int) or not isinstance(tailleY, int):
-        return jsonify({"error": "width and height must be integers"}), 400
-    valid, msg = check_size(tailleX, tailleY)
+    valid, msg = check_parameters(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
     if not valid:
         return jsonify({"error": msg}), 400
 
-    maze = get_lab(tailleX, tailleY)
+    maze = get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
     json_maze = convert_maze_to_json(maze)
 
     return jsonify(json_maze)
 
-
-@app.route('/')
-def index():
-    return jsonify({"status": "ok", "service": "Pacmaze"}), 200
 
 if __name__ == "__main__":
     import os

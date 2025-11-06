@@ -340,5 +340,5 @@ def main(func=None):
 
 
 if __name__ == "__main__":
-    import main 
+    import main as main 
     main.main()

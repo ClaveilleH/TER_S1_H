@@ -1,7 +1,19 @@
+# --- compatibilité exécution directe ---
+import os, sys
+if __package__ is None or __package__ == "":
+    # ajoute src/ au PYTHONPATH
+    sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+    __package__ = "src.client"
+
+from .. import validator
+from ..api.maze_generator import *
 import afficher
-import validator
-# from maze_generator import *
 import request
+
+# import validator
+# from src.api import validator
+# from src.api.maze_generator import *
+# from maze_generator import *
 
 
 def get_sample_maze():
@@ -18,40 +30,41 @@ def get_sample_maze():
     }
     return dico
 
-# def maze_generator_main(tailleX, tailleY):
-#     print("1 :", end="")
-#     maze = create_maze(tailleX//2+1, tailleY)
-#     validator.check_maze(maze, tailleX//2+1, tailleY)
+def maze_generator_main(tailleX, tailleY):
+    print("1 :", end="")
+    maze = create_maze(tailleX//2+1, tailleY)
+    validator.check_maze(maze, tailleX//2+1, tailleY)
 
-#     print("2 :", end="")
-#     maze = create_no_dead_ends_maze(maze, tailleX//2+1, tailleY)
-#     validator.check_maze(maze, tailleX//2+1, tailleY)
+    print("2 :", end="")
+    maze = create_no_dead_ends_maze(maze, tailleX//2+1, tailleY)
+    validator.check_maze(maze, tailleX//2+1, tailleY)
 
-#     print("3 :", end="")
-#     maze = create_closed_area_maze(maze, tailleX//2+1, tailleY)
-#     validator.check_maze(maze, tailleX//2+1, tailleY)
+    print("3 :", end="")
+    maze = create_closed_area_maze(maze, tailleX//2+1, tailleY)
+    validator.check_maze(maze, tailleX//2+1, tailleY)
 
-#     print("4 :", end="")
-#     maze = create_ghost_house_maze(maze, tailleX//2+1, tailleY)
-#     validator.check_maze(maze, tailleX//2+1, tailleY)
+    print("4 :", end="")
+    maze = create_ghost_house_maze(maze, tailleX//2+1, tailleY)
+    validator.check_maze(maze, tailleX//2+1, tailleY)
 
-#     # maze_generator.ghostHouse(maze, tailleX//2 + 1, tailleY)
+    # maze_generator.ghostHouse(maze, tailleX//2 + 1, tailleY)
     
-#     print("5 :", end="")
-#     maze = miroir(maze, tailleX//2+1, tailleX%2)
-#     # if tailleX % 2 == 1:
-#     #     maze = miroir__.miroir_impair_to_impair(maze, tailleX, tailleY)
-#     # else:
-#     #     maze = miroir__.miroir_impair_to_pair(maze, tailleX, tailleY)
-#     validator.check_maze(maze, tailleX, tailleY)
+    print("5 :", end="")
+    maze = miroir(maze, tailleX//2+1, tailleX%2)
+    # if tailleX % 2 == 1:
+    #     maze = miroir__.miroir_impair_to_impair(maze, tailleX, tailleY)
+    # else:
+    #     maze = miroir__.miroir_impair_to_pair(maze, tailleX, tailleY)
+    validator.check_maze(maze, tailleX, tailleY)
 
-#     return maze
+    return maze
 
 
 
 def main():
     
     game = afficher.Game(request.request_maze_from_server, tailleX=31, tailleY=28)
+    game = afficher.Game(create_pacman_maze, tailleX=31, tailleY=28)
     # game.tailleX = 13
     # game.tailleY = 13
     # game.set_newSize(game.tailleX, game.tailleY)
@@ -59,11 +72,11 @@ def main():
     game.main_loop()
 
 
-# def test_maze_generator():
-#     tailleX = 11
-#     tailleY = 10
-#     maze = maze_generator_main(tailleX, tailleY)
-#     validator.check_maze(maze, tailleX, tailleY)
+def test_maze_generator():
+    tailleX = 11
+    tailleY = 10
+    maze = maze_generator_main(tailleX, tailleY)
+    validator.check_maze(maze, tailleX, tailleY)
 
 
 

@@ -7,12 +7,17 @@ structure de données  = un dico avec comme elements
     closedSpaces liste des zones fermées = liste des cases appartenant à chaque zone  ( liste de listes de tuples)
     ghost house = liste des cases apartenant à la ghost house (liste de tuples)
 """
-
+# --- compatibilité exécution directe ---
+import os, sys
+if __package__ is None or __package__ == "":
+    # ajoute src/ au PYTHONPATH
+    sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+    __package__ = "src.api"
 
 import random
 import copy
-from qualite import * 
-from validator import *
+from .qualite import * 
+from ..validator import *
 
 
 def listeAdjacence(height : int, width : int) -> dict:
