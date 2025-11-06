@@ -4,8 +4,8 @@ structure de données  = un dico avec comme elements
     maze un graphe representé par sa liste d'adjacence (un dico)
     height (un entier)
     width (un entier)
-    closedSpaces liste des zones fermées -> zone fermée=  liste des cases appartenant à la zone  -> case = liste de listes de coordonées (x,y) 
-    ghost house = liste des cases apartenant à la ghost house (liste de coordonées)
+    closedSpaces liste des zones fermées = liste des cases appartenant à chaque zone  ( liste de listes de tuples)
+    ghost house = liste des cases apartenant à la ghost house (liste de tuples)
 """
 
 
@@ -306,14 +306,100 @@ def create_no_dead_ends_maze(maze: dict) -> None:
     dead_ends = [cell for cell, liste_adj in (maze["adjList"]).items() if  is_dead_end(liste_adj)] # cellules sans issues
     for cell in dead_ends: # on casse un mur au hasard
         remove_dead_end(maze, cell)
-        
+
+
+def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, top_y: int, is_ghost_house=0) -> list:
+    """
+    Ajouter un circuit fermé au labyrinthe en modifiant la liste d'adjacence.
+    Modifications : le dictionnaire est modifié en place.
+    ----------
+    :maze: liste d'adjacence du labyrinthe
+    :width_area: largeur du circuit fermé
+    :height_area: hauteur du circuit fermé
+    :left_x: coordonnée x du coin supérieur gauche du circuit fermé
+    :top_y: coordonnée y du coin supérieur gauche du circuit fermé
+    :return: liste d'adjacence du labyrinthe avec le circuit fermé ajouté
+    """
+    closedSpace = []
+    bottom_y = top_y + height_area
+    right_x = left_x + width_area 
+    for x in range(left_x, right_x ): #on parcour toutes les cases a l interieur du circuit
+        for y in range(top_y,bottom_y ):
+            current_cell = (x, y)
+            closedSpace.append((x,y))
+            if current_cell in maze["adjList"]: #on verifie au cas ou le circuit ferme sort de la grille
+                neighbors = get_neighbors(current_cell,maze["width"],maze["height"])
+                for neighbor in neighbors: #pour chaque case on veut definir ses murs donc on check ses voisins
+                    nx, ny = neighbor
+                    if not (left_x <= nx < right_x and bottom_y > ny >= top_y): #si voisin a l exterieur du circuit  on veut un mur 
+                        if neighbor in maze["adjList"].get(current_cell, []): #si pas de mur on le construit 
+                            create_wall(maze["adjList"],current_cell,neighbor)
+                            if len(maze["adjList"][neighbor]) == 1: #si on creer un dead end on le supprime
+                                n_neighbors=get_neighbors(neighbor,maze["width"],maze["height"])  #on va casser un mur donc on check la situation actuelle avec les vosins
+                                #on garde les voisins qui sont separes de neighbor par un mur donc pas dans la liste d'adjacence associe a neigbor et qui ne sont pas dans le circuit ferme
+                                valid_n_neigbhors = [(nnx,nny) for( nnx ,nny )in n_neighbors if( nnx,nny) not in maze["adjList"][neighbor] and not (left_x <= nnx < right_x and bottom_y > nny >= top_y)]
+                                new_co=random.choice(valid_n_neigbhors)
+                                link_cells(maze["adjList"],new_co,neighbor)
+                    else:
+                        if neighbor not in maze["adjList"].get(current_cell, []): #a l'interieur du circuit fermé tout est connexe 
+                            link_cells(maze["adjList"],current_cell,neighbor)
+    if is_ghost_house:
+        maze["ghostHouse"]=(closedSpace)
+    else:
+        maze["closedSpaces"].append(closedSpace)
+
+                
+def create_closed_area_maze(maze: dict,house_width,house_height,zone_width,zone_height,alignement, num):
+    assert num >0 ,"ereur : le nombre de zones fermées ne peut être négtaif"
+    width = maze["width"]
+    height = maze["height"]
+    margin= 2  # Pour éviter d'être collé aux bords + eviter dead end 
+    if alignement == "horizontal": 
+        max_zone_width = (width - (num + 1) * margin) // num # taille max pour garantir un espacement suffisant entre chaque zone et le contour 
+        max_zone_height=( height-house_height)//2-(margin*2) #taille max pour garantir un espacement suffiant avezc la ghosthouse et le contour du maze
+        assert 2<=zone_width and zone_width<=max_zone_width,"erreur: largeur des zones fermées non compatible avec la taille du labyrinthe et le nb de zones demandées"
+        assert 2<=zone_height and zone_height<=max_zone_height, "erreur : hauteur des zones fermées non compatible avec la taile du labyrinthe et la taille de la ghosthouse"
+        total_zone_width = num * zone_width
+        space = width - total_zone_width
+        spacing = space // (num + 1)
+        assert (spacing >= margin),"erreur : pas assez d'espace entre chaque zone "
+        midy=height//2
+        y = random.choice([i for i in range(2,midy-(house_height//2)-2)]+[j for j in range(midy+(house_height//2)+2,height-zone_height-2)])
+        for i in range(num):
+            x = spacing + i * (zone_width + spacing)
+            add_closed_area(maze, zone_width, zone_height, x, y)
+    else:  # vertical
+        max_zone_height = (height - (num + 1) * margin) // num
+        max_zone_width=width-house_width//2 - (margin*2)
+        assert 2<=zone_height and zone_height<=max_zone_height, "erreur: zone_heigth"
+        assert 2 <= zone_width and zone_width<=max_zone_width,"erreur : zone_width"
+        total_zones_height = num * zone_height
+        space = height - total_zones_height
+        spacing = space // (num + 1)
+        assert (spacing >= margin),"erreur : pas asser d'espace entre chaque zone "
+        x = random.choice([i for i in range(2,width-(house_width//2+1)-zone_width-2)])
+        for i in range(num):
+            y = spacing + i * (zone_height + spacing)
+            add_closed_area(maze, zone_width, zone_height, x, y)
+            
+            
+def create_ghost_house_maze(maze: dict, house_width: int , house_height: int ) -> None:
+    """
+    Ajouter la maison des fantômes au labyrinthe en modifiant la liste d'adjacence.
+    Modifications : le dictionnaire est modifié en place.
+    ----------
+    :maze: liste d'adjacence du labyrinthe
+    :width: largeur du labyrinthe
+    :height: hauteur du labyrinthe
+    :return: liste d'adjacence du labyrinthe avec la maison des fantômes
+    """
+    assert house_width
+    left_x = maze["width"] - house_width//2 -1
+    top_y =  maze["height"] // 2 - house_height // 2
+    add_closed_area(maze , house_width//2+1,house_height, left_x, top_y,1)
   
-def miroir_list_de_list(closedSpaces: list ,impair: bool,width: int)->None: 
-    """
-    closedSpaces (list): liste des zones fermées
-    impair (bool): parité de la largeur
-    width (int): largeur du labyrinthe
-    """
+  
+def miroir_list_de_list(closedSpaces,impair,width):
     if impair :
         for closedSpace in list(closedSpaces):
             closedSpace_miroir=[]
@@ -393,7 +479,48 @@ def miroir(mazeDict: dict, fullWidth: int, impair: bool) -> dict:
     mazeDict["width"] = fullWidth
    
 
-def create_pacman_maze(tailleX:int =31, tailley:int =28,house_width:int=5,house_height:int=5,zone_width:int=3,zone_height:int=2,alignement:str="horizontal",nb_zone:int=4) -> dict:
+def create_parameters_by_default(tailleX,tailleY,house_width=None,house_height=None,zone_width=None,zone_height=None,alignement="horizontal",nb_zones=None):
+    # Hauteur de la ghost house
+    if  house_height is None:
+        house_height = 1
+
+    # Largeur de la ghost house
+    if house_width is None:
+        if tailleX >= 10 and tailleX % 2 == 0:
+            house_width = 4
+        elif tailleX >= 9 and tailleX % 2 == 1:
+            house_width = 3
+        else:
+            house_width = 2
+
+    # Nombre de zones
+    if nb_zones is None:
+        max_zone = max(2, int(tailleX / 4 - 2))
+        nb_zones = random.randint(2, max_zone)
+
+    margin = 2
+    num = max(1, (nb_zones // 2))
+    # Si alignement horizontal
+    if alignement == "horizontal":
+        max_zone_width = (tailleX - (num + 1) * margin) // num
+        max_zone_height = (tailleY - house_height) // 2 - (margin * 2)
+    else:  # vertical
+        max_zone_width = tailleX - house_width // 2 - (margin * 2)
+        max_zone_height = (tailleY - (num + 1) * margin) // num
+
+    if zone_width is None:
+        zone_width = random.randint(2, max_zone_width-2)
+    
+    if zone_height is None:
+        zone_height = random.randint(2, max_zone_height-2)
+   
+
+    # Retour des paramètres choisis
+    return tailleX, tailleY, house_width, house_height, zone_width, zone_height, alignement, nb_zones
+
+    
+  
+def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None,zone_width=None,zone_height=None,alignement="horizontal",nb_zone=None) -> dict:
     """
     Fonction principale pour créer un labyrinthe de type Pacman.
     ----------
@@ -411,13 +538,13 @@ def create_pacman_maze(tailleX:int =31, tailley:int =28,house_width:int=5,house_
     if ( tailleX % 2 == 1 ) :
         impair = 1
     taillex_demi = tailleX//2 +1
-    maze = create_maze(taillex_demi, tailley,house_width, house_height,zone_width,zone_height,alignement,nb_zone//2)
+    tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone = create_parameters_by_default(tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone)
+    maze = create_maze(taillex_demi, tailleY)
     create_no_dead_ends_maze(maze)
     miroir(maze, tailleX, impair)
-    if  quality(maze)==1:
-        print("on regenere un labyrinthe plus pertinent ...")
-        return create_pacman_maze(tailleX, tailley,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
-    check_maze(maze, tailleX, tailley)
+    if not quality(maze):
+        maze=create_pacman_maze(tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
+    check_maze(maze, tailleX, tailleY)
     print("maze generated")
     # afficher_maze(maze)
     return maze
