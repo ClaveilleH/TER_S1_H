@@ -20,3 +20,12 @@ curl --request GET \
      --header 'Accept: application/json' \
      --header 'Authorization: Bearer {{rnd_6zV8rHEBBzA0CnvS4vfajmSmzemG}}'
 ```
+
+```
+curl --request GET \
+     --url 'https://pacmaze-s1-h.onrender.com/sum?width=23&height=30' \
+     --header 'Accept: application/json' \
+     --header 'Authorization: Bearer rnd_6zV8rHEBBzA0CnvS4vfajmSmzemG' \
+     -s \
+     > maze.json
+```
