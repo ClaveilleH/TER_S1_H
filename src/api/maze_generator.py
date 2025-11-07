@@ -452,7 +452,19 @@ def create_parameters_by_default(tailleX,tailleY,house_width=None,house_height=N
     return tailleX, tailleY, house_width, house_height, zone_width, zone_height, alignement, nb_zones
 
 
-def create_pacman_maze(tailleX:int =31, tailleY:int =28,house_width:int=None,house_height:int=None,zone_width:int=  None,zone_height:int=None,alignement:str="horizontal",nb_zone:int=None) -> dict:
+def casse(maze: dict) -> None:
+    """
+    Objectif : casser des murs aleatoirement pour que labyrinthe ressemble plus à un labyrinthe de pacman
+    """
+    for _ in range(random.randint(5,15)):
+        cell = random.choice(list(maze["adjList"].keys()))
+        neighbors = get_neighbors(maze,cell)
+        unlinked_neighbors = [(nx, ny) for (nx, ny) in neighbors if (nx, ny) not in maze["adjList"][cell]] #liste des murs (pas de conexion = mur )
+        if unlinked_neighbors:
+            new_neighbor = random.choice(unlinked_neighbors) #on casse un mur au hasard (=creer une conexion)
+            link_cells(maze["adjList"],cell,new_neighbor)
+  
+def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None,zone_width=None,zone_height=None,alignement="horizontal",nb_zone=None) -> dict:
     """
     Fonction principale pour créer un labyrinthe de type Pacman.
     ----------
@@ -473,6 +485,9 @@ def create_pacman_maze(tailleX:int =31, tailleY:int =28,house_width:int=None,hou
     taillex_demi = tailleX//2 +1
     maze = create_maze(taillex_demi, tailleY,house_width, house_height,zone_width,zone_height,alignement,nb_zone//2)
     create_no_dead_ends_maze(maze)
+
+    # casse(maze)
+
     miroir(maze, tailleX, impair)
     if  quality(maze)==1:
         print("on regenere un labyrinthe plus pertinent ...")

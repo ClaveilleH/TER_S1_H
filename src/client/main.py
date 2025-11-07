@@ -63,8 +63,9 @@ def maze_generator_main(tailleX, tailleY):
 
 def main():
     
-    game = afficher.Game(request.request_maze_from_server, tailleX=31, tailleY=28)
+    # game = afficher.Game(request.request_maze_from_server, tailleX=31, tailleY=28)
     game = afficher.Game(create_pacman_maze, tailleX=31, tailleY=28)
+    # game = afficher.Game(create_pacman_maze, tailleX=17, tailleY=19)
     # game.tailleX = 13
     # game.tailleY = 13
     # game.set_newSize(game.tailleX, game.tailleY)
