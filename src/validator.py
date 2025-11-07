@@ -63,8 +63,11 @@ def check_impasse(maze):
     :width: largeur du labyrinthe
     :height: hauteur du labyrinthe
     """
+    closedSpaces=maze["closedSpaces"]
+    ghosthouse=maze["ghostHouse"]
+    inaccessible=[c for zone in closedSpaces for c in zone]+ghosthouse #ensemble des cellules innacessibles 
     for (x, y), voisins in maze["adjList"].items():
-        if len(voisins)==1:
+        if len(voisins)==1 and not (x,y) in inaccessible:
             print(f"Erreur: impasse au niveau de la cellule ({x}, {y}).")
             return False
     # print("Pas d'impasse.")
