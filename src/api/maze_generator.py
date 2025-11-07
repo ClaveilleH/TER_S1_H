@@ -20,7 +20,7 @@ import random
 import copy
 from .qualite import * 
 from ..validator import *
-from environnement import *
+from .environnement import *
 
 def listeAdjacence(height : int, width : int) -> dict:
     """
