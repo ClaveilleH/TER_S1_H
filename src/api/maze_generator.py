@@ -20,7 +20,7 @@ import random
 import copy
 from .qualite import * 
 from ..validator import *
-from environnement import *
+from .environnement import *
 
 def listeAdjacence(height : int, width : int) -> dict:
     """
@@ -479,6 +479,7 @@ def create_pacman_maze(tailleX:int =31, tailleY:int =28,house_width:int=None,hou
         print("on regenere un labyrinthe plus pertinent ...")
         return create_pacman_maze(tailleX, tailleY ,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
     check_maze(maze, tailleX, tailleY)
+    
     print("maze generated")
     #afficher_maze(maze)
     return maze
