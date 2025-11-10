@@ -78,7 +78,7 @@ def main_juge(maze):
 def grading(maze):
     while True:
         try:
-            grade = int(input("Entrez un entier entre 0 et 5 : "))
+            grade = int(input("Entrez un entier entre 0 et 5 : (note conseillée {}) ".format(main_juge(maze))))
             if 0 <= grade <= 5:
                 break
             else:
