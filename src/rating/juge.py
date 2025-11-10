@@ -7,7 +7,7 @@ if __package__ is None or __package__ == "":
     __package__ = "src.api"
 
 from collections import deque 
-
+"""juge automatique"""
 MAXI = 0
 
 def avg_neighborhood(maze):
@@ -61,10 +61,6 @@ def juge_conexite(maze,points=10):
     MAXI+=points
     return score
 
-
-
-
-
 def main_juge(maze): 
     global MAXI
     score=0
@@ -75,7 +71,26 @@ def main_juge(maze):
     print("Note sur 5 : ", note, "score =", score, "/", MAXI)
     return note
 
+
+    
+"""juge humain"""
+
+def grading(maze):
+    while True:
+        try:
+            grade = int(input("Entrez un entier entre 0 et 5 : "))
+            if 0 <= grade <= 5:
+                break
+            else:
+                print("Erreur : la note doit être entre 0 et 5.")
+        except ValueError:
+            print("Erreur : la note doit être un entier.")
+    maze["Grade"] = grade
+    return grade
+
+
 if __name__ == "__main__":
     from ..api.maze_generator import create_pacman_maze
     maze = create_pacman_maze(31, 28)
-    main_juge(maze)
+    grading(maze)
+    print("Note attribuée :", maze["Grade"])
