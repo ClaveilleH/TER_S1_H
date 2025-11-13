@@ -155,7 +155,6 @@ def sum_numbers():
     
     ident = str(uuid4())
     json_maze["ident"] = ident
-    json_maze["created_at"] = datetime.utcnow()
     json_maze["rating"] = {"average": 0, "votes": []}
     
     # Enregistrer le labyrinthe dans MongoDB
@@ -193,7 +192,6 @@ def receive_data():
     
     ident = str(uuid4())
     json_maze["ident"] = ident
-    json_maze["created_at"] = datetime.utcnow()
     json_maze["rating"] = {"average": 0, "votes": []}
     
     # Enregistrer le labyrinthe dans MongoDB
