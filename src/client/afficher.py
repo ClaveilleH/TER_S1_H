@@ -133,10 +133,11 @@ def draw_maze(screen: pygame.Surface, mazeDict: dict, tailleX: int, tailleY: int
     cell_width = (SCREEN_WIDTH - margin*2 - RESERVED_SPACE) // tailleX
     cell_height = (SCREEN_HEIGHT - margin*2) // tailleY
     cell_size = min(cell_width, cell_height)
-    pygame.draw.rect(screen, (255, 0, 0), (margin, margin, cell_size * tailleX + 2, cell_size * tailleY + 2), 2)
+    pygame.draw.rect(screen, (0, 0, 0), (margin, margin, cell_size * tailleX + 2, cell_size * tailleY + 2), 2)
     fontSize = cell_size // 4
     font = pygame.font.SysFont("Arial", fontSize)
     maze = mazeDict["adjList"]
+    wall_color = (25, 25, 112)
     # print(f"tailleX: {tailleX}, tailleY: {tailleY}, cell_size: {cell_size}")
     for i in range(tailleX):
         for j in range(tailleY):
@@ -181,13 +182,13 @@ def draw_maze(screen: pygame.Surface, mazeDict: dict, tailleX: int, tailleY: int
             #     print((i, j+1) == maze.get((i, j))[0])
             #     print(not (i, j+1) in maze.get((i, j), []))
             if not (i+1, j) in maze.get((i, j), []): # pas de connexion à droite
-                pygame.draw.line(screen, (0, 0, 0), (x + cell_size, y), (x + cell_size, y + cell_size), 2)
+                pygame.draw.line(screen, wall_color, (x + cell_size, y), (x + cell_size, y + cell_size), 5)
             if not (i-1, j) in maze.get((i, j), []): # pas de connexion à gauche
-                pygame.draw.line(screen, (0, 0, 0), (x, y), (x, y + cell_size), 2)
+                pygame.draw.line(screen, wall_color, (x, y), (x, y + cell_size), 5)
             if not (i, j+1) in maze.get((i, j), []): # pas de connexion en bas
-                pygame.draw.line(screen, (0, 0, 0), (x, y + cell_size), (x + cell_size, y + cell_size), 2)
+                pygame.draw.line(screen, wall_color, (x, y + cell_size), (x + cell_size, y + cell_size), 5)
             if not (i, j-1) in maze.get((i, j), []): # pas de connexion en haut
-                pygame.draw.line(screen, (0, 0, 0), (x, y), (x + cell_size, y), 2)
+                pygame.draw.line(screen, wall_color, (x, y), (x + cell_size, y), 5)
 
 class Game():
     def __init__(self, gen_func=None, tailleX=20, tailleY=20):
@@ -323,7 +324,7 @@ class Game():
             for event in pygame.event.get():
                 self.event_handler(event)
 
-            self.screen.fill((255, 255, 255))  # Fill the screen with white
+            self.screen.fill((0, 0, 0))  # Fill the screen with black
 
             self.draw()
 

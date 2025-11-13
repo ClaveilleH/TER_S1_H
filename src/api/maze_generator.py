@@ -20,7 +20,7 @@ import random
 import copy
 from .qualite import * 
 from ..validator import *
-from environnement import *
+
 
 def listeAdjacence(height : int, width : int) -> dict:
     """
@@ -298,9 +298,18 @@ def remove_dead_end(maze: dict, cell: tuple) -> None:
     :cell: tuple (x,y) coordonnees de la cellule cul-de-sac
     """
     neighbors = get_neighbors(maze,cell)
-    unlinked_neighbors = [(nx, ny) for (nx, ny) in neighbors if (nx, ny) not in maze["adjList"][cell]] #liste des murs (pas de conexion = mur )
-    new_neighbor = random.choice(unlinked_neighbors) #on casse un mur au hasard (=creer une conexion)
-    link_cells(maze["adjList"],cell,new_neighbor)
+ 
+    # boucle tant que la cellule est un cul-de-sac (1 ou 2 connexions max)
+    while len(maze["adjList"].get(cell, [])) <= 3:
+        # voisins non connectés (murs)
+        unlinked_neighbors = [n for n in neighbors if n not in maze["adjList"].get(cell, [])]
+        if not unlinked_neighbors:
+            break  # plus de murs à casser
+        new_neighbor = random.choice(unlinked_neighbors)
+        link_cells(maze["adjList"], cell, new_neighbor)
+
+
+    
 
 
 def create_no_dead_ends_maze(maze: dict) -> None:

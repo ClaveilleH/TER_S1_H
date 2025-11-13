@@ -164,8 +164,6 @@ def sum_numbers():
 
     # Renvoyer une réponse JSON propre
     
-
-
     return jsonify(json_maze)
 
 
@@ -188,6 +186,22 @@ def receive_data():
     maze = get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
     json_maze = convert_maze_to_json(maze)
 
+    # Générer un ident unique et stocker dans MongoDB
+    from uuid import uuid4
+    from datetime import datetime
+    import copy
+    
+    ident = str(uuid4())
+    json_maze["ident"] = ident
+    json_maze["created_at"] = datetime.utcnow()
+    json_maze["rating"] = {"average": 0, "votes": []}
+    
+    # Enregistrer le labyrinthe dans MongoDB
+    result = mazes_collection.insert_one(copy.deepcopy(json_maze))
+    ident = str(result.inserted_id)  # Convertir l’ObjectId en string
+
+    # Renvoyer une réponse JSON propre
+    
     
     return jsonify(json_maze)
 
