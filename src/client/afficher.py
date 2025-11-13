@@ -138,6 +138,9 @@ def draw_maze(screen: pygame.Surface, mazeDict: dict, tailleX: int, tailleY: int
     font = pygame.font.SysFont("Arial", fontSize)
     maze = mazeDict["adjList"]
     wall_color = (25, 25, 112)
+    line_width = 3
+    circle_width = 0
+    color1 = (0, 0, 0)
     # print(f"tailleX: {tailleX}, tailleY: {tailleY}, cell_size: {cell_size}")
     for i in range(tailleX):
         for j in range(tailleY):
@@ -146,7 +149,6 @@ def draw_maze(screen: pygame.Surface, mazeDict: dict, tailleX: int, tailleY: int
             y = margin + j * cell_size
             if color:
                 # colors = ["blue", "yellow", "green", "orange", "red"]
-                count = len(maze.get((i, j), []))
                 count = len(maze.get((i, j), []))
                 pygame.draw.rect(screen, (200, 200, 255), (x, y, cell_size, cell_size))
                 if count == 1:
@@ -247,6 +249,7 @@ class Game():
             # self.cells = convert_maze_to_cells(self.maze, self.tailleX, self.tailleY)
             # self.cells = convert_maze_to_cells(self.maze, self.tailleX, self.tailleY)
             # print("New maze generated.")
+            # print(self.maze)
         else:
             print("No generation function provided.")
 

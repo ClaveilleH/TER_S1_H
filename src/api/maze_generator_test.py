@@ -8,6 +8,7 @@ if __package__ is None or __package__ == "":
 # import maze_generator as mg
 
 from .maze_generator import *
+from ..validator import check_maze
 
 
 def test_supp_liste_vide():
@@ -92,13 +93,18 @@ def test_create_closed_area_maze():
 
 def test_create_ghost_house_maze():
     maze = create_maze(10, 10, house_height=0, house_width=0, zone_height=0, zone_width=0, nb_zone=0, alignement='horizontal')
-    create_ghost_house_maze(maze, house_width=3, house_height=3)
+    create_ghost_house(maze, house_width=3, house_height=3)
     assert "ghostHouse" in maze
     print(maze["ghostHouse"])
     # assert len(maze["ghostHouse"]) == 9  # 3x3 ghost house
     # assert len(maze["ghostHouse"]) == 
     print("test_create_ghost_house_maze passed")
 
+
+def test_create_pacman_maze():
+    maze = create_pacman_maze(31, 28, house_height=3, house_width=3, zone_height=2, zone_width=2, nb_zone=2, alignement='horizontal')
+    assert check_maze(maze, 31, 28)
+    print("test_create_pacman_maze passed")
 
 if __name__ == "__main__":
     test_supp_liste_vide()
@@ -107,5 +113,6 @@ if __name__ == "__main__":
     test_remove_dead_end()
     test_create_no_dead_ends_maze()
     test_add_closed_area()
+    test_create_pacman_maze()
     # test_create_closed_area_maze() # passe pas a cause de l'assertion
     test_create_ghost_house_maze()
