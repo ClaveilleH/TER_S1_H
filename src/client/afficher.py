@@ -137,6 +137,9 @@ def draw_maze(screen: pygame.Surface, mazeDict: dict, tailleX: int, tailleY: int
     fontSize = cell_size // 4
     font = pygame.font.SysFont("Arial", fontSize)
     maze = mazeDict["adjList"]
+    line_width = 3
+    circle_width = 0
+    color1 = (0, 0, 0)
     # print(f"tailleX: {tailleX}, tailleY: {tailleY}, cell_size: {cell_size}")
     for i in range(tailleX):
         for j in range(tailleY):
@@ -145,7 +148,6 @@ def draw_maze(screen: pygame.Surface, mazeDict: dict, tailleX: int, tailleY: int
             y = margin + j * cell_size
             if color:
                 # colors = ["blue", "yellow", "green", "orange", "red"]
-                count = len(maze.get((i, j), []))
                 count = len(maze.get((i, j), []))
                 pygame.draw.rect(screen, (200, 200, 255), (x, y, cell_size, cell_size))
                 if count == 1:
@@ -181,13 +183,21 @@ def draw_maze(screen: pygame.Surface, mazeDict: dict, tailleX: int, tailleY: int
             #     print((i, j+1) == maze.get((i, j))[0])
             #     print(not (i, j+1) in maze.get((i, j), []))
             if not (i+1, j) in maze.get((i, j), []): # pas de connexion à droite
-                pygame.draw.line(screen, (0, 0, 0), (x + cell_size, y), (x + cell_size, y + cell_size), 2)
+                pygame.draw.line(screen, color1, (x + cell_size, y), (x + cell_size, y + cell_size), line_width)
+                pygame.draw.circle(screen, color1, (x + cell_size, y + cell_size), circle_width)
+                pygame.draw.circle(screen, color1, (x + cell_size, y), circle_width)
             if not (i-1, j) in maze.get((i, j), []): # pas de connexion à gauche
-                pygame.draw.line(screen, (0, 0, 0), (x, y), (x, y + cell_size), 2)
+                pygame.draw.line(screen, color1, (x, y), (x, y + cell_size), line_width)
+                pygame.draw.circle(screen, color1, (x, y + cell_size), circle_width)
+                pygame.draw.circle(screen, color1, (x, y), circle_width)
             if not (i, j+1) in maze.get((i, j), []): # pas de connexion en bas
-                pygame.draw.line(screen, (0, 0, 0), (x, y + cell_size), (x + cell_size, y + cell_size), 2)
+                pygame.draw.line(screen, color1, (x, y + cell_size), (x + cell_size, y + cell_size), line_width)
+                pygame.draw.circle(screen, color1, (x + cell_size, y + cell_size), circle_width)
+                pygame.draw.circle(screen, color1, (x, y + cell_size), circle_width)
             if not (i, j-1) in maze.get((i, j), []): # pas de connexion en haut
-                pygame.draw.line(screen, (0, 0, 0), (x, y), (x + cell_size, y), 2)
+                pygame.draw.line(screen, color1, (x, y), (x + cell_size, y), line_width)
+                pygame.draw.circle(screen, color1, (x + cell_size, y), circle_width)
+                pygame.draw.circle(screen, color1, (x, y), circle_width)
 
 class Game():
     def __init__(self, gen_func=None, tailleX=20, tailleY=20):
@@ -246,6 +256,7 @@ class Game():
             # self.cells = convert_maze_to_cells(self.maze, self.tailleX, self.tailleY)
             # self.cells = convert_maze_to_cells(self.maze, self.tailleX, self.tailleY)
             # print("New maze generated.")
+            # print(self.maze)
         else:
             print("No generation function provided.")
 

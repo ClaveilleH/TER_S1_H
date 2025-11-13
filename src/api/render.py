@@ -139,24 +139,67 @@ def sum_numbers():
 
 @app.route('/data', methods=['POST'])
 def receive_data():
-    tailleX = request.args.get('width', type=int)
-    tailleY = request.args.get('height', type=int)
-    house_width = request.args.get('house_width', type=int)
-    house_height = request.args.get('house_height', type=int)
-    zone_width = request.args.get('zone_width', type=int)
-    zone_height = request.args.get('zone_height', type=int)
-    alignement = request.args.get('alignement', type=str, default='horizontal')
-    nb_zones = request.args.get('nb_zones', type=int)
+    """
+    Accept JSON body (preferred) or query params as fallback.
+    Returns helpful 400 JSON errors when params are missing/invalid.
+    """
+    # try JSON body first
+    payload = request.get_json(silent=True)
 
-    valid, msg = check_parameters(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
+    if payload is not None:
+        # use .get so missing keys return None
+        tailleX     = payload.get("width")
+        tailleY     = payload.get("height")
+        house_width = payload.get("house_width")
+        house_height= payload.get("house_height")
+        zone_width  = payload.get("zone_width")
+        zone_height = payload.get("zone_height")
+        alignement  = payload.get("alignement", "horizontal")
+        nb_zones    = payload.get("nb_zones")
+    else:
+        # fallback to query params
+        tailleX     = request.args.get('width', type=int)
+        tailleY     = request.args.get('height', type=int)
+        house_width = request.args.get('house_width', type=int)
+        house_height= request.args.get('house_height', type=int)
+        zone_width  = request.args.get('zone_width', type=int)
+        zone_height = request.args.get('zone_height', type=int)
+        alignement  = request.args.get('alignement', type=str, default='horizontal')
+        nb_zones    = request.args.get('nb_zones', type=int)
+
+    # Quick check for required params
+    if tailleX is None or tailleY is None:
+        return jsonify({"error": "You must provide width and height"}), 400
+
+    # optionally coerce types if JSON provided strings
+    try:
+        if isinstance(tailleX, str): tailleX = int(tailleX)
+        if isinstance(tailleY, str): tailleY = int(tailleY)
+        if isinstance(house_width, str): house_width = int(house_width)
+        if isinstance(house_height, str): house_height = int(house_height)
+        if isinstance(zone_width, str): zone_width = int(zone_width)
+        if isinstance(zone_height, str): zone_height = int(zone_height)
+        if isinstance(nb_zones, str): nb_zones = int(nb_zones)
+    except ValueError:
+        return jsonify({"error": "Numeric parameters must be integers"}), 400
+
+    # IMPORTANT: call check_parameters with keyword args to avoid order bugs
+    valid, msg = check_parameters(
+        tailleX=tailleX,
+        tailleY=tailleY,
+        house_width=house_width,
+        house_height=house_height,
+        zone_width=zone_width,
+        zone_height=zone_height,
+        alignement=alignement,
+        nb_zones=nb_zones
+    )
     if not valid:
         return jsonify({"error": msg}), 400
 
-    maze = get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
+    maze = get_lab(tailleX, tailleY, house_width, house_height, zone_width, zone_height, alignement, nb_zones)
     json_maze = convert_maze_to_json(maze)
-
-    return jsonify(json_maze)
-
+    return jsonify(json_maze), 200
 
 if __name__ == "__main__":
     import os

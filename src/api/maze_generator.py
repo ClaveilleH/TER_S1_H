@@ -89,7 +89,7 @@ def get_neighbors(maze: dict,cell: tuple) -> list:
     closedSpaces=maze["closedSpaces"]
     ghosthouse=maze["ghostHouse"]
     inaccessible=[c for zone in closedSpaces for c in zone]+ghosthouse #ensemble des cellules innacessibles 
-    x,y=cell
+    x,y = cell
     neighbors = [(x+1, y), (x-1, y), (x, y+1), (x, y-1)] #voisins de cell
     valid_neighbors= [(nx,ny) for (nx,ny) in neighbors if 0 <= nx < width and 0 <= ny < height ] #voisins de cell dans la grille
     accesibles_neighbors = [n for n in valid_neighbors if not n in inaccessible]  # voisins de cell dans la grille est accessibles
@@ -459,13 +459,26 @@ def casse(maze: dict) -> None:
     """
     Objectif : casser des murs aleatoirement pour que labyrinthe ressemble plus à un labyrinthe de pacman
     """
-    for _ in range(random.randint(5,15)):
+    nb_cases = maze["width"] * maze["height"]
+    nb_a_casser = nb_cases // 5
+    print("nvb a casser", nb_a_casser)
+    # on casse nb_a_casser murs au hasard
+    # nb_a_casser = le 
+    for _ in range(nb_a_casser):
         cell = random.choice(list(maze["adjList"].keys()))
+        if cell in maze["ghostHouse"]:
+            continue
+        if cell in [c for zone in maze["closedSpaces"] for c in zone]:
+            continue
+        if len(maze["adjList"][cell]) < 2 :
+            continue
         neighbors = get_neighbors(maze,cell)
         unlinked_neighbors = [(nx, ny) for (nx, ny) in neighbors if (nx, ny) not in maze["adjList"][cell]] #liste des murs (pas de conexion = mur )
         if unlinked_neighbors:
             new_neighbor = random.choice(unlinked_neighbors) #on casse un mur au hasard (=creer une conexion)
+            # if not new_neighbor in maze[""]
             link_cells(maze["adjList"],cell,new_neighbor)
+            
   
 def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None,zone_width=None,zone_height=None,alignement="horizontal",nb_zone=None) -> dict:
     """
@@ -489,10 +502,10 @@ def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None
     maze = create_maze(taillex_demi, tailleY,house_width, house_height,zone_width,zone_height,alignement,nb_zone//2)
     create_no_dead_ends_maze(maze)
 
-    # casse(maze)
+    casse(maze)
 
     miroir(maze, tailleX, impair)
-    if  quality(maze)==1:
+    if  quality(maze)==1 and False:
         print("on regenere un labyrinthe plus pertinent ...")
         return create_pacman_maze(tailleX, tailleY ,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
     check_maze(maze, tailleX, tailleY)
