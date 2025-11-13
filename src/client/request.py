@@ -27,6 +27,12 @@ def request_maze_from_server(width, height):
     data = {
         "width": width,
         "height": height,
+        "house_width": None,
+        "house_height": None,
+        "zone_width": None,
+        "zone_height": None,
+        "alignement": None,
+        "nb_zones": None,
     }
     response = requests.post(url, json=data)
     print(f"Response status code: {response.status_code}")
