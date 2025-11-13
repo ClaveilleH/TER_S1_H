@@ -30,7 +30,6 @@ def juge_avg_neighborhood(maze, points=10):
     else :
         score= points
     MAXI += points
-    print("moyenne des voisins :", avg, "score :", score)
     return score
 
 def main_conexity(maze):
@@ -56,7 +55,6 @@ def juge_conexite(maze,points=10):
     else :
         score= points//3
     MAXI+=points
-    print("conexite :", conexity,  "score:", score)
     return score
 
 
@@ -85,7 +83,6 @@ def juge_cyclomaty(maze, points=10):
     else :
         score= points//3
     MAXI+=points
-    print("cyclomaty :", M, "%", "score:", score)
     return score
 
 
@@ -121,7 +118,6 @@ def juge_equilibre(maze, points=10):
     else :
         score= points//3
     MAXI+=points
-    print("equilibre :", diff, "%", "score:", score)
     return score
               
               
@@ -133,7 +129,6 @@ def main_juge(maze):
     score+= juge_cyclomaty(maze, points=10)
     score+= juge_equilibre(maze, points=10)
     note=floor(score/MAXI *5)
-    print("Note sur 5 : ", note, "score =", score, "/", MAXI)
     return note
 
 
