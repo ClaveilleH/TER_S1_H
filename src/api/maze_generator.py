@@ -13,6 +13,7 @@ structure de données  = un dico avec comme elements
     width (un entier)
     closedSpaces liste des zones fermées -> zone fermée=  liste des cases appartenant à la zone  -> case = liste de listes de coordonées (x,y) 
     ghost house = liste des cases apartenant à la ghost house (liste de coordonées)
+    Grade= int entre 1 et 5 note subjective du labyrinthe attribuée par l'utilisateur
 """
 
 
@@ -20,6 +21,7 @@ import random
 import copy
 from .qualite import * 
 from ..validator import *
+from .environnement import *
 
 def listeAdjacence(height : int, width : int) -> dict:
     """
@@ -206,6 +208,7 @@ def init_maze(width: int, height: int,house_width: int, house_height: int,zone_w
         "adjList": {},
         "closedSpaces": [],
         "ghostHouse": [],
+        "Grade": None,
     }
     maze["adjList"] = listeAdjacence(height, width)
     create_closed_area(maze,house_width,house_height,zone_width,zone_height,alignement, nb_zone)
@@ -493,6 +496,7 @@ def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None
         print("on regenere un labyrinthe plus pertinent ...")
         return create_pacman_maze(tailleX, tailleY ,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
     check_maze(maze, tailleX, tailleY)
+    
     print("maze generated")
     #afficher_maze(maze)
     return maze
@@ -520,4 +524,5 @@ if __name__ == "__main__":
     tailleX = 31
     tailleY = 28
     maze = create_pacman_maze(tailleX, tailleY)
+    maze = create_pellets(maze)
     # afficher_maze(maze)
