@@ -5,6 +5,20 @@ import json
 from flask import Flask, jsonify, request
 import time
 
+import os
+from pymongo import MongoClient
+from mongo import mazes_collection
+
+
+MONGO_URI = os.environ.get("MONGO_URI")
+client = MongoClient(MONGO_URI)
+
+try:
+    client.admin.command('ping')
+    print("MongoDB Atlas connection OK")
+except Exception as e:
+    print("Connection failed:", e)
+
 
 def get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones) -> dict:
     maze = maze_generator.create_pacman_maze(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
@@ -73,7 +87,7 @@ def check_parameters(tailleX,tailleY,house_height,house_width, zone_width, zone_
         except (ValueError,TypeError) :
             return False, "House width must be an integer"
         if not(1<= house_width <= tailleX-2) :
-            return False, "House width must be between 1 and maze height - 2"
+            return False, "House width must be between 1 and maze width - 2"
         if not ((tailleX%2== 0 and house_width%2== 0) or (tailleX%2==1 and house_width%2==1)):
             return False, "The maze and the ghost house need to be of the same parity"
     #check alignement
@@ -133,28 +147,105 @@ def sum_numbers():
 
     maze = get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
     json_maze = convert_maze_to_json(maze)
+
+    # Générer un ident unique et stocker dans MongoDB
+    from uuid import uuid4
+    from datetime import datetime
+    import copy
+    
+    ident = str(uuid4())
+    json_maze["ident"] = ident
+    json_maze["rating"] = {"average": 0, "votes": []}
+    
+    # Enregistrer le labyrinthe dans MongoDB
+    result = mazes_collection.insert_one(copy.deepcopy(json_maze))
+    ident = str(result.inserted_id)  # Convertir l’ObjectId en string
+
+    # Renvoyer une réponse JSON propre
+    
     return jsonify(json_maze)
 
 
 
 @app.route('/data', methods=['POST'])
 def receive_data():
-    tailleX = request.args.get('width', type=int)
-    tailleY = request.args.get('height', type=int)
-    house_width = request.args.get('house_width', type=int)
-    house_height = request.args.get('house_height', type=int)
-    zone_width = request.args.get('zone_width', type=int)
-    zone_height = request.args.get('zone_height', type=int)
-    alignement = request.args.get('alignement', type=str, default='horizontal')
-    nb_zones = request.args.get('nb_zones', type=int)
+    """
+    Accept JSON body (preferred) or query params as fallback.
+    Returns helpful 400 JSON errors when params are missing/invalid.
+    """
+    # try JSON body first
+    payload = request.get_json(silent=True)
 
-    valid, msg = check_parameters(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
+    if payload is not None:
+        # use .get so missing keys return None
+        tailleX     = payload.get("width")
+        tailleY     = payload.get("height")
+        house_width = payload.get("house_width")
+        house_height= payload.get("house_height")
+        zone_width  = payload.get("zone_width")
+        zone_height = payload.get("zone_height")
+        alignement  = payload.get("alignement", "horizontal")
+        nb_zones    = payload.get("nb_zones")
+    else:
+        # fallback to query params
+        tailleX     = request.args.get('width', type=int)
+        tailleY     = request.args.get('height', type=int)
+        house_width = request.args.get('house_width', type=int)
+        house_height= request.args.get('house_height', type=int)
+        zone_width  = request.args.get('zone_width', type=int)
+        zone_height = request.args.get('zone_height', type=int)
+        alignement  = request.args.get('alignement', type=str, default='horizontal')
+        nb_zones    = request.args.get('nb_zones', type=int)
+
+    # Quick check for required params
+    if tailleX is None or tailleY is None:
+        return jsonify({"error": "You must provide width and height"}), 400
+
+    # optionally coerce types if JSON provided strings
+    try:
+        if isinstance(tailleX, str): tailleX = int(tailleX)
+        if isinstance(tailleY, str): tailleY = int(tailleY)
+        if isinstance(house_width, str): house_width = int(house_width)
+        if isinstance(house_height, str): house_height = int(house_height)
+        if isinstance(zone_width, str): zone_width = int(zone_width)
+        if isinstance(zone_height, str): zone_height = int(zone_height)
+        if isinstance(nb_zones, str): nb_zones = int(nb_zones)
+    except ValueError:
+        return jsonify({"error": "Numeric parameters must be integers"}), 400
+
+    # IMPORTANT: call check_parameters with keyword args to avoid order bugs
+    valid, msg = check_parameters(
+        tailleX=tailleX,
+        tailleY=tailleY,
+        house_width=house_width,
+        house_height=house_height,
+        zone_width=zone_width,
+        zone_height=zone_height,
+        alignement=alignement,
+        nb_zones=nb_zones
+    )
     if not valid:
         return jsonify({"error": msg}), 400
 
-    maze = get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
+    maze = get_lab(tailleX, tailleY, house_width, house_height, zone_width, zone_height, alignement, nb_zones)
     json_maze = convert_maze_to_json(maze)
 
+    # Générer un ident unique et stocker dans MongoDB
+    from uuid import uuid4
+    from datetime import datetime
+    import copy
+    
+    ident = str(uuid4())
+    json_maze["ident"] = ident
+    json_maze["rating"] = {"average": 0, "votes": []}
+    
+    # Enregistrer le labyrinthe dans MongoDB
+    result = mazes_collection.insert_one(copy.deepcopy(json_maze))
+    ident = str(result.inserted_id)  # Convertir l’ObjectId en string
+
+    # Renvoyer une réponse JSON propre
+    
+    
     return jsonify(json_maze)
 
 
