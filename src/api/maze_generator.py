@@ -21,7 +21,6 @@ import random
 import copy
 from .qualite import * 
 from ..validator import *
-from .environnement import *
 
 def listeAdjacence(height : int, width : int) -> dict:
     """
@@ -209,6 +208,7 @@ def init_maze(width: int, height: int,house_width: int, house_height: int,zone_w
         "closedSpaces": [],
         "ghostHouse": [],
         "Grade": None,
+        "houseHeight": house_height,
     }
     maze["adjList"] = listeAdjacence(height, width)
     create_closed_area(maze,house_width,house_height,zone_width,zone_height,alignement, nb_zone)
@@ -506,9 +506,7 @@ def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None
     casse(maze)
 
     miroir(maze, tailleX, impair)
-    if  quality(maze)==1 and False:
-        print("on regenere un labyrinthe plus pertinent ...")
-        return create_pacman_maze(tailleX, tailleY ,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
+    quality(maze, house_height)
     check_maze(maze, tailleX, tailleY)
     
     print("maze generated")
@@ -538,5 +536,4 @@ if __name__ == "__main__":
     tailleX = 31
     tailleY = 28
     maze = create_pacman_maze(tailleX, tailleY)
-    maze = create_pellets(maze)
     # afficher_maze(maze)
