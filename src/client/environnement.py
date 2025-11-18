@@ -1,6 +1,5 @@
 import random
 import json
-from maze_generator import create_pacman_maze
 
 """
 def loadJson(fichier) :
@@ -27,7 +26,7 @@ def create_pacman(maze,environment):
     width= maze["width"]
     height= maze["height"]
     house_height= maze["houseHeight"]
-    pacman_start= width//2+1,height // 2 +  house_height //2 +1
+    pacman_start= width//2,height // 2 +  house_height //2 +1
     status="alive"
     environment["Pacman"]={"position":pacman_start,"status":status}
 
@@ -53,7 +52,7 @@ def init_environment(maze):
     return environment    
 
 
-def create_environment(maze,nb_ghosts):
+def create_environment(maze,nb_ghosts=3):
     house_height= maze["houseHeight"]
     environment=init_environment(maze)
     create_pacman(maze,environment)

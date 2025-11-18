@@ -1,28 +1,27 @@
-
-def move(maze,environment,action):
+def move(maze,environment,dircetion):
         pacman=environment["Pacman"]
         pac_man_pos= pacman["position"]
         x,y=pac_man_pos
-        if action=="UP":
+        if dircetion=="UP":
             new_pos= (x,y-1)
             if new_pos in maze["adjList"][pac_man_pos]:
                 environment["Pacman"]["position"]=new_pos
             else:
                 pass
 
-        elif action=="DOWN":
+        elif dircetion=="DOWN":
             new_pos= (x,y+1)
             if new_pos in maze["adjList"][pac_man_pos]:
                 environment["Pacman"]["position"]=new_pos
             else:
                 pass
-        elif action=="LEFT":
+        elif dircetion=="LEFT":
             new_pos= (x-1,y)
             if new_pos in maze["adjList"][pac_man_pos]:
                 environment["Pacman"]["position"]=new_pos
             else:
                 pass
-        elif action=="RIGHT":
+        elif dircetion=="RIGHT":
             new_pos= (x+1,y)
             if new_pos in maze["adjList"][pac_man_pos]:
                 environment["Pacman"]["position"]=new_pos
@@ -46,6 +45,29 @@ def move(maze,environment,action):
                         ghost["status"]="eaten"
             else:
                 pacman["status"]="dead"
+                
+
+def pacman(maze,environment):
+    direction="DOWN"
+    while  True:
+        if environment["Pacman"]["status"]=="dead":
+            break
+        for event in pygame.event.get():
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_UP:
+                    direction = "UP"
+                elif event.key == pygame.K_DOWN:
+                    direction = "DOWN"
+                elif event.key == pygame.K_LEFT:
+                    direction = "LEFT"
+                elif event.key == pygame.K_RIGHT:
+                    direction = "RIGHT"
+        move(maze,environment,direction)
+        
+        
+
+        
+        
         
         
    

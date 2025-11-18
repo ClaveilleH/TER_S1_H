@@ -19,7 +19,7 @@ structure de données  = un dico avec comme elements
 
 import random
 import copy
-from .qualite import * 
+from ..api.qualite import * 
 from ..validator import *
 
 def listeAdjacence(height : int, width : int) -> dict:
