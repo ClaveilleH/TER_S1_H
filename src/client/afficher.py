@@ -158,6 +158,8 @@ def draw_maze(environment,screen: pygame.Surface, mazeDict: dict, tailleX: int, 
     color1 = (0, 0, 0)
     # print(f"tailleX: {tailleX}, tailleY: {tailleY}, cell_size: {cell_size}")
     x_pacman,y_pacman= environment["Pacman"]["position"]
+    pellets=environment["Pac-dots"]
+    big_pellets=environment["Powerpellets"]
     for i in range(tailleX):
         for j in range(tailleY):
             # cell = maze[i][j]
@@ -165,8 +167,16 @@ def draw_maze(environment,screen: pygame.Surface, mazeDict: dict, tailleX: int, 
             y = margin + j * cell_size
             # DESSIN DU POINT JAUNE DANS LA CASE DEMANDÉE
             if (i, j) == (x_pacman, y_pacman):
-                pygame.draw.circle(screen, (255, 255, 0),(x + cell_size // 2, y + cell_size // 2),cell_size // 8)
-
+                if environment["Pacman"]["status"]=="powered":
+                                    pygame.draw.circle(screen, (255, 255, 0),(x + cell_size // 2, y + cell_size // 2),cell_size // 3)
+                else:
+                    
+                    pygame.draw.circle(screen, (255, 255, 0),(x + cell_size // 2, y + cell_size // 2),cell_size // 8)
+            elif (i,j) in pellets:
+                pygame.draw.circle(screen, (255, 255, 255),(x + cell_size // 2, y + cell_size // 2),cell_size // 16)
+            elif (i,j) in big_pellets:
+                pygame.draw.circle(screen, (255, 255, 255),(x + cell_size // 2, y + cell_size // 2),cell_size // 8)
+            
             if color:
                 # colors = ["blue", "yellow", "green", "orange", "red"]
                 count = len(maze.get((i, j), []))
@@ -358,7 +368,7 @@ class Game():
 
             pygame.display.flip()
             self.clock.tick(60)
-            time.sleep(0.1)
+            time.sleep(0.4)
 
         pygame.quit()
 

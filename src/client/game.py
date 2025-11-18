@@ -7,28 +7,32 @@ def move(maze,environment,dircetion):
             if new_pos in maze["adjList"][pac_man_pos]:
                 environment["Pacman"]["position"]=new_pos
             else:
-                pass
+                                new_pos=x,y
+
 
         elif dircetion=="DOWN":
             new_pos= (x,y+1)
             if new_pos in maze["adjList"][pac_man_pos]:
                 environment["Pacman"]["position"]=new_pos
             else:
-                pass
+                                new_pos=x,y
+
         elif dircetion=="LEFT":
             new_pos= (x-1,y)
             if new_pos in maze["adjList"][pac_man_pos]:
                 environment["Pacman"]["position"]=new_pos
             else:
-                pass
+                                new_pos=x,y
+
         elif dircetion=="RIGHT":
             new_pos= (x+1,y)
             if new_pos in maze["adjList"][pac_man_pos]:
                 environment["Pacman"]["position"]=new_pos
             else:
-                pass
+                new_pos=x,y
         else:
-            pass
+            
+                pass
         if new_pos in environment["Pac-dots"]:
             environment["score"]+=10
             environment["Pac-dots"].remove(new_pos)

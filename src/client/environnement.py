@@ -14,7 +14,7 @@ def create_pellets(maze,environment):
     closedSpaces = [tuple(elem) for elem in maze["closedSpaces"]]
     height = maze["height"]
     width = maze["width"]
-    Power_pellets = [[0,0], [0,height-1], [width-1,0], [width-1,height-1]]
+    Power_pellets = [(0,0), (0,height-1), (width-1,0), (width-1,height-1)]
     environment["Powerpellets"] = Power_pellets
     pellets = []
     for cell in maze["adjList"].keys():
