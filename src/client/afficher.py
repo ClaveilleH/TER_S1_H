@@ -272,6 +272,7 @@ class Game():
         self.set_newSize(self.tailleX, y)
 
     def new_maze(self):
+        global direction
         if self.gen_func:
             if (self.newSizeX, self.newSizeY) != (self.tailleX, self.tailleY):
                 self.tailleX, self.tailleY = self.newSizeX, self.newSizeY
@@ -282,6 +283,8 @@ class Game():
             # print("New maze generated.")
             # print(self.maze)
             self.environment=create_environment(self.maze)
+            direction="DOWN"
+            
         else:
             print("No generation function provided.")
 
@@ -354,6 +357,8 @@ class Game():
         self.toggle_btn_color2.draw(self.screen)
 
     def main_loop(self):
+        global direction
+        direction="DOWN"
         self.new_maze()
         # self.test_veracite()
         while self.run:
