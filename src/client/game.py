@@ -1,3 +1,6 @@
+import pygame
+import time 
+
 def move(maze,environment,dircetion):
         pacman=environment["Pacman"]
         pac_man_pos= pacman["position"]
@@ -66,6 +69,7 @@ def pacman(maze,environment):
                     direction = "LEFT"
                 elif event.key == pygame.K_RIGHT:
                     direction = "RIGHT"
+        time.sleep(0.4)
         move(maze,environment,direction)
         
         

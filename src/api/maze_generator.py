@@ -11,14 +11,19 @@ structure de données  = un dico avec comme elements
     maze un graphe representé par sa liste d'adjacence (un dico)
     height (un entier)
     width (un entier)
-    closedSpaces liste des zones fermées -> zone fermée=  liste des cases appartenant à la zone  -> case = liste de listes de coordonées (x,y) 
-    ghost house = liste des cases apartenant à la ghost house (liste de coordonées)
-    Grade= int entre 1 et 5 note subjective du labyrinthe attribuée par l'utilisateur
+    closedSpaces: liste des zones fermées ( zone fermée=  liste des cases appartenant à la zone  -> case = tuple coordonées (x,y) )
+    ghost house : liste des cases apartenant à la ghost house (liste de tuple -> tuple x,y = coordonées)
+    Grade: note subjective du labyrinthe attribuée par l'utilisateur ( entier entre 1 et 5)
+    house_width: largeur ghostHouse (un entier)
+    house_height: hauteur ghostHouse (un entier)
+    zone_width: largeur zones fermées (un entier)
+    zone_height: hauteur zones fermées (un entier)
+    alignement: horizontal ou vertical (un string)
+    nb_zone: nombre de zones fermées (un entier)
 """
 
 
 import random
-import copy
 from ..api.qualite import * 
 from ..validator import *
 
@@ -209,6 +214,12 @@ def init_maze(width: int, height: int,house_width: int, house_height: int,zone_w
         "ghostHouse": [],
         "Grade": None,
         "houseHeight": house_height,
+        "houseWidth":house_width,
+        "zoneEight":zone_height,
+        "zoneWidth":zone_width,
+        "alignement": alignement,
+        "nbZone":nb_zone
+        
     }
     maze["adjList"] = listeAdjacence(height, width)
     create_closed_area(maze,house_width,house_height,zone_width,zone_height,alignement, nb_zone)

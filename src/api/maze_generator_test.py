@@ -7,7 +7,7 @@ if __package__ is None or __package__ == "":
 
 # import maze_generator as mg
 
-from .maze_generator import *
+from ..client.maze_generator import *
 from ..validator import check_maze
 
 

@@ -150,7 +150,7 @@ def grading(maze):
 
 
 if __name__ == "__main__":
-    from ..api.maze_generator import create_pacman_maze
+    from ..client.maze_generator import create_pacman_maze
     maze = create_pacman_maze(31, 28)
     grading(maze)
     print("Note attribuée :", maze["Grade"])

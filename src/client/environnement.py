@@ -1,12 +1,12 @@
 import random
 import json
 
-"""
+
 def loadJson(fichier) :
     with open(str(fichier)+".json") as f:
         data = json.load(f)
     return data
-"""
+
 
 
 def create_pellets(maze,environment):
