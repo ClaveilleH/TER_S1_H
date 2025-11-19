@@ -1,14 +1,84 @@
 # --- compatibilité exécution directe ---
 import os, sys
-from math import floor
 if __package__ is None or __package__ == "":
     # ajoute src/ au PYTHONPATH
     sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
     __package__ = "src.api"
 
+
+from math import floor
+from collections import deque 
+
 """juge automatique"""
 MAXI = 0
+    
+    
+def BFS_extended(dico):
+    not_explored=set(dico.keys())
+    explored=[]
+    while not_explored:
+        r=next(iter(not_explored))
+        q= deque([r])
+        tree={r}
+        not_explored.remove(r)
+        while q :
+            v = q.popleft()
+            #print(v)
+            neighbors= dico[v]
+            for n in neighbors:
+                if n in not_explored:
+                    q.append(n)
+                    tree.add(n)
+                    not_explored.remove(n)
+        explored.append(tree) 
+    return explored
+    
+    
+def conexity_judge(maze,points=10):
+    global MAXI
+    score=0
+    listAdj=maze["adjList"]
+    nb_zone_fermees=maze["nbZone"]
+    conexité=BFS_extended(listAdj)
+    if len(conexité)==nb_zone_fermees+2 :# zones fermees + ghosthousse+ main
+        score== points
+    MAXI=+ score
+    return score
 
+
+def BFS(dico,r):
+        q= deque([r])
+        explored={r}
+        while q :
+            v = q.popleft()
+            #print(v)
+            neighbors= dico[v]
+            for n in neighbors:
+                if n not in explored:
+                    q.append(n)
+                    explored.add(n)
+        return explored
+    
+    
+def area_judge(maze,points=10): 
+    listAdj=maze["adjList"]
+    width=maze["width"]
+    height=maze["height"]
+    house_height=maze["houseHeight"]
+    pacman_start= width//2+1,height // 2 +  house_height //2 +1  #coordonnes de depart = sous la ghost house 
+    global MAXI
+    score=0
+    area= len(BFS(listAdj,pacman_start))*100/ len(listAdj)
+    if area >=75:
+        score= points
+    elif area >=50:
+        score= points//2
+    else :
+        score= points//3
+    MAXI+=score
+    return score
+ 
+           
 def avg_wall(maze):
     listAdj= maze["adjList"]
     total_neighbors=0
@@ -19,7 +89,8 @@ def avg_wall(maze):
     avg_wall= 4 - avg
     return avg_wall
 
-def juge_avg_neighborhood(maze, points=10):
+
+def avg_wall_judge(maze, points=10):
     global MAXI
     avg= avg_wall(maze)
     score=0
@@ -29,33 +100,8 @@ def juge_avg_neighborhood(maze, points=10):
         score= points//2
     else :
         score= points
-    MAXI += points
-    return score
-
-def main_conexity(maze):
-    listAdj= maze["adjList"]
-    width= maze["width"]
-    height= maze["height"]
-    ghost_house= maze["ghostHouse"]
-    closed_spaces= maze["closedSpaces"]
-    taille_zone_accessible= width * height - len(ghost_house)
-    for zone in closed_spaces:
-        taille_zone_accessible -= len(zone)
-    percentage=taille_zone_accessible *100 / (width * height)
-    return percentage       
-    
-def juge_conexite(maze,points=10):
-    global MAXI
-    score=0
-    conexity= main_conexity(maze)
-    if conexity >=75:
-        score= points
-    elif conexity >=50:
-        score= points//2
-    else :
-        score= points//3
-    MAXI+=points
-    return score
+    MAXI += score
+    return    score    
 
 
 def cyclomaty(maze):
@@ -70,7 +116,8 @@ def cyclomaty(maze):
     M= E - V + C
     return M
 
-def juge_cyclomaty(maze, points=10):
+
+def cyclomaty_judge(maze, points=10):
     global MAXI
     score=0
     width= maze["width"]
@@ -82,11 +129,11 @@ def juge_cyclomaty(maze, points=10):
         score= points//2
     else :
         score= points//3
-    MAXI+=points
+    MAXI+=score
     return score
 
 
-def equilibre(maze, ):
+def balance(maze, ):
    total=0
    haut=0
    millieu=0
@@ -107,33 +154,35 @@ def equilibre(maze, ):
    diff= max(abs(avg_haut-avg_total), abs(avg_millieu-avg_total), abs(avg_bas-avg_total))
    return diff*100/avg_total
 
-def juge_equilibre(maze, points=10):
+
+def balance_judge(maze, points=10):
     global MAXI
     score=0
-    diff= equilibre(maze)
+    diff= balance(maze)
     if diff <=10:
         score= points
     elif diff <=20:
         score= points//2
     else :
         score= points//3
-    MAXI+=points
+    MAXI+=score
     return score
-              
-              
+                 
+                      
 def main_juge(maze): 
     global MAXI
     score=0
-    score += juge_avg_neighborhood(maze, points=10)
-    score+= juge_conexite(maze, points=10)
-    score+= juge_cyclomaty(maze, points=10)
-    score+= juge_equilibre(maze, points=10)
+    score+= conexity_judge(maze)
+    score += avg_wall_judge(maze)
+    score+= area_judge(maze)
+    score+= cyclomaty_judge(maze)
+    score+= balance_judge(maze)
     note=floor(score/MAXI *5)
     return note
 
-
     
 """juge humain"""
+
 
 def grading(maze):
     while True:
@@ -150,7 +199,7 @@ def grading(maze):
 
 
 if __name__ == "__main__":
-    from ..client.maze_generator import create_pacman_maze
+    from ..api.maze_generator import create_pacman_maze
     maze = create_pacman_maze(31, 28)
     grading(maze)
     print("Note attribuée :", maze["Grade"])

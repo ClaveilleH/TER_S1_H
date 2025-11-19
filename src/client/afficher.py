@@ -2,10 +2,11 @@ import pygame
 import sys
 from pygame.locals import QUIT
 import json
-import request
+import requests
 from environnement import create_environment
-from game import move
+from game import pacman_move
 import time
+from  rater import grading
 
 SCREEN_WIDTH = 800
 SCREEN_HEIGHT = 600
@@ -30,7 +31,7 @@ class Button:
         mouse_pos = pygame.mouse.get_pos()
         color = self.hover_color if self.rect.collidepoint(mouse_pos) else self.base_color
         pygame.draw.rect(surface, color, self.rect, border_radius=8)
-        pygame.draw.rect(surface, (0,0,0), self.rect, 2, border_radius=8)
+        pygame.draw.rect(surface, (0,255,255), self.rect, 2, border_radius=8)
         text_surf = FONT.render(self.text, True, self.text_color)
         surface.blit(text_surf, text_surf.get_rect(center=self.rect.center))
 
@@ -59,7 +60,7 @@ class ToggleButton:
     def draw(self, surface):
         color = self.color_on if self.state else self.color_off
         pygame.draw.rect(surface, color, self.rect, border_radius=10)
-        pygame.draw.rect(surface, (0,0,0), self.rect, 2, border_radius=10)
+        pygame.draw.rect(surface, (255,255,255), self.rect, 2, border_radius=10)
 
         text = self.text_on if self.state else self.text_off
         text_surf = FONT.render(text, True, (255,255,255))
@@ -77,7 +78,7 @@ class InputBox:
         self.color = self.color_inactive
         self.func = func
         self.text = text
-        self.txt_surface = FONT.render(text, True, (0, 0, 0))
+        self.txt_surface = FONT.render(text, True, (255, 255, 255))
         self.active = False
 
     def handle_event(self, event):
@@ -114,7 +115,7 @@ class InputBox:
    
             else:
                 self.text += event.unicode
-            self.txt_surface = FONT.render(self.text, True, (0, 0, 0))
+            self.txt_surface = FONT.render(self.text, True, (255, 255, 255))
 
     def update(self):
         # Ajuste largeur minimale selon le texte
@@ -230,7 +231,7 @@ class Game():
         pygame.display.set_caption("Maze Display")
         global FONT
         FONT = pygame.font.SysFont("Arial", 20)
-
+        self.grade=""
         self.tailleX, self.tailleY = tailleX, tailleY
         self.newSizeY = self.tailleY
         self.newSizeX = self.tailleX
@@ -240,10 +241,13 @@ class Game():
 
         self.textX = FONT.render("X:", True, (0, 0, 0))
         self.textY = FONT.render("Y:", True, (0, 0, 0))
+        self.textG =  FONT.render("G:", True, (0, 0, 0))
 
         self.btn_generer = Button(SCREEN_WIDTH - RESERVED_SPACE - 10, MARGIN, RESERVED_SPACE, 50, "NEW", self.new_maze)
         self.input_box_X = InputBox(SCREEN_WIDTH - RESERVED_SPACE + 50, MARGIN + 50 + 10, inputbox_width, 40, self.set_newSize_x, str(self.tailleX))
         self.input_box_Y = InputBox(SCREEN_WIDTH - RESERVED_SPACE + 50, MARGIN + 50 + 10 + 50, inputbox_width, 40, self.set_newSize_y, str(self.tailleY))
+        self.input_box_G = InputBox(SCREEN_WIDTH - RESERVED_SPACE + 50, MARGIN + 50 + 10 + 50+50, inputbox_width, 40, self.set_newGrade, "Grade:"+str(self.grade))
+
         self.toggle_btn_color = ToggleButton(SCREEN_WIDTH - RESERVED_SPACE - 10, SCREEN_HEIGHT - MARGIN - 40, 100, 40, "COLOR", "COLOR", initial_state=False)
         self.toggle_btn_color2 = ToggleButton(SCREEN_WIDTH - RESERVED_SPACE + 95, SCREEN_HEIGHT - MARGIN - 40 - 50, 100, 40, "COLOR 2", "COLOR 2", initial_state=True)
         self.toggle_btn_pos = ToggleButton(SCREEN_WIDTH - RESERVED_SPACE - 10, SCREEN_HEIGHT - MARGIN - 40 - 50, 100, 40, "POS", "POS", initial_state=False)
@@ -270,6 +274,17 @@ class Game():
 
     def set_newSize_y(self, y):
         self.set_newSize(self.tailleX, y)
+        
+    def set_newGrade(self,G):
+        try:
+            grade = int(G) 
+            if  0<int(G) and int(G) <=5:
+                print("Grade set to ",G)
+            else:
+                print("Erreur : la note doit être entre 0 et 5.")
+        except ValueError:
+            print("Erreur : la note doit être un entier.")
+        self.maze["Grade"] = G
 
     def new_maze(self):
         global direction
@@ -337,6 +352,7 @@ class Game():
         self.toggle_btn_pos.handle_event(event)
         self.input_box_X.handle_event(event)
         self.input_box_Y.handle_event(event)
+        self.input_box_G.handle_event(event)
         self.btn_save.handle_event(event)
         self.toggle_btn_color2.handle_event(event)
 
@@ -351,6 +367,7 @@ class Game():
         self.toggle_btn_pos.draw(self.screen)
         self.input_box_X.draw(self.screen)
         self.input_box_Y.draw(self.screen)
+        self.input_box_G.draw(self.screen)
         self.btn_save.draw(self.screen)
         self.screen.blit(self.textX, (SCREEN_WIDTH - RESERVED_SPACE - 10, MARGIN + 50 + 10 + 5 ))
         self.screen.blit(self.textY, (SCREEN_WIDTH - RESERVED_SPACE - 10, MARGIN + 50 + 10 + 5 + 50 ))
@@ -368,7 +385,7 @@ class Game():
             self.screen.fill((0, 0, 0))  # Fill the screen with black
             if self.environment["Pacman"]["status"]=="dead":
                 break
-            move(self.maze,self.environment,direction)
+            pacman_move(self.maze,self.environment,direction)
             self.draw()
 
             pygame.display.flip()

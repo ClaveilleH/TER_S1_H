@@ -5,6 +5,7 @@ if __package__ is None or __package__ == "":
     sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
     __package__ = "src.api"
 
+
 """
 generer labyrinthes symetriques avec boucles zones fermees ghost house sans dead end 
 structure de données  = un dico avec comme elements 
@@ -24,8 +25,8 @@ structure de données  = un dico avec comme elements
 
 
 import random
-from ..api.qualite import * 
 from ..validator import *
+
 
 def listeAdjacence(height : int, width : int) -> dict:
     """
@@ -473,7 +474,6 @@ def casse(maze: dict) -> None:
     """
     nb_cases = maze["width"] * maze["height"]
     nb_a_casser = nb_cases // 5
-    print("nvb a casser", nb_a_casser)
     # on casse nb_a_casser murs au hasard
     # nb_a_casser = le 
     for _ in range(nb_a_casser):
@@ -513,13 +513,9 @@ def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None
     taillex_demi = tailleX//2 +1
     maze = create_maze(taillex_demi, tailleY,house_width, house_height,zone_width,zone_height,alignement,nb_zone//2)
     create_no_dead_ends_maze(maze)
-
     casse(maze)
-
     miroir(maze, tailleX, impair)
-    quality(maze, house_height)
     check_maze(maze, tailleX, tailleY)
-    
     print("maze generated")
     #afficher_maze(maze)
     return maze

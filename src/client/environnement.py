@@ -1,4 +1,3 @@
-import random
 import json
 
 
@@ -6,7 +5,6 @@ def loadJson(fichier) :
     with open(str(fichier)+".json") as f:
         data = json.load(f)
     return data
-
 
 
 def create_pellets(maze,environment):
@@ -22,6 +20,7 @@ def create_pellets(maze,environment):
             pellets.append(cell)
     environment["Pac-dots"] = pellets
 
+
 def create_pacman(maze,environment):
     width= maze["width"]
     height= maze["height"]
@@ -29,6 +28,7 @@ def create_pacman(maze,environment):
     pacman_start= width//2,height // 2 +  house_height //2 +1
     status="alive"
     environment["Pacman"]={"position":pacman_start,"status":status}
+
 
 def create_ghosts(maze,nb_ghosts,environment):
     width= maze["width"]
@@ -53,7 +53,6 @@ def init_environment(maze):
 
 
 def create_environment(maze,nb_ghosts=3):
-    house_height= maze["houseHeight"]
     environment=init_environment(maze)
     create_pacman(maze,environment)
     create_ghosts(maze,nb_ghosts,environment)
@@ -65,6 +64,7 @@ def saveJson(filename, data):
     """Save the dictionary as a nicely formatted JSON file."""
     with open(f"{filename}.json", "w") as f:
         json.dump(data, f)
+
 
 def afficher_environment(environment):
     print("Environnement:")
