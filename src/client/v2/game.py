@@ -1,12 +1,18 @@
 import pygame
-import objects
 from concurrent.futures import ThreadPoolExecutor
 import inspect
 import _asyncio as _asyncio_internal
-from mainMenu import MainMenu
 import os
 
-
+try:
+    import objects
+    from mazeDrawer import MazeDrawer
+    from mainMenu import MainMenu
+except ImportError:
+    from . import objects
+    from .mazeDrawer import MazeDrawer
+    from .mainMenu import MainMenu
+DEBUG = False
 SCREEN_WIDTH = 800
 SCREEN_HEIGHT = 600
 
@@ -160,14 +166,14 @@ class Player(Entity):
         self.color = (0, 255, 255)
         self.game = game
         # self.radius = game.cell_size //2
-        self.radius = SPRITE_SIZE // 2
+        self.radius = SPRITE_SIZE // 2 
 
         # self.animation = Animation(game.frames, fps=10, loop=True)
         anim_right_frames = game.frames[0:3]
         anim_left_frames = [game.frames[2]] + game.frames[14:16]
         anim_up_frames = [game.frames[2]] + game.frames[28:30]
         anim_down_frames = [game.frames[2]] + game.frames[42:44]
-        fps = 5
+        fps = 10
         self.animations = {
             "right": Animation(anim_right_frames, fps=fps, loop=True),
             "left": Animation(anim_left_frames, fps=fps, loop=True),
@@ -205,8 +211,8 @@ class Player(Entity):
             pygame.draw.circle(screen, self.color, (self.x, self.y), self.radius)
 
     def get_pos_in_maze(self):
-        maze_x = (self.x - self.game.grilleRect.x) // self.game.cell_size
-        maze_y = (self.y - self.game.grilleRect.y) // self.game.cell_size
+        maze_x = int((self.x - self.game.grilleRect.x) // self.game.cell_size)
+        maze_y = int((self.y - self.game.grilleRect.y) // self.game.cell_size)
         return (maze_x, maze_y)
 
     def can_go(self, cell_pos):
@@ -304,6 +310,7 @@ class Player(Entity):
         self.rect.x = self.x - self.radius
         self.rect.y = self.y - self.radius
 
+
 class Game:
     def  __init__(self, main):
         self.main = main
@@ -330,6 +337,7 @@ class Game:
         self.clock = main.clock
 
 
+
         try:
             sheet = load_image(SPTRITE_SHEET_PATH)
         except Exception as e:
@@ -343,6 +351,8 @@ class Game:
         self.frames = [pygame.transform.scale(f, (self.player_size, self.player_size)) for f in raw_frames]
 
         self.player = Player(self)
+        self.maze_drawer = MazeDrawer(self)
+
 
     def pos_in_maze(self, x, y):
         maze_x = (x - self.grilleRect.x) // self.cell_size
@@ -368,6 +378,7 @@ class Game:
         self.free_space_x = self.settings.SCREEN_WIDTH - rect_size_width #- 2 * 20
         # taille du joueur en pixels (arrondie)
         self.player_size = max(4, int(self.cell_size * self.settings.PLAYER_SCALE))
+        
 
     def create_buttons(self):
         self.buttons = []
@@ -417,7 +428,8 @@ class Game:
         pass
 
     def draw(self):
-        self.draw_maze()
+        # self.draw_maze()
+        self.maze_drawer.draw_maze()
         for button in self.buttons:
             button.draw(self.screen)
 
@@ -433,85 +445,9 @@ class Game:
         y = self.grilleRect.y + cellPosY * self.cell_size
         return pygame.Rect(x, y, self.cell_size, self.cell_size)
 
-    def draw_maze(self):
-        mazeDict = self.main.maze
-        maze = self.main.maze["adjList"]
-        # mazeDict = self.main.mazeDict
-        self.screen.fill(self.settings.BACKGROUND_COLOR)
-        # if self.grilleRect:
-        #     pygame.draw.rect(self.screen, (255, 255, 255), self.grilleRect, 2)
-        
-        line_width = 3
-        # circle_width = 0
-        # color1 = (0, 0, 0)
-        # # print(f"tailleX: {tailleX}, tailleY: {tailleY}, cell_size: {cell_size}")
-        # player_pos = self.pos_in_maze(self.player.x, self.player.y)
-        player_pos = self.player.get_pos_in_maze()
-        for i in range(self.tailleX):
-            for j in range(self.tailleY):
-                # cell = maze[i][j]
-                # x = margin + i * cell_size
-                # y = margin + j * cell_size
-                x = self.grilleRect.x + i * self.cell_size
-                y = self.grilleRect.y + j * self.cell_size
-                if self.btn_color.state:
-                    # colors = ["blue", "yellow", "green", "orange", "red"]
-                    count = len(maze.get((i, j), []))
-                    pygame.draw.rect(self.screen, (200, 200, 255), (x, y, self.cell_size, self.cell_size))
-                    if count == 1:
-                        pygame.draw.rect(self.screen, (100, 100, 255), (x, y, self.cell_size, self.cell_size))
-                    elif count == 2:
-                        pygame.draw.rect(self.screen, (150, 150, 150), (x, y, self.cell_size, self.cell_size))
-                    elif count == 3:
-                        pygame.draw.rect(self.screen, (255, 150, 150), (x, y, self.cell_size, self.cell_size))
-                    elif count == 4:
-                        pygame.draw.rect(self.screen, (0, 255, 0), (x, y, self.cell_size, self.cell_size))
-                    else:
-                        pass
-                if self.btn_color2.state:
-                    closedSpaces = mazeDict.get("closedSpaces", [])
-                    fusion = []
-                    for sublist in closedSpaces:
-                        fusion.extend(sublist)
-                    closedSpaces = fusion
-                    # print(closedSpaces)
-                    if (i, j) in closedSpaces:
-                        pygame.draw.rect(self.screen, (200, 200, 200), (x, y, self.cell_size, self.cell_size))
-                    if (i, j) in mazeDict.get("ghostHouse", []):
-                        pygame.draw.rect(self.screen, (200, 150, 200), (x, y, self.cell_size, self.cell_size))
-
-                # if text:
-                #     txt = f"({i},{j})"
-                #     txt = f"({i},{j})"
-                #     text_surf = font.render(txt, True, (0, 0, 0))
-                #     screen.blit(text_surf, (margin + i * cell_size + 5, margin + j * cell_size + 5))
-
-                # if (i, j) == (1, 0):
-                #     print(f"Case ({i, j}) connections: {maze.get((i, j), [])}")
-                #     print((i, j+1) == maze.get((i, j))[0])
-                #     print(not (i, j+1) in maze.get((i, j), []))
-                if not (i+1, j) in maze.get((i, j), []): # pas de connexion à droite
-                    pygame.draw.line(self.screen, self.wall_color, (x + self.cell_size, y), (x + self.cell_size, y + self.cell_size), WALL_WIDTH)
-                if not (i-1, j) in maze.get((i, j), []): # pas de connexion à gauche
-                    pygame.draw.line(self.screen, self.wall_color, (x, y), (x, y + self.cell_size), WALL_WIDTH)
-                if not (i, j+1) in maze.get((i, j), []): # pas de connexion en bas
-                    pygame.draw.line(self.screen, self.wall_color, (x, y + self.cell_size), (x + self.cell_size, y + self.cell_size), WALL_WIDTH)
-                if not (i, j-1) in maze.get((i, j), []): # pas de connexion en haut
-                    pygame.draw.line(self.screen, self.wall_color, (x, y), (x + self.cell_size, y), WALL_WIDTH)
-                
-                # entoure la cellule du player en rouge
-                if (i, j) == player_pos:
-                    pygame.draw.rect(self.screen, (255, 0, 0), (x, y, self.cell_size, self.cell_size), 3)
-                
-                # dessine le rect du player pour debug
-                if self.player.rect:
-                    pygame.draw.rect(self.screen, (0, 255, 0), self.player.rect, 1)
-                
-                # dessine le rect de la cellule pour debug
-                player_pos = self.player.get_pos_in_maze()
-                cell_rect = self.get_cell_rect(player_pos[0], player_pos[1])
-                pygame.draw.rect(self.screen, (255, 255, 0), cell_rect, 1)
-
+    def update_maze(self):
+        self.calculate_cell_size()
+        self.maze_drawer.update_maze()
 
 class Main:    
     """
@@ -570,6 +506,7 @@ class Main:
         # gestion des événements retour de la requête
         if event.type == MAZE_READY:
             self.maze = event.maze
+            self.game.update_maze()
             self.request_in_progress = False
             print("Maze reçu et assigné.")
         if event.type == MAZE_ERROR:
@@ -668,5 +605,10 @@ class Main:
 
 
 if __name__ == "__main__":
-    import main
-    main.main()
+    from src.api import maze_generator
+    def temp_func(tailleX, tailleY):
+        return maze_generator.create_pacman_maze(tailleX, tailleY)
+    main = Main(temp_func, tailleX=16, tailleY=17).main_loop()
+    # main = Main(temp_func, tailleX=5, tailleY=7).main_loop()
+    # import main
+    # main.main()

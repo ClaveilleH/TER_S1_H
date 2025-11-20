@@ -1,5 +1,10 @@
 import pygame
-import objects
+
+
+try:
+    import objects
+except ImportError:
+    from . import objects
 
 
 
