@@ -1,0 +1,122 @@
+import pygame
+
+
+
+class Button:
+    """
+    Classe pour créer un bouton cliquable dans Pygame.
+    """
+    def __init__(self, game, x, y, w, h, text, callback):
+        """
+        x, y, w, h : position et taille du bouton en pourcentage de l'écran
+        """
+        
+        self.game = game
+        self.rect = pygame.Rect(x, y, w, h)
+        # self.rect = pygame.Rect(int(x / 100 * self.game.settings.SCREEN_WIDTH), int(y / 100 * self.game.settings.SCREEN_HEIGHT), 
+        #                         int(w / 100 * self.game.settings.SCREEN_WIDTH), int(h / 100 * self.game.settings.SCREEN_HEIGHT))
+        self.text = text
+        self.callback = callback
+        self.base_color = (100, 100, 255)
+        self.hover_color = (150, 150, 255)
+        self.text_color = (255, 255, 255)
+
+    def draw(self, surface):
+        mouse_pos = pygame.mouse.get_pos()
+        color = self.hover_color if self.rect.collidepoint(mouse_pos) else self.base_color
+        pygame.draw.rect(surface, color, self.rect, border_radius=8)
+        pygame.draw.rect(surface, (0,0,0), self.rect, 2, border_radius=8)
+        text_surf = self.game.settings.FONT.render(self.text, True, self.text_color)
+        surface.blit(text_surf, text_surf.get_rect(center=self.rect.center))
+
+    def handle_event(self, event):
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.rect.collidepoint(event.pos):
+                self.callback()  # exécute la fonction liée
+        
+        if event.type == pygame.VIDEORESIZE:
+            # Ajuster la position et la taille du bouton si nécessaire
+            pass  # Implémentation spécifique selon les besoins
+            
+
+class ToggleButton:
+    """
+    Classe pour créer un bouton à bascule dans Pygame.
+    """
+    def __init__(self, main, x, y, w, h, text_on="ON", text_off="OFF", initial_state=False):
+        self.game = main
+        self.rect = pygame.Rect(x, y, w, h)
+        # self.rect = pygame.Rect(int(x / 100 * self.game.settings.SCREEN_WIDTH), int(y / 100 * self.game.settings.SCREEN_HEIGHT), 
+                                # int(w / 100 * self.game.settings.SCREEN_WIDTH), int(h / 100 * self.game.settings.SCREEN_HEIGHT))
+        self.text_on = text_on
+        self.text_off = text_off
+        self.state = initial_state
+        self.color_on = (0, 180, 0)
+        self.color_off = (180, 0, 0)
+        print(self.rect)
+
+    def handle_event(self, event):
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.rect.collidepoint(event.pos):
+                self.state = not self.state  # inverse l'état
+
+    def draw(self, surface):
+        # print("Drawing ToggleButton with state:", self.state)
+        color = self.color_on if self.state else self.color_off
+        pygame.draw.rect(surface, color, self.rect, border_radius=10)
+        pygame.draw.rect(surface, (0,0,0), self.rect, 2, border_radius=10)
+
+        text = self.text_on if self.state else self.text_off
+        text_surf = self.game.settings.FONT.render(text, True, (255,255,255))
+        surface.blit(text_surf, text_surf.get_rect(center=self.rect.center))
+
+
+# class InputBox:
+#     """
+#     Classe pour créer une zone de saisie de texte dans Pygame.
+#     """
+#     def __init__(self, game, x, y, w, h, func = None, text=''):
+#         self.game = game
+#         self.rect = pygame.Rect(x, y, w, h)
+#         self.color_inactive = (150, 150, 150)
+#         self.color_active = (100, 100, 255)
+#         self.color = self.color_inactive
+#         self.func = func
+#         self.text = text
+#         self.txt_surface = self.game.FONT.render(text, True, (0, 0, 0))
+#         self.active = False
+
+#     def handle_event(self, event):
+#         if event.type == pygame.MOUSEBUTTONDOWN:
+#             # Clique sur la zone ?
+#             if self.rect.collidepoint(event.pos):
+#                 self.active = not self.active
+#             else:
+#                 self.active = False
+#             self.color = self.color_active if self.active else self.color_inactive
+
+#         if event.type == pygame.KEYDOWN and self.active:
+#             if event.key == pygame.K_RETURN or event.key == pygame.K_KP_ENTER:
+#                 print("Texte saisi :", self.text)
+#                 self.active = False
+#                 self.color = self.color_inactive
+#                 # Appeler une fonction de mise à jour si nécessaire
+#                 if self.func:
+#                     self.func(self.text)
+#             elif event.key == pygame.K_BACKSPACE:
+#                 self.text = self.text[:-1]
+#             else:
+#                 self.text += event.unicode
+#             self.txt_surface = self.game.FONT.render(self.text, True, (0, 0, 0))
+
+#     def update(self):
+#         # Ajuste largeur minimale selon le texte
+#         width = max(200, self.txt_surface.get_width() + 10)
+#         self.rect.w = width
+
+#     def draw(self, screen):
+#         # Texte
+#         screen.blit(self.txt_surface, (self.rect.x + 5, self.rect.y + 5))
+#         # Rectangle
+#         pygame.draw.rect(screen, self.color, self.rect, 2)
+

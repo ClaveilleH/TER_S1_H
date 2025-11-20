@@ -3,11 +3,16 @@ import os, sys
 if __package__ is None or __package__ == "":
     # ajoute src/ au PYTHONPATH
     sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
-    __package__ = "src.client"
+    # définir __package__ correctement pour que les imports relatifs fonctionnent si besoin
+    __package__ = "src.client.v2"
 
 
-from ..request import request_maze_from_server
-import afficher
+# Import résilient : utilise le package 'client' (src/ est dans sys.path)
+from client.request import request_maze_from_server
+# Si vous préférez garder l'import relatif, utilisez (après avoir défini __package__ ci‑dessus) :
+# from ..request import request_maze_from_server
+
+import game
 
 def _request(width, height):
     house_width = None
@@ -20,12 +25,11 @@ def _request(width, height):
 
 
 def main():    
-    width = 20
-    height = 20
-    afficher.Game(_request, tailleX=width, tailleY=height).main_loop()
+    width = 14
+    height = 16
+    game.Main(_request, tailleX=width, tailleY=height).main_loop()
 
 if __name__ == "__main__":
     main()
     # test_maze_generator()
 
-    

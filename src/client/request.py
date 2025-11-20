@@ -18,7 +18,7 @@ def convert_json_to_maze_dict(json_maze):
     return maze
 
 
-def request_maze_from_server(width, height):
+def request_maze_from_server(width, height, house_width=None, house_height=None, zone_width=None, zone_height=None, alignement=None, nb_zones=None):
     print(f"Requesting maze of size {width}x{height} from server...")
     url = f"https://pacmaze-S1-h.onrender.com/data"
     # url = f"http://127.0.0.1:8080/data"
@@ -54,8 +54,8 @@ if __name__ == "__main__":
     height = 20
     maze = request_maze_from_server(width, height)
     print(maze)
-    import afficher
-    afficher.Game(request_maze_from_server, tailleX=width, tailleY=height).main_loop()
+    # import afficher
+    # afficher.Game(request_maze_from_server, tailleX=width, tailleY=height).main_loop()
     # print(json.dumps(maze, indent=2))
 
 
