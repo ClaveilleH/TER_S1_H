@@ -73,7 +73,8 @@ def afficher_environment(environment):
         
         
 if __name__ == "__main__":
-    maze = create_pacman_maze(31, 28)
+    from ..api.maze_generator import create_pacman_maze
+    maze =  create_pacman_maze(31, 28)
     env = create_environment(maze,3)
     afficher_environment(env)
 
