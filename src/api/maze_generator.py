@@ -381,10 +381,13 @@ def cut_midlle_wall(maze):
     height=maze["height"]
     width=maze["width"]
     for y in range(height):
-        cut = random.randint(0,1)
-        if cut:
-            link_cells(listeA,(width//2,y),(width//2+1,y))
-            
+        if (width//2-1,y)in maze["ghostHouse"]:
+            link_cells(listeA,(width//2-1,y),(width//2,y))
+        else:
+            cut = random.randint(0,1)
+            if cut:
+                link_cells(listeA,(width//2-1,y),(width//2,y))
+                
             
 def miroir(mazeDict: dict, fullWidth: int, impair: bool) -> dict:
     """
