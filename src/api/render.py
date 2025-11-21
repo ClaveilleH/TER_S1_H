@@ -249,6 +249,103 @@ def receive_data():
     return jsonify(json_maze)
 
 
+@app.route('/get_lab', methods=['POST'])
+def get_lab():
+    """
+    Accept JSON body (preferred) or query params as fallback.
+    Returns helpful 400 JSON errors when params are missing/invalid.
+    """
+    # try JSON body first
+    payload = request.get_json(silent=True)
+
+    if payload is not None:
+        # use .get so missing keys return None
+        tailleX     = payload.get("width")
+        tailleY     = payload.get("height")
+        house_width = payload.get("house_width")
+        house_height= payload.get("house_height")
+        zone_width  = payload.get("zone_width")
+        zone_height = payload.get("zone_height")
+        alignement  = payload.get("alignement", "horizontal")
+        nb_zones    = payload.get("nb_zones")
+    else:
+        # fallback to query params
+        tailleX     = request.args.get('width', type=int)
+        tailleY     = request.args.get('height', type=int)
+        house_width = request.args.get('house_width', type=int)
+        house_height= request.args.get('house_height', type=int)
+        zone_width  = request.args.get('zone_width', type=int)
+        zone_height = request.args.get('zone_height', type=int)
+        alignement  = request.args.get('alignement', type=str, default='horizontal')
+        nb_zones    = request.args.get('nb_zones', type=int)
+
+    # Quick check for required params
+    if tailleX is None or tailleY is None:
+        return jsonify({"error": "You must provide width and height"}), 400
+
+    # optionally coerce types if JSON provided strings
+    try:
+        if isinstance(tailleX, str): tailleX = int(tailleX)
+        if isinstance(tailleY, str): tailleY = int(tailleY)
+        if isinstance(house_width, str): house_width = int(house_width)
+        if isinstance(house_height, str): house_height = int(house_height)
+        if isinstance(zone_width, str): zone_width = int(zone_width)
+        if isinstance(zone_height, str): zone_height = int(zone_height)
+        if isinstance(nb_zones, str): nb_zones = int(nb_zones)
+    except ValueError:
+        return jsonify({"error": "Numeric parameters must be integers"}), 400
+
+    # IMPORTANT: call check_parameters with keyword args to avoid order bugs
+    valid, msg = check_parameters(
+        tailleX=tailleX,
+        tailleY=tailleY,
+        house_width=house_width,
+        house_height=house_height,
+        zone_width=zone_width,
+        zone_height=zone_height,
+        alignement=alignement,
+        nb_zones=nb_zones
+    )
+    if not valid:
+        return jsonify({"error": msg}), 400
+
+    maze = get_lab(tailleX, tailleY, house_width, house_height, zone_width, zone_height, alignement, nb_zones)
+    json_maze = convert_maze_to_json(maze)
+
+    # Générer un ident unique et stocker dans MongoDB
+    from uuid import uuid4
+    from datetime import datetime
+    import copy
+    
+    ident = str(uuid4())
+    json_maze["ident"] = ident
+    json_maze["rating"] = {"average": 0, "votes": []}
+    
+    # Enregistrer le labyrinthe dans MongoDB
+    result = mazes_collection.insert_one(copy.deepcopy(json_maze))
+    ident = str(result.inserted_id)  # Convertir l’ObjectId en string
+
+    # Renvoyer une réponse JSON propre
+    
+    
+    return jsonify(json_maze)
+
+
+@app.route('/get_lab/<ident>', methods=['GET'])
+def get_lab_by_ident(ident):
+    # Retrieve the maze from MongoDB using the ident
+    maze = mazes_collection.find_one({"ident": ident})
+    if maze is None:
+        return jsonify({"error": "Maze not found"}), 404
+    return jsonify(maze)
+
+@app.route('/get_lab_list', methods=['GET'])
+def get_lab_list():
+    # Retrieve a list of all mazes from MongoDB
+    mazes = mazes_collection.find({}, {"ident": 1, "name": 1, "_id": 0})
+    maze_list = list(mazes)
+    return jsonify(maze_list)
+
 if __name__ == "__main__":
     import os
     port = int(os.environ.get("PORT", 8080))

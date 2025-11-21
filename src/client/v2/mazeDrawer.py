@@ -21,11 +21,18 @@ class Cell:
         self.x = posX * matrix.cell_size + matrix.offset_x
         self.y = posY * matrix.cell_size + matrix.offset_y
         self.size = matrix.cell_size
+        closedSpaces = maze.get("closedSpaces", [])
+        ghostHouse = maze.get("ghostHouse", [])
+        self.pellet = True
+        self.big_pellet = False
+        if (posX, posY) in ghostHouse or (posX, posY) in [cell for sublist in closedSpaces for cell in sublist]:
+            self.pellet = False
+        self.pellet_rect = pygame.Rect(self.x + self.size//2 -2, self.y + self.size//2 -2, 4, 4)
+
         self.walls = {"top": True, "right": True, "bottom": True, "left": True}
         self.inner_corners = {"top-left": None, "top-right": None, "bottom-right": None, "bottom-left": None}
         self.outer_corners = {"top-left": None, "top-right": None, "bottom-right": None, "bottom-left": None}
 
-        closedSpaces = maze.get("closedSpaces", [])
         self.is_closed_space = (posX, posY) in [cell for sublist in closedSpaces for cell in sublist]
         if self.is_closed_space:
             self.walls = {"top": False, "right": False, "bottom": False, "left": False}
@@ -194,6 +201,18 @@ class Cell:
             draw_arc_between_points(surface, LINE_COLOR, (rect.x + SPACING + 1, rect.y + rect.height),
                                     (rect.x, rect.y + rect.height - SPACING + 1), CORNER_SPACING, 2, clockwise=True)
 
+
+        # dessiner les pellets
+        if self.pellet:
+            center_x = rect.x + rect.width // 2
+            center_y = rect.y + rect.height // 2
+            if self.big_pellet:
+                pygame.draw.circle(surface, (255, 255, 100), (center_x,  center_y), 5)
+            else:
+                pygame.draw.circle(surface, (255, 255, 100), (center_x, center_y), 2)
+
+
+
     def __repr__(self):
         txt = f"Cell({self.posX}, {self.posY}): walls={self.walls}, inner_corners={self.inner_corners}, outer_corners={self.outer_corners}"
         return txt
@@ -301,6 +320,9 @@ class Matrix:
             grid_row = []
             for posX in range(self.cols):
                 cell = Cell(self, self.maze, posX, posY, self.drawer.btn_color)
+                # si on est dans un coin, -> big pellet
+                if (posX, posY) in [(0,0), (0,self.rows-1), (self.cols-1,0), (self.cols-1,self.rows-1)]:
+                    cell.big_pellet = True
                 grid_row.append(cell)
             self.grid.append(grid_row)
         
@@ -334,7 +356,7 @@ class MazeDrawer:
         self.btn_color2 = game.btn_color2
         
         self.matrix = None
-        if self.main.maze is None:
+        if self.game.maze is None:
             return
         matrix = Matrix(self, self.main.maze)
         matrix.init_grid()
@@ -350,14 +372,14 @@ class MazeDrawer:
         self.cell_size = self.game.cell_size
         self.main = self.game.main
 
-        self.matrix = Matrix(self, self.main.maze)
+        self.matrix = Matrix(self, self.game.maze)
         self.matrix.init_grid()
 
 
     def init_matrix(self):
-        if self.main.maze is None:
+        if self.game.maze is None:
             return
-        matrix = Matrix(self, self.main.maze)
+        matrix = Matrix(self, self.game.maze)
         matrix.init_grid()
         self.matrix = matrix
 

@@ -110,13 +110,19 @@ class Animation:
         return self.frames[self.current_frame]
 
 class Entity:
-    def __init__(self):
+    def __init__(self, game):
+        self.game = game
         self.x = 0
         self.y = 0
         self.speed = 0
         self.spawned = False
         self.rect = None
         
+
+    def get_pos_in_maze(self):
+        maze_x = int((self.x - self.game.grilleRect.x) // self.game.cell_size)
+        maze_y = int((self.y - self.game.grilleRect.y) // self.game.cell_size)
+        return (maze_x, maze_y)
 
 def slice_spritesheet(sheet, frame_w, frame_h, margin=0, spacing=0):
     """Retourne une liste de frames (surfaces) découpées dans la spritesheet."""
@@ -159,12 +165,11 @@ def is_rect_fully_in_cell(rect, cell_x, cell_y, cell_size):
 
 class Player(Entity):
     def __init__(self, game):
-        super().__init__()
+        super().__init__(game)
         self.speed = 200  # pixels per second
         self.direction = "right"
 
         self.color = (0, 255, 255)
-        self.game = game
         # self.radius = game.cell_size //2
         self.radius = SPRITE_SIZE // 2 
 
@@ -186,9 +191,9 @@ class Player(Entity):
 
     def spawn(self):
         self.spawned = True
-        spawn_pos = self.game.main.maze.get("playerSpawn", (1, 1))
+        spawn_pos = self.game.maze.get("playerSpawn", (1, 1))
         if spawn_pos == (1, 1):
-            gh = self.game.main.maze.get("ghostHouse", [])
+            gh = self.game.maze.get("ghostHouse", [])
             if gh:
                 spawn_pos = (gh[0][0], gh[0][1] + 1)
         self.x = self.game.grilleRect.x + spawn_pos[0] * self.game.cell_size + self.game.cell_size // 2
@@ -210,10 +215,6 @@ class Player(Entity):
         else:
             pygame.draw.circle(screen, self.color, (self.x, self.y), self.radius)
 
-    def get_pos_in_maze(self):
-        maze_x = int((self.x - self.game.grilleRect.x) // self.game.cell_size)
-        maze_y = int((self.y - self.game.grilleRect.y) // self.game.cell_size)
-        return (maze_x, maze_y)
 
     def can_go(self, cell_pos):
         player_pos = self.get_pos_in_maze()
@@ -229,6 +230,9 @@ class Player(Entity):
         Calcule la prochaine position du joueur
         ATTENTION: le joueur ne se deplace qu'au centre de la cell en lignes droites
         """
+
+        
+
         dx = 0
         dy = 0
         player_pos = self.get_pos_in_maze()
@@ -236,7 +240,7 @@ class Player(Entity):
         left_pos = (player_pos[0] - 1, player_pos[1])
         up_pos = (player_pos[0], player_pos[1] - 1)
         down_pos = (player_pos[0], player_pos[1] + 1)
-        neighbors = self.game.main.maze["adjList"].get(player_pos, [])
+        neighbors = self.game.maze["adjList"].get(player_pos, [])
 
         cell_rect = self.game.get_cell_rect(player_pos[0], player_pos[1])
         
@@ -311,6 +315,24 @@ class Player(Entity):
         self.rect.y = self.y - self.radius
 
 
+        
+        # on verifie si il peut manger des pellets
+        # NOTE: Matrix.get_cell prend (row, col) soit (y, x). player_pos est (x, y).
+        cell = self.game.maze_drawer.matrix.get_cell(player_pos[1], player_pos[0])
+        if cell and cell.pellet:
+            # pellet_rect peut être None après ramassage
+            if cell.pellet_rect:
+                # Utiliser une détection par distance centre-à-centre (plus fiable pour cercle vs petit point)
+                pellet_cx, pellet_cy = cell.pellet_rect.center
+                pellet_radius = 5 if cell.big_pellet else 2
+                dx_p = self.x - pellet_cx
+                dy_p = self.y - pellet_cy
+                if dx_p * dx_p + dy_p * dy_p <= (self.radius + pellet_radius) ** 2:
+                    cell.pellet = False
+                    cell.big_pellet = False
+                    cell.pellet_rect = None
+
+
 class Game:
     def  __init__(self, main):
         self.main = main
@@ -336,7 +358,8 @@ class Game:
         # use the single clock owned by Main to avoid multiple clocks
         self.clock = main.clock
 
-
+        self.maze = None
+        # self.pellets = []
 
         try:
             sheet = load_image(SPTRITE_SHEET_PATH)
@@ -420,7 +443,7 @@ class Game:
     def step(self):
         # print("game step")
         dt = self.clock.get_time() / 1000.0  # convert to seconds
-        if not self.player.spawned and not self.main.maze is None:
+        if not self.player.spawned and not self.maze is None:
             print("spawning player")
             self.player.spawn()
         if self.player.spawned:
@@ -464,7 +487,6 @@ class Main:
         self.clock = pygame.time.Clock()
         self.objects = []
         self.currentMenu = None
-        self.maze = None
 
         self.game = Game(self)
         self.executor = ThreadPoolExecutor(max_workers=1)
@@ -505,7 +527,8 @@ class Main:
 
         # gestion des événements retour de la requête
         if event.type == MAZE_READY:
-            self.maze = event.maze
+            # self.maze = event.maze
+            self.game.maze = event.maze
             self.game.update_maze()
             self.request_in_progress = False
             print("Maze reçu et assigné.")
@@ -560,7 +583,7 @@ class Main:
     def draw(self):
         if self.currentMenu:
             self.currentMenu.draw(self.screen)
-        elif self.maze:
+        elif self.game.maze:
             self.game.draw()
         else:
             if self.request_in_progress:
@@ -571,7 +594,7 @@ class Main:
     def step(self):
         if self.currentMenu:
             return
-        if self.maze:
+        if self.game.maze:
             self.game.step()
         else:
             if self.request_in_progress and self.clock.tick() % 50 == 0:
