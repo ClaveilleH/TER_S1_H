@@ -385,7 +385,9 @@ class Game():
             self.screen.fill((0, 0, 0))  # Fill the screen with black
             if self.environment["Pacman"]["status"]=="dead":
                 break
+            
             pacman_move(self.maze,self.environment,direction)
+            
             self.draw()
 
             pygame.display.flip()
