@@ -50,6 +50,45 @@ WALL_WIDTH = 5
 SCREEN_WIDTH = 1400
 SCREEN_HEIGHT = 800
 
+def slice_spritesheet(sheet, frame_w, frame_h, margin=0, spacing=0):
+    """Retourne une liste de frames (surfaces) découpées dans la spritesheet."""
+    frames = []
+    sheet_w, sheet_h = sheet.get_size()
+    for y in range(margin, sheet_h - margin, frame_h + spacing):
+        for x in range(margin, sheet_w - margin, frame_w + spacing):
+            rect = pygame.Rect(x, y, frame_w, frame_h)
+            frames.append(sheet.subsurface(rect).copy())
+    return frames
+
+def load_image(path):
+    print("Loading image:", path)
+    print("Current working directory:", os.getcwd())
+    # img = pygame.image.load(path).convert_alpha() # pour si transparence
+    img = pygame.image.load(path).convert()
+    img.set_colorkey((255, 255, 255))
+    return img
+
+# def can_go(maze, entity):
+#     rect = entity.rect
+#     posX, posY = entity.game.pos_in_maze(rect.x + rect.width // 2, rect.y + rect.height // 2)
+#     # posX = (rect.x + (rect.width / 2)) // entity.game.cell_size
+#     # posY = (rect.y + (rect.height / 2)) // entity.game.cell_size
+#     directions = maze.get((posX, posY), [])
+#     possible_dir = []
+#     if (posX + 1, posY) in directions:
+#         possible_dir.append("right")
+#     if (posX - 1, posY) in directions:
+#         possible_dir.append("left")
+#     if (posX, posY + 1) in directions:
+#         possible_dir.append("down")
+#     if (posX, posY - 1) in directions:
+#         possible_dir.append("up")
+#     return possible_dir
+
+def is_rect_fully_in_cell(rect, cell_x, cell_y, cell_size):
+    cell_rect = pygame.Rect(cell_x * cell_size, cell_y * cell_size, cell_size, cell_size)
+    return cell_rect.contains(rect)
+
 class Settings:
     """
     Classe pour gérer les paramètres du jeu.
@@ -118,56 +157,83 @@ class Entity:
         self.spawned = False
         self.rect = None
         
+    def spawn(self):
+        self.spawned = True
 
     def get_pos_in_maze(self):
         maze_x = int((self.x - self.game.grilleRect.x) // self.game.cell_size)
         maze_y = int((self.y - self.game.grilleRect.y) // self.game.cell_size)
         return (maze_x, maze_y)
 
-def slice_spritesheet(sheet, frame_w, frame_h, margin=0, spacing=0):
-    """Retourne une liste de frames (surfaces) découpées dans la spritesheet."""
-    frames = []
-    sheet_w, sheet_h = sheet.get_size()
-    for y in range(margin, sheet_h - margin, frame_h + spacing):
-        for x in range(margin, sheet_w - margin, frame_w + spacing):
-            rect = pygame.Rect(x, y, frame_w, frame_h)
-            frames.append(sheet.subsurface(rect).copy())
-    return frames
+class Phantom(Entity):
+    def __init__(self, game, color="red", x=0, y=0):
+        super().__init__(game)
+        self.activated = False
+        self.speed = 200  # pixels per second
+        self.direction = "left"
+        self.x = x
+        self.y = y
+        self.radius = self.game.cell_size //2
+        # pink orange red blue
 
-def load_image(path):
-    print("Loading image:", path)
-    print("Current working directory:", os.getcwd())
-    # img = pygame.image.load(path).convert_alpha() # pour si transparence
-    img = pygame.image.load(path).convert()
-    img.set_colorkey((255, 255, 255))
-    return img
+        fps = 10
+        if color == "red":
+            anim = [game.frames[56:58], game.frames[58:60], game.frames[60:62], game.frames[62:64]]
+        elif color == "pink":
+            anim = [game.frames[70:72], game.frames[72:74], game.frames[74:76], game.frames[76:78]]
+        elif color == "blue":
+            anim = [game.frames[84:86], game.frames[86:88], game.frames[88:90], game.frames[90:92]]
+        else:  # orange
+            anim = [game.frames[98:100], game.frames[100:102], game.frames[102:104], game.frames[104:106]]
+        
+        self.animations = {
+                "right": Animation(anim[0], fps=fps, loop=True),
+                "left": Animation(anim[1], fps=fps, loop=True),
+                "up": Animation(anim[2], fps=fps, loop=True),
+                "down": Animation(anim[3], fps=fps, loop=True),
+            }
 
-# def can_go(maze, entity):
-#     rect = entity.rect
-#     posX, posY = entity.game.pos_in_maze(rect.x + rect.width // 2, rect.y + rect.height // 2)
-#     # posX = (rect.x + (rect.width / 2)) // entity.game.cell_size
-#     # posY = (rect.y + (rect.height / 2)) // entity.game.cell_size
-#     directions = maze.get((posX, posY), [])
-#     possible_dir = []
-#     if (posX + 1, posY) in directions:
-#         possible_dir.append("right")
-#     if (posX - 1, posY) in directions:
-#         possible_dir.append("left")
-#     if (posX, posY + 1) in directions:
-#         possible_dir.append("down")
-#     if (posX, posY - 1) in directions:
-#         possible_dir.append("up")
-#     return possible_dir
+        self.current_animation = self.animations[self.direction]
+        self.current_animation.reset()
+        self.rect = pygame.Rect(self.x - self.radius, self.y - self.radius, self.radius*2, self.radius*2)
+        
+    def draw(self, screen):
+        if not self.spawned:
+            return
+        dt = self.game.clock.get_time() / 1000.0  # convert to seconds
+        self.current_animation.update(dt)
+        frame = self.current_animation.get_frame()
+        if frame:
+            # frame a été redimensionnée à player_size lors de l'initialisation
+            screen.blit(frame, (self.x - frame.get_width() // 2, self.y - frame.get_height() // 2))
+        
+        pygame.draw.rect(screen, (255,0,0), self.rect, 2)
+    
+    def step(self, dt):
+        if not self.spawned:
+            return
+        if not self.activated:
+            return
+        # simple AI: move left and right
+        self.direction = "right" 
+        self.x += self.speed * dt
+        self.rect.x = self.x - self.radius
+        
+        # self.rect.y = self.y - self.radius
 
-def is_rect_fully_in_cell(rect, cell_x, cell_y, cell_size):
-    cell_rect = pygame.Rect(cell_x * cell_size, cell_y * cell_size, cell_size, cell_size)
-    return cell_rect.contains(rect)
+    def activate(self):
+        self.activated = True
+        sortie = self.game.ghost_doors[0][0]
+        self.x = self.game.grilleRect.x + sortie[0] * self.game.cell_size + self.game.cell_size // 2
+        self.y = self.game.grilleRect.y + sortie[1] * self.game.cell_size + self.game.cell_size // 2
+        self.rect.x = self.x - self.radius
+        self.rect.y = self.y - self.radius
 
 class Player(Entity):
     def __init__(self, game):
         super().__init__(game)
         self.speed = 200  # pixels per second
-        self.direction = "right"
+        self.direction = "down"
 
         self.color = (0, 255, 255)
         # self.radius = game.cell_size //2
@@ -185,7 +251,9 @@ class Player(Entity):
             "up": Animation(anim_up_frames, fps=fps, loop=True),
             "down": Animation(anim_down_frames, fps=fps, loop=True),
         }
-        self.current_animation = self.animations["right"]
+
+        
+        self.current_animation = self.animations[self.direction]
         self.current_animation.reset()
         # print(game.frames)
 
@@ -374,8 +442,10 @@ class Game:
         self.frames = [pygame.transform.scale(f, (self.player_size, self.player_size)) for f in raw_frames]
 
         self.player = Player(self)
+        self.entities = [self.player]
         self.maze_drawer = MazeDrawer(self)
 
+        self.ghost_doors = [((7,7), (7,8)), ((8,7), (8,8))]
 
     def pos_in_maze(self, x, y):
         maze_x = (x - self.grilleRect.x) // self.cell_size
@@ -439,6 +509,15 @@ class Game:
         if event.type == pygame.KEYUP:
             if event.key in self.keys_pressed:
                 self.keys_pressed.remove(event.key)
+        
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            mouse_x, mouse_y = event.pos
+            # vérifier si un fantôme a été cliqué
+            print("mouse clicked at", mouse_x, mouse_y)
+            for entity in self.entities:
+                if isinstance(entity, Phantom):
+                    if entity.rect.collidepoint(mouse_x, mouse_y):
+                        entity.activate()
 
     def step(self):
         # print("game step")
@@ -446,9 +525,10 @@ class Game:
         if not self.player.spawned and not self.maze is None:
             print("spawning player")
             self.player.spawn()
-        if self.player.spawned:
-            self.player.step(dt)
-        pass
+        # if self.player.spawned:
+        #     self.player.step(dt)
+        for entity in self.entities:
+            entity.step(dt)
 
     def draw(self):
         # self.draw_maze()
@@ -456,7 +536,9 @@ class Game:
         for button in self.buttons:
             button.draw(self.screen)
 
-        self.player.draw(self.screen)
+        for entity in self.entities:
+            entity.draw(self.screen)
+        # self.player.draw(self.screen)
 
     def get_cell_coords(self, cellPosX, cellPosY):
         x = self.grilleRect.x + cellPosX * self.cell_size
@@ -471,6 +553,21 @@ class Game:
     def update_maze(self):
         self.calculate_cell_size()
         self.maze_drawer.update_maze()
+        gostHouse = self.maze.get("ghostHouse", [])
+        ghost_collors = ["red", "pink", "blue", "orange"]
+        # ghost_doors = self.maze.get("doors", [])
+        i = 0
+        if gostHouse:
+            for pos in gostHouse:
+                if i >= len(ghost_collors):
+                    break
+                print("Ghost house cell at", pos)
+                x = self.grilleRect.x + pos[0] * self.cell_size + self.cell_size // 2
+                y = self.grilleRect.y + pos[1] * self.cell_size + self.cell_size // 2
+                self.entities.append(Phantom(self, color=ghost_collors[i], x=x, y=y))
+                i += 1
+        for entity in self.entities:
+            entity.spawn()
 
 class Main:    
     """
