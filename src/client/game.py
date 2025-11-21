@@ -33,6 +33,13 @@ def pacman_move(maze,environment,dircetion):
                     pacman["status"]="dead"
                 
 
+def ghost_move(maze,environment,ghost):
+    goal=environment["Pacman"]["position"]
+    chemin=djikstra(maze["adjList"],ghost["position"])
+    
+    
+    
+    
 def game(maze,environment):
     direction="DOWN"
     while  True:
