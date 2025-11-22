@@ -52,7 +52,7 @@ def init_environment(maze):
     return environment    
 
 
-def create_environment(maze,nb_ghosts=3):
+def create_environment(maze,nb_ghosts=1):
     environment=init_environment(maze)
     create_pacman(maze,environment)
     create_ghosts(maze,nb_ghosts,environment)

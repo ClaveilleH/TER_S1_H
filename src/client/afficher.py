@@ -5,6 +5,7 @@ import json
 import requests
 from environnement import create_environment
 from game import pacman_move
+from game import ghost_move
 import time
 from  rater import grading
 
@@ -161,12 +162,19 @@ def draw_maze(environment,screen: pygame.Surface, mazeDict: dict, tailleX: int, 
     x_pacman,y_pacman= environment["Pacman"]["position"]
     pellets=environment["Pac-dots"]
     big_pellets=environment["Powerpellets"]
+    ghosts_pos=[]
+    for ghost in environment["Ghosts"]:
+        if ghost["status"]=="alive":
+            ghosts_pos.append(ghost["position"])
     for i in range(tailleX):
         for j in range(tailleY):
             # cell = maze[i][j]
             x = margin + i * cell_size
             y = margin + j * cell_size
             # DESSIN DU POINT JAUNE DANS LA CASE DEMANDÉE
+            if (i,j)in ghosts_pos:
+                    pygame.draw.circle(screen, (0, 255, 0),(x + cell_size // 2, y + cell_size // 2),cell_size // 8)
+
             if (i, j) == (x_pacman, y_pacman):
                 if environment["Pacman"]["status"]=="powered":
                                     pygame.draw.circle(screen, (255, 255, 0),(x + cell_size // 2, y + cell_size // 2),cell_size // 3)
@@ -384,12 +392,15 @@ class Game():
      
             self.screen.fill((0, 0, 0))  # Fill the screen with black
             if self.environment["Pacman"]["status"]=="dead":
+                print("looser")
                 break
-            
             pacman_move(self.maze,self.environment,direction)
             
+            for ghost in[ ghost for ghost  in  self.environment["Ghosts"] if ghost["status"]=="alive"]  :
+                ghost_move(self.maze,self.environment,ghost)
+            
+    
             self.draw()
-
             pygame.display.flip()
             self.clock.tick(60)
             time.sleep(0.4)
