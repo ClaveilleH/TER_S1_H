@@ -57,6 +57,21 @@ class InkyAgent(BaseGhost): #cyan
      # plus imprévisible, dépend de Blinky + Pac-Man
     def __init__(self, index):
         super().__init__(index, maximize=False)
+    #sucharge
+    def chooseMove(self, state, legal):
+        ghost_pos = state.ghost_positions[self.index-1]
+        pac_pos = state.pacman_pos
+        blinky_pos = state.ghost_positions[0]
+        maze_adjlist = state.maze_adjlist
+
+        dist = manhattanDistance(ghost_pos[0], ghost_pos[1], pac_pos[0], pac_pos[1])
+        if dist < 8 : # fuit si trop proche, chasse sinon
+            self.maximize = True 
+            return super().chooseMove(state, legal)
+        # inky suit blinky "chase" ensemble 
+        else :
+            move = distancePath(ghost_pos, blinky_pos, legal, maze_adjlist, bfs)
+            return move    
         
     
 class ClydeAgent(BaseGhost): #orange
