@@ -122,6 +122,8 @@ def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, 
                     link_cells(maze["adjList"],current_cell,neighbor)    
     if is_ghost_house:
         maze["ghostHouse"]=closedSpace
+        link_cells(maze["adjList"], (left_x + 1,top_y),(left_x + 1 ,top_y + 1))
+
     else:
         maze["closedSpaces"].append(closedSpace)
 
@@ -139,7 +141,7 @@ def create_closed_area(maze: dict,house_width: int,house_height : int,zone_width
     :alignement : horyzontal ou vertical
     :num :nb de zones fermées
     """
-    assert num >=0 ,"ereur : le nombre de zones fermées ne peut être négtaif"
+    assert num >=0 ,"erreur : le nombre de zones fermées ne peut être négtaif"
     if num==0:
         return
     width = maze["width"]

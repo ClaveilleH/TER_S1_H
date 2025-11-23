@@ -4,6 +4,9 @@ import inspect
 import _asyncio as _asyncio_internal
 import os
 
+from ..agents.gameState import GameState
+from ..agents.ghostAgents import GhostReflexAgent
+
 try:
     import objects
     from mazeDrawer import MazeDrawer
@@ -168,12 +171,16 @@ class Entity:
 class Phantom(Entity):
     def __init__(self, game, color="red", x=0, y=0):
         super().__init__(game)
+        self.agent = GhostReflexAgent(self)  # IA
         self.activated = False
-        self.speed = 200  # pixels per second
-        self.direction = "left"
+        self.speed = 100  # pixels per second
+        self.direction = "down"
         self.x = x
         self.y = y
         self.radius = self.game.cell_size //2
+        self.current_action = None
+        self.time_since_last_choice = 0.0
+        self.action_interval = 0.5
         # pink orange red blue
 
         fps = 10
@@ -196,7 +203,7 @@ class Phantom(Entity):
         self.current_animation = self.animations[self.direction]
         self.current_animation.reset()
         self.rect = pygame.Rect(self.x - self.radius, self.y - self.radius, self.radius*2, self.radius*2)
-        
+
     def draw(self, screen):
         if not self.spawned:
             return
@@ -209,17 +216,109 @@ class Phantom(Entity):
         
         pygame.draw.rect(screen, (255,0,0), self.rect, 2)
     
+
     def step(self, dt):
-        if not self.spawned:
-            return
+        """
+        Calcule la prochaine position du fantôme.
+        Aligné sur la cellule, mouvement discret similaire au joueur.
+        """
         if not self.activated:
             return
-        # simple AI: move left and right
-        self.direction = "right" 
-        self.x += self.speed * dt
-        self.rect.x = self.x - self.radius
         
-        # self.rect.y = self.y - self.radius
+        # avancer le timer
+        self.time_since_last_choice += dt
+
+        state = self.game.get_game_state()
+        ghost_pos = self.get_pos_in_maze()
+        neighbors = self.game.maze["adjList"].get(ghost_pos, [])
+
+        # Positions des cellules adjacentes
+        right_pos = (ghost_pos[0] + 1, ghost_pos[1])
+        left_pos  = (ghost_pos[0] - 1, ghost_pos[1])
+        up_pos    = (ghost_pos[0], ghost_pos[1] - 1)
+        down_pos  = (ghost_pos[0], ghost_pos[1] + 1)
+ 
+        cell_rect = self.game.get_cell_rect(ghost_pos[0], ghost_pos[1])
+        cell_center_x = cell_rect.x + self.game.cell_size // 2
+        cell_center_y = cell_rect.y + self.game.cell_size // 2
+        
+        # Récupère l'action de l'agent
+        # Quand on peut choisir une nouvelle action
+        if self.time_since_last_choice >= self.action_interval :#and cell_rect.contains(self.rect):
+            # Choisir l'action de l'agent
+            action = self.agent.getAction(state)
+            print("action:", action, "pos:", self.rect.x, self.rect.y)
+
+
+            if action == "UP":    self.direction = "up"
+            elif action == "DOWN":  self.direction = "down"
+            elif action == "LEFT":  self.direction = "left"
+            elif action == "RIGHT": self.direction = "right"
+          
+            self.time_since_last_choice = 0.0
+
+
+        dx = dy = 0
+        margin = WALL_WIDTH
+
+        # Déplacement horizontal : forcer l'alignement vertical au centre
+        if self.direction == "right":
+            # Centrer le joueur verticalement
+            self.y = cell_center_y
+            if right_pos in neighbors:
+                self.current_animation = self.animations["right"]
+                dx += 1
+            else:
+                # Vérifier si on peut encore avancer dans la cellule actuelle
+                if self.rect.right < cell_rect.right - margin:
+                    self.current_animation = self.animations["right"]
+                    dx += 1
+        elif self.direction == "left":
+            # Centrer le joueur verticalement
+            self.y = cell_center_y
+            if left_pos in neighbors:
+                self.current_animation = self.animations["left"]
+                dx -= 1
+            else:
+                if self.rect.left > cell_rect.left + margin:
+                    self.current_animation = self.animations["left"]
+                    dx -= 1
+        
+        # Déplacement vertical : forcer l'alignement horizontal au centre
+        elif self.direction == "up":
+            # Centrer le joueur horizontalement
+            self.x = cell_center_x
+            if up_pos in neighbors:
+                self.current_animation = self.animations["up"]
+                dy -= 1
+            else:
+                if self.rect.top > cell_rect.top + margin:
+                    self.current_animation = self.animations["up"]
+                    dy -= 1
+        elif self.direction == "down":
+            # Centrer le joueur horizontalement
+            self.x = cell_center_x
+            if down_pos in neighbors:
+                self.current_animation = self.animations["down"]
+                dy += 1
+            else:
+                if self.rect.bottom < cell_rect.bottom - margin:
+                    self.current_animation = self.animations["down"]
+                    dy += 1
+        
+        # aimant à centre (corrige complètement le problème)
+        
+        # Mise à jour de la position
+        self.x += dx * self.speed * dt
+        self.y += dy * self.speed * dt
+        # Mise à jour du rectangle
+        self.rect.x = self.x - self.radius
+        self.rect.y = self.y - self.radius
+
+        # Mettre à jour l'animation
+        dt_anim = self.game.clock.get_time() / 1000.0
+        self.current_animation.update(dt_anim)
+
 
     def activate(self):
         self.activated = True
@@ -228,6 +327,10 @@ class Phantom(Entity):
         self.y = self.game.grilleRect.y + sortie[1] * self.game.cell_size + self.game.cell_size // 2
         self.rect.x = self.x - self.radius
         self.rect.y = self.y - self.radius
+        dt_anim = self.game.clock.get_time() / 1000.0
+        self.current_animation.update(dt_anim)
+
+
 
 class Player(Entity):
     def __init__(self, game):
@@ -256,6 +359,7 @@ class Player(Entity):
         self.current_animation = self.animations[self.direction]
         self.current_animation.reset()
         # print(game.frames)
+
 
     def spawn(self):
         self.spawned = True
@@ -298,9 +402,6 @@ class Player(Entity):
         Calcule la prochaine position du joueur
         ATTENTION: le joueur ne se deplace qu'au centre de la cell en lignes droites
         """
-
-        
-
         dx = 0
         dy = 0
         player_pos = self.get_pos_in_maze()
@@ -309,7 +410,7 @@ class Player(Entity):
         up_pos = (player_pos[0], player_pos[1] - 1)
         down_pos = (player_pos[0], player_pos[1] + 1)
         neighbors = self.game.maze["adjList"].get(player_pos, [])
-
+        
         cell_rect = self.game.get_cell_rect(player_pos[0], player_pos[1])
         
         # Calculer le centre de la cellule actuelle
@@ -381,8 +482,6 @@ class Player(Entity):
         # Mettre à jour le rectangle
         self.rect.x = self.x - self.radius
         self.rect.y = self.y - self.radius
-
-
         
         # on verifie si il peut manger des pellets
         # NOTE: Matrix.get_cell prend (row, col) soit (y, x). player_pos est (x, y).
@@ -399,6 +498,7 @@ class Player(Entity):
                     cell.pellet = False
                     cell.big_pellet = False
                     cell.pellet_rect = None
+                    self.game.score+=10
 
 
 class Game:
@@ -428,6 +528,7 @@ class Game:
 
         self.maze = None
         # self.pellets = []
+        self.score = 0
 
         try:
             sheet = load_image(SPTRITE_SHEET_PATH)
@@ -444,13 +545,45 @@ class Game:
         self.player = Player(self)
         self.entities = [self.player]
         self.maze_drawer = MazeDrawer(self)
+        #IA
+        self.ghost_agents = [] 
+        self.ghost_doors = [((7,8), (7,9)), ((8,8), (8,9))]
 
-        self.ghost_doors = [((7,7), (7,8)), ((8,7), (8,8))]
 
     def pos_in_maze(self, x, y):
         maze_x = (x - self.grilleRect.x) // self.cell_size
         maze_y = (y - self.grilleRect.y) // self.cell_size
         return (maze_x, maze_y)
+
+    def get_game_state(self):
+        """
+        Construit un GameState discret utilisé par les IA.
+        Positions sont des cellules (x,y) = coordonnées dans la grille.
+        """
+        # pacman cell
+        pacman_cell = self.player.get_pos_in_maze()
+
+        # ghost cells (dans l'ordre des Phantom créés dans self.entities)
+        ghost_cells = []
+        phantoms = []
+        for ent in self.entities:
+            if isinstance(ent, Phantom):
+                ghost_cells.append(ent.get_pos_in_maze())
+                phantoms.append(ent)
+
+
+        # maze adjlist attendu par GameState : dict {(x,y): [ (nx,ny), ...]}
+        ghost_house = self.maze.get("ghostHouse", [])
+        maze_adj = self.maze.get("adjList", {})
+
+        return GameState(
+            pacman_pos=pacman_cell,
+            ghost_positions=ghost_cells,
+            maze_adjlist=maze_adj,
+            score=self.score,
+            ghost_house= ghost_house
+        )
+    
 
     def calculate_cell_size(self):
         available_width = self.settings.SCREEN_WIDTH - self.reserved_space - 2 * 20
@@ -525,9 +658,18 @@ class Game:
         if not self.player.spawned and not self.maze is None:
             print("spawning player")
             self.player.spawn()
+        state = GameState.from_game(self)
         # if self.player.spawned:
         #     self.player.step(dt)
         for entity in self.entities:
+            #if isinstance(entity, Phantom):
+                # agent IA → choisit une direction
+                #action = entity.agent.getAction(state)
+                # appliquer l’action au fantôme
+                #entity.apply_action(action, dt)
+
+            #else:
+                # player
             entity.step(dt)
 
     def draw(self):
@@ -553,19 +695,24 @@ class Game:
     def update_maze(self):
         self.calculate_cell_size()
         self.maze_drawer.update_maze()
-        gostHouse = self.maze.get("ghostHouse", [])
-        ghost_collors = ["red", "pink", "blue", "orange"]
+        ghostHouse = self.maze.get("ghostHouse", [])
+        ghost_colors = ["red", "pink", "blue", "orange"]
         # ghost_doors = self.maze.get("doors", [])
         i = 0
-        if gostHouse:
-            for pos in gostHouse:
-                if i >= len(ghost_collors):
+        if ghostHouse:
+            for i, pos in enumerate(ghostHouse):
+                if i >= len(ghost_colors):
                     break
                 print("Ghost house cell at", pos)
                 x = self.grilleRect.x + pos[0] * self.cell_size + self.cell_size // 2
                 y = self.grilleRect.y + pos[1] * self.cell_size + self.cell_size // 2
-                self.entities.append(Phantom(self, color=ghost_collors[i], x=x, y=y))
+                phantom = Phantom(self, color=ghost_colors[i], x=x, y=y)
+                # IA create a corresponding ghost agent (index starts at 1)
+                phantom.agent.index = i + 1
+                self.entities.append(phantom)
+                self.ghost_agents.append(phantom.agent)
                 i += 1
+
         for entity in self.entities:
             entity.spawn()
 
