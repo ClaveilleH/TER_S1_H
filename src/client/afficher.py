@@ -393,6 +393,12 @@ class Game():
             self.screen.fill((0, 0, 0))  # Fill the screen with black
             if self.environment["Pacman"]["status"]=="dead":
                 print("looser")
+                print("score: ",self.environment["score"])
+
+                break
+            if len(self.environment["Pac-dots"])==0 and len (self.environment["Powerpellets"])==0:
+                print("winner")
+                print("score: ",self.environment["score"])
                 break
             pacman_move(self.maze,self.environment,direction)
             

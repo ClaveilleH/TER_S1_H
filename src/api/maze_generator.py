@@ -541,7 +541,7 @@ def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None
     miroir(maze, tailleX, impair)
     check_maze(maze, tailleX, tailleY)
     print("maze generated")
-    afficher_maze(maze)
+    #afficher_maze(maze)
     return maze
 
 
@@ -553,8 +553,8 @@ def afficher_maze(maze: dict) -> None:
     """
     print("Largeur du labyrinthe :", maze["width"], "Hauteur du labyrinthe :", maze["height"])
     print("Liste d'adjacence du labyrinthe :")
-    """for cell, neighbors in maze["adjList"].items():
-        print(f"{cell}: {neighbors}")"""
+    for cell, neighbors in maze["adjList"].items():
+        print(f"{cell}: {neighbors}")
     print("\n")
     print("Ghost House cells:", maze.get("ghostHouse", []))
     print("\nClosed Spaces:")

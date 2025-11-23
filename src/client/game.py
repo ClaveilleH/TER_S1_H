@@ -108,23 +108,8 @@ def game(maze,environment):
         pacman_move(maze,environment,direction)
         for ghost in[ ghost for ghost  in  environment["Ghosts"] if ghost["status"]=="alive"]  :
                 ghost_move(maze,environment,ghost)    
-        pacman_pos=environment["Pacman"]["position"]
-        if pacman_pos in environment["Pac-dots"]:
-                environment["score"]+=10
-                environment["Pac-dots"].remove(pacman_pos)
-        if pacman_pos in environment["Powerpellets"]:
-                environment["score"]+=50
-                environment["Powerpellets"].remove(pacman_pos)
-                environment["Pacman"]["status"]="powered"
-        pos_ghosts=[ghost["position"] for ghost in environment["Ghosts"] if ghost["status"]=="alive"]
-        if pacman_pos in pos_ghosts:
-                if environment["Pacman"]["status"]=="powered":
-                    environment["score"]+=200
-                    for ghost in environment["Ghosts"]:
-                        if ghost["position"]==pacman_pos:
-                            ghost["status"]="eaten"
-                else:
-                    environment["Pacman"]["status"]="dead"
+       
+                    
     
         time.sleep(0.4)
         
