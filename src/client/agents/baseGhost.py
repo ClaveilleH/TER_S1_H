@@ -1,4 +1,4 @@
-from .utils import distanceScores, manhattanDistance
+from .utils import distanceScores, manhattanDistance, distancePath, bfs
 import random
 
 class BaseGhost:
@@ -25,7 +25,7 @@ class BaseGhost:
         # chasser Pac-Man → minimise la distance  
         best_val = max(scores) if self.maximize else min(scores)
         best_actions = [legal[i] for i, score in enumerate(scores) if score == best_val]  
-        print("Ghost", self.index, "best_actions:", best_actions, flush=True)
+        #print("Ghost", self.index, "best_actions:", best_actions, flush=True)
 
         # retourne une action aléatoire parmi les meilleures  
         return random.choice(best_actions)
@@ -42,7 +42,16 @@ class BlinkyAgent(BaseGhost): #rouge
         # chasser Pac-Man → minimiser la distance 
         def __init__(self, index):
             super().__init__(index, maximize=False)
- 
+        #sucharge
+        def chooseMove(self, state, legal):
+            ghost_pos = state.ghost_positions[self.index-1]
+            pac_pos = state.pacman_pos
+            maze_adjlist = state.maze_adjlist
+
+            move = distancePath(ghost_pos, pac_pos, legal, maze_adjlist, bfs)
+        
+            return move
+
 
 class InkyAgent(BaseGhost): #cyan
      # plus imprévisible, dépend de Blinky + Pac-Man
@@ -54,12 +63,35 @@ class ClydeAgent(BaseGhost): #orange
      # alterne entre poursuite et fuite
     def __init__(self, index):
         super().__init__(index, maximize=True)
+    
+    #sucharge
+    def chooseMove(self, state, legal):
+        ghost_pos = state.ghost_positions[self.index-1]
+        pac_pos = state.pacman_pos
+        dist = manhattanDistance(ghost_pos[0], ghost_pos[1], pac_pos[0], pac_pos[1])
+        self.maximize = dist < 4  # fuit si trop proche, chasse sinon
+        return super().chooseMove(state, legal)
 
 
 class PinkyAgent(BaseGhost): #rose
-        #”ambusher” : tente de se placer devant Pac-Man
+    #”ambusher” : tente de se placer devant Pac-Man
     def __init__(self, index):
         super().__init__(index, maximize=False)
+    
+    #sucharge
+    def chooseMove(self, state, legal): 
+        avance = 3 #prévoit position pacman 3 coups dans le futur
+        ghost_pos = state.ghost_positions[self.index-1]
+        pac_pos = state.pacman_pos
+        #prévoit la future position du pacman
+        futurPacPos = [(pac_pos[0]+avance,pac_pos[1]),(pac_pos[0],pac_pos[1]+avance),(pac_pos[0]-avance,pac_pos[1]),(pac_pos[0],pac_pos[1]-avance)]
+        for elem in futurPacPos :
+            if elem in state.maze_adjlist :
+                pac_pos_futur = elem
+        state.pacman_pos = pac_pos_futur
+        return super().chooseMove(state, legal)
+
+        
     
 
 

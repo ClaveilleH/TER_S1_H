@@ -55,7 +55,7 @@ class GameState:
 
         poss = [possibility[x] for x in neighbors  if x in possibility
                  and ( ghost_pos in ghost_house or x not in ghost_house)]
-        print(f"poss = {poss}", flush=True)
+        print(f"poss = {poss}")
 
         return poss
 
