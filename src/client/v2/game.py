@@ -5,7 +5,7 @@ import _asyncio as _asyncio_internal
 import os
 
 from ..agents.gameState import GameState
-from ..agents.ghostAgents import GhostReflexAgent
+from ..agents.baseGhost import BlinkyAgent, PinkyAgent, InkyAgent, ClydeAgent
 
 try:
     import objects
@@ -171,7 +171,7 @@ class Entity:
 class Phantom(Entity):
     def __init__(self, game, color="red", x=0, y=0):
         super().__init__(game)
-        self.agent = GhostReflexAgent(self)  # IA
+        #self.agent = BlinkyAgent(self)  # IA
         self.activated = False
         self.speed = 100  # pixels per second
         self.direction = "down"
@@ -185,12 +185,16 @@ class Phantom(Entity):
 
         fps = 10
         if color == "red":
+            self.agent = BlinkyAgent(self)
             anim = [game.frames[56:58], game.frames[58:60], game.frames[60:62], game.frames[62:64]]
         elif color == "pink":
+            self.agent = PinkyAgent(self)
             anim = [game.frames[70:72], game.frames[72:74], game.frames[74:76], game.frames[76:78]]
         elif color == "blue":
+            self.agent = InkyAgent(self)
             anim = [game.frames[84:86], game.frames[86:88], game.frames[88:90], game.frames[90:92]]
         else:  # orange
+            self.agent = ClydeAgent(self)
             anim = [game.frames[98:100], game.frames[100:102], game.frames[102:104], game.frames[104:106]]
         
         self.animations = {
@@ -228,7 +232,6 @@ class Phantom(Entity):
         # avancer le timer
         self.time_since_last_choice += dt
 
-        state = self.game.get_game_state()
         ghost_pos = self.get_pos_in_maze()
         neighbors = self.game.maze["adjList"].get(ghost_pos, [])
 
@@ -246,6 +249,7 @@ class Phantom(Entity):
         # Quand on peut choisir une nouvelle action
         if self.time_since_last_choice >= self.action_interval :#and cell_rect.contains(self.rect):
             # Choisir l'action de l'agent
+            state = self.game.get_game_state()
             action = self.agent.getAction(state)
             print("action:", action, "pos:", self.rect.x, self.rect.y)
 
