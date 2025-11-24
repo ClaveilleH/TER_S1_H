@@ -174,7 +174,7 @@ class Phantom(Entity):
         #self.agent = BlinkyAgent(self)  # IA
         self.activated = False
         self.speed = 100  # pixels per second
-        self.direction = "down"
+        self.direction = "up"
         self.x = x
         self.y = y
         self.radius = self.game.cell_size //2
@@ -224,7 +224,7 @@ class Phantom(Entity):
     def step(self, dt):
         """
         Calcule la prochaine position du fantôme.
-        Aligné sur la cellule, mouvement discret similaire au joueur.
+        Aligné sur la cellule, mouvement similaire au joueur.
         """
         if not self.activated:
             return
@@ -251,7 +251,7 @@ class Phantom(Entity):
             # Choisir l'action de l'agent
             state = self.game.get_game_state()
             action = self.agent.getAction(state)
-            print("action:", action, "pos:", self.rect.x, self.rect.y)
+            #print("action:", action, "pos:", self.rect.x, self.rect.y)
 
 
             if action == "UP":    self.direction = "up"
@@ -320,9 +320,25 @@ class Phantom(Entity):
         self.rect.y = self.y - self.radius
 
         # Mettre à jour l'animation
-        dt_anim = self.game.clock.get_time() / 1000.0
-        self.current_animation.update(dt_anim)
+        #dt_anim = self.game.clock.get_time() / 1000.0
+        #self.current_animation.update(dt_anim)
 
+        # Mettre à jour le rectangle
+        self.rect.x = self.x - self.radius
+        self.rect.y = self.y - self.radius
+        
+        
+        # on verifie si collision avec pacman
+        pac_pos = self.game.player.get_pos_in_maze()
+        ghost_pos = self.get_pos_in_maze()
+        if pac_pos == ghost_pos :
+            if  self.game.player.powerPellet:
+                self.activated = False
+                
+            else : 
+                self.game.alive = False
+              
+                
 
     def activate(self):
         self.activated = True
@@ -341,7 +357,9 @@ class Player(Entity):
         super().__init__(game)
         self.speed = 200  # pixels per second
         self.direction = "down"
-
+        self.powerPellet = False
+        self.time_power_pellet = 0.0
+        self.duree_power_pellet = 3
         self.color = (0, 255, 255)
         # self.radius = game.cell_size //2
         self.radius = SPRITE_SIZE // 2 
@@ -478,7 +496,16 @@ class Player(Entity):
                 if self.rect.bottom < cell_rect.bottom - margin:
                     self.current_animation = self.animations["down"]
                     dy += 1
+                
+        #gère temps super pacman mangeur de ghosts
+        if self.time_power_pellet > self.duree_power_pellet :
+            self.time_power_pellet = 0
+            self.powerPellet = False
+
+        elif self.powerPellet :
+            self.time_power_pellet += dt
         
+
         # Mise à jour de la position
         self.x += dx * self.speed * dt
         self.y += dy * self.speed * dt
@@ -486,6 +513,7 @@ class Player(Entity):
         # Mettre à jour le rectangle
         self.rect.x = self.x - self.radius
         self.rect.y = self.y - self.radius
+        
         
         # on verifie si il peut manger des pellets
         # NOTE: Matrix.get_cell prend (row, col) soit (y, x). player_pos est (x, y).
@@ -499,10 +527,17 @@ class Player(Entity):
                 dx_p = self.x - pellet_cx
                 dy_p = self.y - pellet_cy
                 if dx_p * dx_p + dy_p * dy_p <= (self.radius + pellet_radius) ** 2:
+
+                    if cell.big_pellet:
+                        self.powerPellet = True
+                        self.time_power_pellet = 0
+
                     cell.pellet = False
                     cell.big_pellet = False
                     cell.pellet_rect = None
                     self.game.score+=10
+                    print(self.game.score)
+
 
 
 class Game:
@@ -533,6 +568,8 @@ class Game:
         self.maze = None
         # self.pellets = []
         self.score = 0
+        self.alive = True
+
 
         try:
             sheet = load_image(SPTRITE_SHEET_PATH)

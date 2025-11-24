@@ -25,7 +25,6 @@ class GameState:
     
     def getLegalActions(self, agent_index):
         ghost_house = self.ghost_house
-        print(f"getLegalActions called with agent_index={agent_index}")
         
         if not isinstance(agent_index, int):
             print("[ERREUR] agent_index n’est pas un int :", agent_index)
@@ -41,7 +40,7 @@ class GameState:
             return []
 
         ghost_pos = self.ghost_positions[ghost_idx]
-        print(f"ghost_pos = {ghost_pos}")
+        #print(f"ghost_pos = {ghost_pos}")
         
         possibility = {
             (ghost_pos[0] + 1, ghost_pos[1]): "RIGHT",
@@ -51,11 +50,11 @@ class GameState:
         }
 
         neighbors = self.maze_adjlist.get(ghost_pos, [])
-        print(f"neighbors = {neighbors}")
+        #print(f"neighbors = {neighbors}")
 
         poss = [possibility[x] for x in neighbors  if x in possibility
                  and ( ghost_pos in ghost_house or x not in ghost_house)]
-        print(f"poss = {poss}")
+        #print(f"poss = {poss}")
 
         return poss
 
