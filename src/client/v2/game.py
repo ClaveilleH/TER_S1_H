@@ -383,7 +383,9 @@ class Player(Entity):
             "up": Animation(anim_up_frames, fps=fps, loop=True),
             "down": Animation(anim_down_frames, fps=fps, loop=True),
         }
-
+        anim = game.frames[3:15] + [game.frames[15]]*2
+        self.dying_animation = Animation(anim, fps=10, loop=False)
+        self.in_death_animation = False
         
         self.current_animation = self.animations[self.direction]
         self.current_animation.reset()
@@ -391,6 +393,12 @@ class Player(Entity):
 
 
     def spawn(self):
+        # on verifie si l'animation de mort est terminée
+        # if self.dying_animation:
+        #     return
+        if self.current_animation == self.dying_animation:
+            if not self.current_animation.current_frame == len(self.dying_animation.frames) - 1:
+                return
         self.spawned = True
         spawn_pos = self.game.maze.get("playerSpawn", (1, 1))
         if spawn_pos == (1, 1):
@@ -403,8 +411,16 @@ class Player(Entity):
         self.radius = max(2, self.game.player_size // 2)
         self.rect = pygame.Rect(self.x - self.radius, self.y - self.radius, self.radius*2, self.radius*2)
 
+    def die(self):
+        print("Player died!")
+        self.spawned = False
+        self.current_animation = self.dying_animation
+        self.current_animation.reset()
+        
+
+
     def draw(self, screen):
-        if not self.spawned:
+        if not self.spawned and not self.current_animation == self.dying_animation:
             return
         dt = self.game.clock.get_time() / 1000.0  # convert to seconds
         # self.current_animation.update(dt)
@@ -434,6 +450,8 @@ class Player(Entity):
         Calcule la prochaine position du joueur
         ATTENTION: le joueur ne se deplace qu'au centre de la cell en lignes droites
         """
+        if not self.spawned:
+            return
         dx = 0
         dy = 0
         player_pos = self.get_pos_in_maze()
@@ -699,6 +717,10 @@ class Game:
             mouse_x, mouse_y = event.pos
             # vérifier si un fantôme a été cliqué
             print("mouse clicked at", mouse_x, mouse_y)
+            if self.player.spawned and self.player.rect.collidepoint(mouse_x, mouse_y):
+                print("Player clicked!")
+                self.player.die()
+                return
             for entity in self.entities:
                 if isinstance(entity, Phantom):
                     if entity.rect.collidepoint(mouse_x, mouse_y):
@@ -710,6 +732,7 @@ class Game:
         if not self.player.spawned and not self.maze is None:
             print("spawning player")
             self.player.spawn()
+            
         state = GameState.from_game(self)
         # if self.player.spawned:
         #     self.player.step(dt)
