@@ -28,7 +28,7 @@ class Cell:
         if (posX, posY) in ghostHouse or (posX, posY) in [cell for sublist in closedSpaces for cell in sublist]:
             self.pellet = False
         self.pellet_rect = pygame.Rect(self.x + self.size//2 -2, self.y + self.size//2 -2, 4, 4)
-
+        self.big_pellet_rect=pygame.Rect(self.x + self.size//2 -2, self.y + self.size//2 -2, 4, 4)
         self.walls = {"top": True, "right": True, "bottom": True, "left": True}
         self.inner_corners = {"top-left": None, "top-right": None, "bottom-right": None, "bottom-left": None}
         self.outer_corners = {"top-left": None, "top-right": None, "bottom-right": None, "bottom-left": None}
@@ -203,7 +203,7 @@ class Cell:
 
 
         # dessiner les pellets
-        if self.pellet:
+        if self.pellet or self.big_pellet:
             center_x = rect.x + rect.width // 2
             center_y = rect.y + rect.height // 2
             if self.big_pellet:
@@ -323,6 +323,7 @@ class Matrix:
                 # si on est dans un coin, -> big pellet
                 if (posX, posY) in [(0,0), (0,self.rows-1), (self.cols-1,0), (self.cols-1,self.rows-1)]:
                     cell.big_pellet = True
+                    cell.pellet=False
                 grid_row.append(cell)
             self.grid.append(grid_row)
         

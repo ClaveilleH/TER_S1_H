@@ -159,6 +159,7 @@ class Entity:
         self.speed = 0
         self.spawned = False
         self.rect = None
+        self.status=None
         
     def spawn(self):
         self.spawned = True
@@ -177,10 +178,12 @@ class Phantom(Entity):
         self.direction = "down"
         self.x = x
         self.y = y
+        self.status="alive"
         self.radius = self.game.cell_size //2
         self.current_action = None
         self.time_since_last_choice = 0.0
         self.action_interval = 0.5
+
         # pink orange red blue
 
         fps = 10
@@ -341,7 +344,7 @@ class Player(Entity):
         super().__init__(game)
         self.speed = 200  # pixels per second
         self.direction = "down"
-
+        self.status="alive"
         self.color = (0, 255, 255)
         # self.radius = game.cell_size //2
         self.radius = SPRITE_SIZE // 2 
@@ -503,6 +506,20 @@ class Player(Entity):
                     cell.big_pellet = False
                     cell.pellet_rect = None
                     self.game.score+=10
+        if cell and cell.big_pellet:
+            if cell.big_pellet_rect:
+                # Utiliser une détection par distance centre-à-centre (plus fiable pour cercle vs petit point)
+                big_pellet_cx, big_pellet_cy = cell.big_pellet_rect.center
+                big_pellet_radius = 5 if cell.big_pellet else 2
+                dx_p = self.x - big_pellet_cx
+                dy_p = self.y - big_pellet_cy
+                if dx_p * dx_p + dy_p * dy_p <= (self.radius + big_pellet_radius) ** 2:
+                    cell.big_pellet = False
+                    cell.big_pellet = False
+                    cell.big_pellet_rect = None
+                    self.game.score+=20
+                    self.status="powered"
+                    print("powered")
 
 
 class Game:
