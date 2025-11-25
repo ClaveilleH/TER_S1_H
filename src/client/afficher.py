@@ -4,8 +4,8 @@ from pygame.locals import QUIT
 import json
 import requests
 from environnement import create_environment
-from game import pacman_move
-from game import ghost_move
+from game import open_door
+from game import game
 import time
 from  rater import grading
 
@@ -164,7 +164,7 @@ def draw_maze(environment,screen: pygame.Surface, mazeDict: dict, tailleX: int, 
     big_pellets=environment["Powerpellets"]
     ghosts_pos=[]
     for ghost in environment["Ghosts"]:
-        if ghost["status"]=="alive":
+        if ghost["status"]!="eaten":
             ghosts_pos.append(ghost["position"])
     for i in range(tailleX):
         for j in range(tailleY):
@@ -257,7 +257,7 @@ class Game():
         self.input_box_G = InputBox(SCREEN_WIDTH - RESERVED_SPACE + 50, MARGIN + 50 + 10 + 50+50, inputbox_width, 40, self.set_newGrade, "Grade:"+str(self.grade))
 
         self.toggle_btn_color = ToggleButton(SCREEN_WIDTH - RESERVED_SPACE - 10, SCREEN_HEIGHT - MARGIN - 40, 100, 40, "COLOR", "COLOR", initial_state=False)
-        self.toggle_btn_color2 = ToggleButton(SCREEN_WIDTH - RESERVED_SPACE + 95, SCREEN_HEIGHT - MARGIN - 40 - 50, 100, 40, "COLOR 2", "COLOR 2", initial_state=True)
+        self.toggle_btn_color2 = ToggleButton(SCREEN_WIDTH - RESERVED_SPACE + 95, SCREEN_HEIGHT - MARGIN - 40 - 50, 100, 40, "COLOR 2", "COLOR 2", initial_state=False)
         self.toggle_btn_pos = ToggleButton(SCREEN_WIDTH - RESERVED_SPACE - 10, SCREEN_HEIGHT - MARGIN - 40 - 50, 100, 40, "POS", "POS", initial_state=False)
         
         self.btn_save = Button(SCREEN_WIDTH - RESERVED_SPACE + 95, SCREEN_HEIGHT - MARGIN - 40, 100, 40, "Save", self.save_maze)
@@ -307,6 +307,7 @@ class Game():
             # print(self.maze)
             self.environment=create_environment(self.maze)
             direction="DOWN"
+            open_door(self.maze)
             
         else:
             print("No generation function provided.")
@@ -386,24 +387,15 @@ class Game():
         direction="DOWN"
         self.new_maze()
         # self.test_veracite()
+        
         while self.run:
             for event in pygame.event.get():
                 self.event_handler(event)
      
             self.screen.fill((0, 0, 0))  # Fill the screen with black
-            if self.environment["Pacman"]["status"]=="dead":
-                print("looser")
-                print("score: ",self.environment["score"])
-
-                break
-            if len(self.environment["Pac-dots"])==0 and len (self.environment["Powerpellets"])==0:
-                print("winner")
-                print("score: ",self.environment["score"])
-                break
-            pacman_move(self.maze,self.environment,direction)
+          
             
-            for ghost in[ ghost for ghost  in  self.environment["Ghosts"] if ghost["status"]=="alive"]  :
-                ghost_move(self.maze,self.environment,ghost)
+            game(self.maze,self.environment,direction)
             
     
             self.draw()

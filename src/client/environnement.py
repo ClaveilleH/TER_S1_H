@@ -9,7 +9,7 @@ def loadJson(fichier) :
 
 def create_pellets(maze,environment):
     ghostHouse = [tuple(elem) for elem in maze["ghostHouse"]]
-    closedSpaces = [tuple(elem) for elem in maze["closedSpaces"]]
+    closedSpaces = [tuple(c) for zone in maze["closedSpaces"] for c in zone]
     height = maze["height"]
     width = maze["width"]
     Power_pellets = [(0,0), (0,height-1), (width-1,0), (width-1,height-1)]
@@ -24,8 +24,7 @@ def create_pellets(maze,environment):
 def create_pacman(maze,environment):
     width= maze["width"]
     height= maze["height"]
-    house_height= maze["houseHeight"]
-    pacman_start= width//2,height // 2 +  house_height //2 +1
+    pacman_start= width//2,height // 2+1
     status="alive"
     environment["Pacman"]={"position":pacman_start,"status":status}
 
@@ -34,10 +33,10 @@ def create_ghosts(maze,nb_ghosts,environment):
     width= maze["width"]
     height= maze["height"]
     house_height= maze["houseHeight"]
-    ghost_start= width//2+1, height //2 - house_height //2 -1
+    house_width=maze["houseWidth"]
     ghosts=[]
     for i in range (nb_ghosts):
-        ghost={"id":i,"position":ghost_start,"status":"alive"}
+        ghost={"id":i,"position":(width//2-house_width//2+i, height //2 ),"status":"home"}
         ghosts.append(ghost)
     environment["Ghosts"]=ghosts
     
@@ -52,7 +51,7 @@ def init_environment(maze):
     return environment    
 
 
-def create_environment(maze,nb_ghosts=1):
+def create_environment(maze,nb_ghosts=3):
     environment=init_environment(maze)
     create_pacman(maze,environment)
     create_ghosts(maze,nb_ghosts,environment)
