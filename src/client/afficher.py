@@ -7,7 +7,7 @@ from environnement import create_environment
 from game import open_door
 from game import game
 import time
-from  rater import grading
+from  rater import main_juge
 
 SCREEN_WIDTH = 800
 SCREEN_HEIGHT = 600
@@ -305,9 +305,14 @@ class Game():
             # self.cells = convert_maze_to_cells(self.maze, self.tailleX, self.tailleY)
             # print("New maze generated.")
             # print(self.maze)
+            self.grade=main_juge(self.maze)
+            self.input_box_G.text =  "Grade:"+str(self.grade)
+            self.input_box_G.txt_surface = FONT.render(self.input_box_G.text, True, (255, 255, 255))
+
             self.environment=create_environment(self.maze)
             direction="DOWN"
             open_door(self.maze)
+
             
         else:
             print("No generation function provided.")
