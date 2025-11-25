@@ -564,7 +564,7 @@ class Game:
         self.frames = [pygame.transform.scale(f, (self.player_size, self.player_size)) for f in raw_frames]
 
         self.player = Player(self)
-        self.entities = [self.player]
+        #self.entities = [self.player]
         self.maze_drawer = MazeDrawer(self)
         #IA
         self.ghost_agents = [] 
@@ -720,6 +720,8 @@ class Game:
         ghost_colors = ["red", "pink", "blue", "orange"]
         # ghost_doors = self.maze.get("doors", [])
         i = 0
+        self.entities = [self.player]
+
         if ghostHouse:
             for i, pos in enumerate(ghostHouse):
                 if i >= len(ghost_colors):
