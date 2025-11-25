@@ -7,6 +7,11 @@ def pacman_move(maze,environment,dircetion):
         pacman=environment["Pacman"]
         if pacman["status"]=="dead":
                 return
+        if pacman["status"]=="powered":
+            if  pacman["power_timer"] ==5:
+                 pacman["status"]="alive"
+            else:
+                pacman["power_timer"]+=1
         if len(environment["Pac-dots"])==0 and len (environment["Powerpellets"])==0:
             return
         pac_man_pos= pacman["position"]
@@ -29,6 +34,7 @@ def pacman_move(maze,environment,dircetion):
                       environment["score"]+=50
                       environment["Powerpellets"].remove(pacman_pos)
                       environment["Pacman"]["status"]="powered"
+                      environment["Pacman"]["power_timer"]=0
         pos_ghosts=[ghost["position"] for ghost in   environment["Ghosts"] if ghost["status"]=="alive"]
         if pacman_pos in pos_ghosts:
                 if   environment["Pacman"]["status"]=="powered":
