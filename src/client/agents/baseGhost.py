@@ -16,7 +16,9 @@ class BaseGhost:
     
     def chooseMove(self, state, legal):
         # surcharge dans les sous-classes fantômes
-        ghost_pos = state.ghost_positions[self.index-1]  
+        ghost_pos,ghost_status = state.ghosts[self.index-1] 
+        if ghost_status=="home":
+            return 
         pac_pos = state.pacman_pos  
 
         scores = distanceScores(ghost_pos, pac_pos, legal, self.directions, self.distanceEval)
@@ -44,10 +46,14 @@ class BlinkyAgent(BaseGhost): #rouge
             super().__init__(index, maximize=False)
         #sucharge
         def chooseMove(self, state, legal):
-            ghost_pos = state.ghost_positions[self.index-1]
+            ghost_pos ,ghost_status= state.ghosts[self.index-1]
             pac_pos = state.pacman_pos
             maze_adjlist = state.maze_adjlist
-
+            """if ghost_status=="home":
+                door_pos=()
+                move= distancePath(ghost_pos, door_pos, legal, maze_adjlist, bfs)
+                return move"""
+                
             move = distancePath(ghost_pos, pac_pos, legal, maze_adjlist, bfs)
         
             return move
@@ -59,9 +65,9 @@ class InkyAgent(BaseGhost): #cyan
         super().__init__(index, maximize=False)
     #sucharge
     def chooseMove(self, state, legal):
-        ghost_pos = state.ghost_positions[self.index-1]
+        ghost_pos,status = state.ghosts[self.index-1]
         pac_pos = state.pacman_pos
-        blinky_pos = state.ghost_positions[0]
+        blinky_pos,blinky_status = state.ghosts[0]
         maze_adjlist = state.maze_adjlist
 
         dist = manhattanDistance(ghost_pos[0], ghost_pos[1], pac_pos[0], pac_pos[1])
@@ -81,7 +87,7 @@ class ClydeAgent(BaseGhost): #orange
     
     #sucharge
     def chooseMove(self, state, legal):
-        ghost_pos = state.ghost_positions[self.index-1]
+        ghost_pos,ghost_status = state.ghosts[self.index-1]
         pac_pos = state.pacman_pos
         dist = manhattanDistance(ghost_pos[0], ghost_pos[1], pac_pos[0], pac_pos[1])
         self.maximize = dist < 4  # fuit si trop proche, chasse sinon
@@ -96,7 +102,7 @@ class PinkyAgent(BaseGhost): #rose
     #sucharge
     def chooseMove(self, state, legal): 
         avance = 3 #prévoit position pacman 3 coups dans le futur
-        ghost_pos = state.ghost_positions[self.index-1]
+        ghost_pos,status = state.ghosts[self.index-1]
         pac_pos = state.pacman_pos
         #prévoit la future position du pacman
         futurPacPos = [(pac_pos[0]+avance,pac_pos[1]),(pac_pos[0],pac_pos[1]+avance),(pac_pos[0]-avance,pac_pos[1]),(pac_pos[0],pac_pos[1]-avance)]

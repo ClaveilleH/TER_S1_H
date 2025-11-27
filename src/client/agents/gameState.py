@@ -1,7 +1,7 @@
 class GameState:
-    def __init__(self, pacman_pos=None, ghost_positions=None, maze_adjlist=None, pellets=None, score=None, ghost_house = None):
+    def __init__(self, pacman_pos=None, ghosts=None, maze_adjlist=None, pellets=None, score=None, ghost_house = None):
         self.pacman_pos = pacman_pos or (0,0)
-        self.ghost_positions = ghost_positions or []
+        self.ghosts = ghosts or []
         self.maze_adjlist = maze_adjlist or {}
         self.ghost_house = ghost_house or []
         self.score = score or 0
@@ -13,12 +13,12 @@ class GameState:
         state = cls() #classe GameState
         # recopier les infos utiles pour l'IA
         pacman_pos = game.player.get_pos_in_maze()
-        ghost_positions = [ghost.get_pos_in_maze() for ghost in game.entities if isinstance(ghost, Phantom)]
+        ghosts = [(ghost.get_pos_in_maze() ,ghost.status)for ghost in game.entities if isinstance(ghost, Phantom)]
         maze_adjlist = game.maze['adjList']
         score = game.score
         ghost_house= game.maze.get("ghostHouse", [])
 
-        state = cls(pacman_pos, ghost_positions, maze_adjlist, score, ghost_house)
+        state = cls(pacman_pos, ghosts, maze_adjlist, score, ghost_house)
 
         return state
     
@@ -36,11 +36,12 @@ class GameState:
             return []
 
         ghost_idx = agent_index - 1
-        if ghost_idx >= len(self.ghost_positions):
+        if ghost_idx >= len(self.ghosts):
             print(f"Fantôme {ghost_idx} pas encore créé")
             return []
 
-        ghost_pos = self.ghost_positions[ghost_idx]
+        ghost= self.ghosts[ghost_idx]
+        ghost_pos=ghost[0]
         print(f"ghost_pos = {ghost_pos}")
         
         possibility = {
@@ -65,21 +66,21 @@ class GameState:
         # clone
         new_state = GameState(
             pacman_pos=self.pacman_pos,
-            ghost_positions=self.ghost_positions[:],
+            ghosts=self.ghosts[:],
             maze_adjlist=self.maze_adjlist,
             score=self.score,
             gameOver=self.is_over,
         )
         
-        x, y = new_state.ghost_positions[agent_index - 1]
+        ((x, y ),status)= new_state.ghosts[agent_index - 1]
         if action == "UP": y -= 1
         elif action == "DOWN": y += 1
         elif action == "LEFT": x -= 1
         elif action == "RIGHT": x += 1
-        new_state.ghost_positions[agent_index - 1] = (x, y)
+        new_state.ghosts[agent_index - 1][0] = ((x, y),status)
 
         return new_state
 
     def getNumAgents(self):
-        return 1 + len(self.ghost_positions)
+        return 1 + len(self.ghosts)
 

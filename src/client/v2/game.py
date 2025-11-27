@@ -163,7 +163,9 @@ class Entity:
         
     def spawn(self):
         self.spawned = True
-
+    def get_status(self):
+        return self.status
+    
     def get_pos_in_maze(self):
         maze_x = int((self.x - self.game.grilleRect.x) // self.game.cell_size)
         maze_y = int((self.y - self.game.grilleRect.y) // self.game.cell_size)
@@ -173,12 +175,11 @@ class Phantom(Entity):
     def __init__(self, game, color="red", x=0, y=0):
         super().__init__(game)
         #self.agent = BlinkyAgent(self)  # IA
-        self.activated = False
         self.speed = 100  # pixels per second
         self.direction = "down"
         self.x = x
         self.y = y
-        self.status="alive"
+        self.status="home"
         self.radius = self.game.cell_size //2
         self.current_action = None
         self.time_since_last_choice = 0.0
@@ -229,9 +230,10 @@ class Phantom(Entity):
         Calcule la prochaine position du fantôme.
         Aligné sur la cellule, mouvement discret similaire au joueur.
         """
-        if not self.activated:
-            return
         
+        if self.status=="dead"or self.status=="home":
+            return
+            
         # avancer le timer
         self.time_since_last_choice += dt
 
@@ -248,13 +250,13 @@ class Phantom(Entity):
         cell_center_x = cell_rect.x + self.game.cell_size // 2
         cell_center_y = cell_rect.y + self.game.cell_size // 2
         
+        
         # Récupère l'action de l'agent
         # Quand on peut choisir une nouvelle action
         if self.time_since_last_choice >= self.action_interval :#and cell_rect.contains(self.rect):
             # Choisir l'action de l'agent
             state = self.game.get_game_state()
             action = self.agent.getAction(state)
-            print("action:", action, "pos:", self.rect.x, self.rect.y)
 
 
             if action == "UP":    self.direction = "up"
@@ -348,6 +350,7 @@ class Player(Entity):
         self.color = (0, 255, 255)
         # self.radius = game.cell_size //2
         self.radius = SPRITE_SIZE // 2 
+        self.timer=0
 
         # self.animation = Animation(game.frames, fps=10, loop=True)
         anim_right_frames = game.frames[0:3]
@@ -389,6 +392,9 @@ class Player(Entity):
         self.current_animation.update(dt)
         frame = self.current_animation.get_frame()
         if frame:
+            if self.status == "powered":
+                size = int(self.game.player_size * 2)
+                frame = pygame.transform.scale(frame, (size, size))
             # frame a été redimensionnée à player_size lors de l'initialisation
             screen.blit(frame, (self.x - frame.get_width() // 2, self.y - frame.get_height() // 2))
         else:
@@ -398,6 +404,8 @@ class Player(Entity):
     def can_go(self, cell_pos):
         player_pos = self.get_pos_in_maze()
         if not cell_pos in self.game.main.maze["adjList"].get(player_pos, []):
+            return False
+        if cell_pos in self.game.main.maze.get("ghostHouse", []):
             return False
         # on verifie que le joueur est bien aligné avec la cellule
         # si il deborde, on ne peut pas aller dans cette direction
@@ -441,7 +449,7 @@ class Player(Entity):
         if self.direction == "right":
             # Centrer le joueur verticalement
             self.y = cell_center_y
-            if right_pos in neighbors:
+            if right_pos in neighbors and right_pos not in  self.game.maze.get("ghostHouse", []):
                 self.current_animation = self.animations["right"]
                 dx += 1
             else:
@@ -452,7 +460,7 @@ class Player(Entity):
         elif self.direction == "left":
             # Centrer le joueur verticalement
             self.y = cell_center_y
-            if left_pos in neighbors:
+            if left_pos in neighbors and left_pos not in self.game.maze.get("ghostHouse", []):
                 self.current_animation = self.animations["left"]
                 dx -= 1
             else:
@@ -464,7 +472,7 @@ class Player(Entity):
         elif self.direction == "up":
             # Centrer le joueur horizontalement
             self.x = cell_center_x
-            if up_pos in neighbors:
+            if up_pos in neighbors and  up_pos  not in  self.game.maze.get("ghostHouse", []):
                 self.current_animation = self.animations["up"]
                 dy -= 1
             else:
@@ -474,7 +482,7 @@ class Player(Entity):
         elif self.direction == "down":
             # Centrer le joueur horizontalement
             self.x = cell_center_x
-            if down_pos in neighbors:
+            if down_pos in neighbors and down_pos not in  self.game.maze.get("ghostHouse", []):
                 self.current_animation = self.animations["down"]
                 dy += 1
             else:
@@ -485,7 +493,13 @@ class Player(Entity):
         # Mise à jour de la position
         self.x += dx * self.speed * dt
         self.y += dy * self.speed * dt
-        
+        if self.status =="powered" and self.timer==500:
+            self.status="alive"
+            self.timer=0
+            self.color=(0,255,255)
+        if self.status=="powered":
+            self.timer+=1
+            
         # Mettre à jour le rectangle
         self.rect.x = self.x - self.radius
         self.rect.y = self.y - self.radius
@@ -519,8 +533,9 @@ class Player(Entity):
                     cell.big_pellet_rect = None
                     self.game.score+=20
                     self.status="powered"
-                    print("powered")
-
+                    self.timer=0
+                    self.color=(255,0,0)
+       
 
 class Game:
     def  __init__(self, main):
@@ -585,21 +600,21 @@ class Game:
         pacman_cell = self.player.get_pos_in_maze()
 
         # ghost cells (dans l'ordre des Phantom créés dans self.entities)
-        ghost_cells = []
+        ghosts = []
         phantoms = []
         for ent in self.entities:
             if isinstance(ent, Phantom):
-                ghost_cells.append(ent.get_pos_in_maze())
+                ghosts.append((ent.get_pos_in_maze(),ent.get_status()))
                 phantoms.append(ent)
 
 
         # maze adjlist attendu par GameState : dict {(x,y): [ (nx,ny), ...]}
         ghost_house = self.maze.get("ghostHouse", [])
         maze_adj = self.maze.get("adjList", {})
-
+       
         return GameState(
             pacman_pos=pacman_cell,
-            ghost_positions=ghost_cells,
+            ghosts=ghosts,
             maze_adjlist=maze_adj,
             score=self.score,
             ghost_house= ghost_house
