@@ -1,10 +1,11 @@
 class GameState:
-    def __init__(self, pacman_pos=None, ghosts=None, maze_adjlist=None, pellets=None, score=None, ghost_house = None):
+    def __init__(self, pacman_pos=None, ghosts=None, maze_adjlist=None, pellets=None, score=None, ghost_house = None,door=None):
         self.pacman_pos = pacman_pos or (0,0)
         self.ghosts = ghosts or []
         self.maze_adjlist = maze_adjlist or {}
         self.ghost_house = ghost_house or []
         self.score = score or 0
+        self.door= door or (0,0)
 
 
     @classmethod
@@ -17,8 +18,8 @@ class GameState:
         maze_adjlist = game.maze['adjList']
         score = game.score
         ghost_house= game.maze.get("ghostHouse", [])
-
-        state = cls(pacman_pos, ghosts, maze_adjlist, score, ghost_house)
+        door= game.door
+        state = cls(pacman_pos, ghosts, maze_adjlist, score, ghost_house,door)
 
         return state
     

@@ -231,9 +231,9 @@ class Phantom(Entity):
         Aligné sur la cellule, mouvement discret similaire au joueur.
         """
         
-        if self.status=="dead"or self.status=="home":
+        if self.status=="dead":
             return
-            
+       
         # avancer le timer
         self.time_since_last_choice += dt
 
@@ -338,6 +338,7 @@ class Phantom(Entity):
         self.rect.y = self.y - self.radius
         dt_anim = self.game.clock.get_time() / 1000.0
         self.current_animation.update(dt_anim)
+      
 
 
 
@@ -552,7 +553,7 @@ class Game:
         self.color = False
         self.color2 = True
         self.wall_color = (0, 0, 255)
-
+        self.door=(self.tailleX//2, self.tailleY//2+1)
         self.buttons = []
         self.create_buttons()
 
@@ -617,7 +618,8 @@ class Game:
             ghosts=ghosts,
             maze_adjlist=maze_adj,
             score=self.score,
-            ghost_house= ghost_house
+            ghost_house= ghost_house,
+            door=self.door
         )
     
 
@@ -679,17 +681,18 @@ class Game:
             if event.key in self.keys_pressed:
                 self.keys_pressed.remove(event.key)
         
-        if event.type == pygame.MOUSEBUTTONDOWN:
+        """if event.type == pygame.MOUSEBUTTONDOWN:
             mouse_x, mouse_y = event.pos
             # vérifier si un fantôme a été cliqué
             print("mouse clicked at", mouse_x, mouse_y)
             for entity in self.entities:
                 if isinstance(entity, Phantom):
                     if entity.rect.collidepoint(mouse_x, mouse_y):
-                        entity.activate()
+                        entity.activate()"""
 
     def step(self):
         # print("game step")
+        
         dt = self.clock.get_time() / 1000.0  # convert to seconds
         if not self.player.spawned and not self.maze is None:
             print("spawning player")
