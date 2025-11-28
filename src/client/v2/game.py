@@ -159,7 +159,6 @@ class Entity:
         self.speed = 0
         self.spawned = False
         self.rect = None
-        
     def spawn(self):
         self.spawned = True
 
@@ -215,6 +214,7 @@ class Phantom(Entity):
         self.current_animation.update(dt)
         frame = self.current_animation.get_frame()
         if frame:
+           
             # frame a été redimensionnée à player_size lors de l'initialisation
             screen.blit(frame, (self.x - frame.get_width() // 2, self.y - frame.get_height() // 2))
         
@@ -226,8 +226,6 @@ class Phantom(Entity):
         Calcule la prochaine position du fantôme.
         Aligné sur la cellule, mouvement similaire au joueur.
         """
-        if not self.activated:
-            return
         
         # avancer le timer
         self.time_since_last_choice += dt
@@ -249,9 +247,18 @@ class Phantom(Entity):
         # Quand on peut choisir une nouvelle action
         if self.time_since_last_choice >= self.action_interval :#and cell_rect.contains(self.rect):
             # Choisir l'action de l'agent
-            state = self.game.get_game_state()
-            action = self.agent.getAction(state)
-            #print("action:", action, "pos:", self.rect.x, self.rect.y)
+            if not self.activated:
+                if ghost_pos[0]== self.game.tailleX//2 or  ghost_pos==self.game.tailleX//2+1:
+                    action="UP"
+                    self.activated=True
+                elif ghost_pos[0]<self.game.tailleX//2:
+                    action="RIGHT"
+                else:
+                    action="LEFT"
+            else:
+                state = self.game.get_game_state()
+                action = self.agent.getAction(state)
+                #print("action:", action, "pos:", self.rect.x, self.rect.y)
 
 
             if action == "UP":    self.direction = "up"
@@ -363,7 +370,6 @@ class Player(Entity):
         self.color = (0, 255, 255)
         # self.radius = game.cell_size //2
         self.radius = SPRITE_SIZE // 2 
-
         # self.animation = Animation(game.frames, fps=10, loop=True)
         anim_right_frames = game.frames[0:3]
         anim_left_frames = [game.frames[2]] + game.frames[14:16]
@@ -404,6 +410,9 @@ class Player(Entity):
         self.current_animation.update(dt)
         frame = self.current_animation.get_frame()
         if frame:
+            if self.powerPellet :
+                size = int(self.game.player_size * 1.5)
+                frame = pygame.transform.scale(frame, (size, size))
             # frame a été redimensionnée à player_size lors de l'initialisation
             screen.blit(frame, (self.x - frame.get_width() // 2, self.y - frame.get_height() // 2))
         else:
@@ -588,7 +597,7 @@ class Game:
         self.maze_drawer = MazeDrawer(self)
         #IA
         self.ghost_agents = [] 
-        self.ghost_doors = [((7,8), (7,9)), ((8,8), (8,9))]
+        self.ghost_doors = [(7,8), (8,8)]
 
 
     def pos_in_maze(self, x, y):
