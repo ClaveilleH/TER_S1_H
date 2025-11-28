@@ -248,7 +248,8 @@ class Phantom(Entity):
         if self.time_since_last_choice >= self.action_interval :#and cell_rect.contains(self.rect):
             # Choisir l'action de l'agent
             if not self.activated:
-                if ghost_pos[0]== self.game.tailleX//2 or  ghost_pos==self.game.tailleX//2+1:
+                print(ghost_pos)
+                if ghost_pos[0]== self.game.tailleX//2 or  ghost_pos[0]==self.game.tailleX//2-1:
                     action="UP"
                     self.activated=True
                 elif ghost_pos[0]<self.game.tailleX//2:
@@ -281,7 +282,7 @@ class Phantom(Entity):
                 dx += 1
             else:
                 # Vérifier si on peut encore avancer dans la cellule actuelle
-                if self.rect.right < cell_rect.right - margin:
+                #if self.rect.right < cell_rect.right - margin:
                     self.current_animation = self.animations["right"]
                     dx += 1
         elif self.direction == "left":
@@ -291,7 +292,7 @@ class Phantom(Entity):
                 self.current_animation = self.animations["left"]
                 dx -= 1
             else:
-                if self.rect.left > cell_rect.left + margin:
+                #if self.rect.left > cell_rect.left + margin:
                     self.current_animation = self.animations["left"]
                     dx -= 1
         
@@ -303,7 +304,7 @@ class Phantom(Entity):
                 self.current_animation = self.animations["up"]
                 dy -= 1
             else:
-                if self.rect.top > cell_rect.top + margin:
+                #if self.rect.top > cell_rect.top + margin:
                     self.current_animation = self.animations["up"]
                     dy -= 1
         elif self.direction == "down":
@@ -749,6 +750,7 @@ class Game:
         ghost_colors = ["red", "pink", "blue", "orange"]
         # ghost_doors = self.maze.get("doors", [])
         i = 0
+        self.entities=[self.player]
         if ghostHouse:
             for i, pos in enumerate(ghostHouse):
                 if i >= len(ghost_colors):
