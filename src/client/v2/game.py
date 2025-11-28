@@ -23,6 +23,7 @@ MAZE_READY = pygame.USEREVENT + 1
 MAZE_ERROR = pygame.USEREVENT + 2
 
 SPRITE_SIZE = 28 #33?
+ENTIY_SIZE = 25
 SPRITE_MARGIN = 2
 SPRITE_SPACING = 4
 SPTRITE_SHEET_PATH = "src/client/assets/sprite.png"
@@ -173,6 +174,8 @@ class Phantom(Entity):
         super().__init__(game)
         #self.agent = BlinkyAgent(self)  # IA
         self.activated = False
+        self.spawnAnimation = False
+        self.chosen_sortie = None
         self.speed = 100  # pixels per second
         self.direction = "up"
         self.x = x
@@ -245,21 +248,60 @@ class Phantom(Entity):
         cell_center_x = cell_rect.x + self.game.cell_size // 2
         cell_center_y = cell_rect.y + self.game.cell_size // 2
         
-        # Récupère l'action de l'agent
-        # Quand on peut choisir une nouvelle action
-        if self.time_since_last_choice >= self.action_interval :#and cell_rect.contains(self.rect):
-            # Choisir l'action de l'agent
-            state = self.game.get_game_state()
-            action = self.agent.getAction(state)
-            #print("action:", action, "pos:", self.rect.x, self.rect.y)
+        if self.spawnAnimation:
+            # se diriger vers la sortie choisie
+            # print("Ghost at", ghost_pos, "moving to sortie", self.chosen_sortie)
+            if ghost_pos == self.chosen_sortie:
+                # on verifie qu'il soit au centre de la cellule avec une marge pour éviter qu'il se bloque
+                center_margin = 10  # marge de tolérance en pixels
+                if abs(self.x - cell_center_x) < center_margin and abs(self.y - cell_center_y) < center_margin:
+                    self.chosen_sortie = None
+                    self.spawnAnimation = False
+                    print("Ghost exited ghost house")
+            else:
+                # choisir la direction la plus courte vers la sortie parmis les cases accessibles
+                # on rajoute les cells de la porte
+                for door in self.game.ghost_doors:
+                    if door[0] in self.game.maze.get("ghostHouse", []):
+                        neighbors.append(door[1])
+                    else:
+                        neighbors.append(door[0])
+                min_dist = float('inf')
+                best_direction = None
+                for cell in neighbors:
+                    dist = abs(cell[0] - self.chosen_sortie[0]) + abs(cell[1] - self.chosen_sortie[1])
+                    if dist < min_dist:
+                        min_dist = dist
+                        best_direction = cell
+                # définir la direction
+                if best_direction:
+                    if best_direction[0] > ghost_pos[0]:
+                        self.direction = "right"
+                    elif best_direction[0] < ghost_pos[0]:
+                        self.direction = "left"
+                    elif best_direction[1] > ghost_pos[1]:
+                        self.direction = "down"
+                    elif best_direction[1] < ghost_pos[1]:
+                        self.direction = "up"
+
+        else:
 
 
-            if action == "UP":    self.direction = "up"
-            elif action == "DOWN":  self.direction = "down"
-            elif action == "LEFT":  self.direction = "left"
-            elif action == "RIGHT": self.direction = "right"
-          
-            self.time_since_last_choice = 0.0
+            # Récupère l'action de l'agent
+            # Quand on peut choisir une nouvelle action
+            if self.time_since_last_choice >= self.action_interval :#and cell_rect.contains(self.rect):
+                # Choisir l'action de l'agent
+                state = self.game.get_game_state()
+                action = self.agent.getAction(state)
+                #print("action:", action, "pos:", self.rect.x, self.rect.y)
+
+
+                # if action == "UP":    self.direction = "up"
+                # elif action == "DOWN":  self.direction = "down"
+                # elif action == "LEFT":  self.direction = "left"
+                # elif action == "RIGHT": self.direction = "right"
+                self.direction = action.lower()
+                self.time_since_last_choice = 0.0
 
 
         dx = dy = 0
@@ -342,13 +384,29 @@ class Phantom(Entity):
 
     def activate(self):
         self.activated = True
-        sortie = self.game.ghost_doors[0][0]
-        self.x = self.game.grilleRect.x + sortie[0] * self.game.cell_size + self.game.cell_size // 2
-        self.y = self.game.grilleRect.y + sortie[1] * self.game.cell_size + self.game.cell_size // 2
-        self.rect.x = self.x - self.radius
-        self.rect.y = self.y - self.radius
-        dt_anim = self.game.clock.get_time() / 1000.0
-        self.current_animation.update(dt_anim)
+        self.spawnAnimation = True
+        # sortie = self.game.ghost_doors[0][0]
+        pos = self.get_pos_in_maze()
+        # on choisit la sortie la plus proche
+        min_dist = float('inf')
+        chosen_sortie = None
+        for door in self.game.ghost_doors:
+            if door[0] in self.game.maze.get("ghostHouse", []):
+                sortie = door[1]
+            else:
+                sortie = door[0]
+            dist = abs(sortie[0] - pos[0]) + abs(sortie[1] - pos[1])
+            if dist < min_dist:
+                min_dist = dist
+                chosen_sortie = sortie
+        self.chosen_sortie = chosen_sortie
+
+        # self.x = self.game.grilleRect.x + sortie[0] * self.game.cell_size + self.game.cell_size // 2
+        # self.y = self.game.grilleRect.y + sortie[1] * self.game.cell_size + self.game.cell_size // 2
+        # self.rect.x = self.x - self.radius
+        # self.rect.y = self.y - self.radius
+        # dt_anim = self.game.clock.get_time() / 1000.0
+        # self.current_animation.update(dt_anim)
 
 
 
@@ -606,7 +664,8 @@ class Game:
         self.maze_drawer = MazeDrawer(self)
         #IA
         self.ghost_agents = [] 
-        self.ghost_doors = [((7,8), (7,9)), ((8,8), (8,9))]
+        # self.ghost_doors = [((7,8), (7,9)), ((8,8), (8,9))]
+        self.ghost_doors = []
 
 
     def pos_in_maze(self, x, y):
@@ -760,6 +819,7 @@ class Game:
         self.calculate_cell_size()
         self.maze_drawer.update_maze()
         ghostHouse = self.maze.get("ghostHouse", [])
+        self.ghost_doors = self.maze.get("ghostDoors", [])
         ghost_colors = ["red", "pink", "blue", "orange"]
         # ghost_doors = self.maze.get("doors", [])
         i = 0
@@ -779,6 +839,8 @@ class Game:
 
         for entity in self.entities:
             entity.spawn()
+        
+        
 
 class Main:    
     """

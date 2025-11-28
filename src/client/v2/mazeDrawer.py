@@ -10,6 +10,8 @@ SPACING = 3
 CORNER_SPACING = 10
 LINE_COLOR = (20, 20, 155)
 INNER_LINE_COLOR = (100, 20, 25)
+DOOR_COLOR = (200, 200, 200)
+
 
 class Cell:
     def __init__(self, matrix, maze, posX, posY, btn_color):
@@ -23,8 +25,10 @@ class Cell:
         self.size = matrix.cell_size
         closedSpaces = maze.get("closedSpaces", [])
         ghostHouse = maze.get("ghostHouse", [])
+        ghostDoors = maze.get("ghostDoors", [])
         self.pellet = True
         self.big_pellet = False
+        self.door = False
         if (posX, posY) in ghostHouse or (posX, posY) in [cell for sublist in closedSpaces for cell in sublist]:
             self.pellet = False
         self.pellet_rect = pygame.Rect(self.x + self.size//2 -2, self.y + self.size//2 -2, 4, 4)
@@ -57,6 +61,33 @@ class Cell:
                         "bottom-right": self.walls["bottom"] and self.walls["right"],
                         "bottom-left": self.walls["bottom"] and self.walls["left"]}
         
+        for tupl in ghostDoors:
+            if (self.posX, self.posY) == tupl[0]:
+                self.door = True
+                other_cell = tupl[1]
+
+            if (self.posX, self.posY) == tupl[1]:
+                self.door = True
+                other_cell = tupl[0]
+            if self.door:
+                # déterminer quel mur enlever en fonction de la position de l'autre cellule
+                if other_cell[0] == self.posX and other_cell[1] == self.posY - 1:
+                    self.walls["top"] = False
+                elif other_cell[0] == self.posX + 1 and other_cell[1] == self.posY:
+                    self.walls["right"] = False
+                elif other_cell[0] == self.posX and other_cell[1] == self.posY + 1:
+                    self.walls["bottom"] = False
+                elif other_cell[0] == self.posX - 1 and other_cell[1] == self.posY:
+                    self.walls["left"] = False
+                # mettre à jour les coins intérieurs
+                self.inner_corners = {"top-left": self.walls["top"] and self.walls["left"],
+                                "top-right": self.walls["top"] and self.walls["right"],
+                                "bottom-right": self.walls["bottom"] and self.walls["right"],
+                                "bottom-left": self.walls["bottom"] and self.walls["left"]}
+                break
+        
+
+
 
     def init_outer_corners(self):
         if self.is_closed_space: 
@@ -384,10 +415,33 @@ class MazeDrawer:
         self.matrix = matrix
 
     def draw_maze(self):
+        
+        # dessine la portes de la ghost house
+        for door in self.game.ghost_doors:
+            cell1 = door[0]
+            cell2 = door[1]
+            x1 = cell1[0] * self.cell_size + self.grilleRect.x
+            y1 = cell1[1] * self.cell_size + self.grilleRect.y
+            x2 = cell2[0] * self.cell_size + self.grilleRect.x
+            y2 = cell2[1] * self.cell_size + self.grilleRect.y
+            # on dessine une ligne sur le mur entre les deux cellules
+            if cell1[0] == cell2[0]:  # même colonne -> mur horizontal
+                if cell1[1] < cell2[1]:
+                    door_x = x2 + 1
+                    door_y = y2 
+                else:
+                    door_x = x1 + 1
+                    door_y = y1
+                pygame.draw.line(self.screen, DOOR_COLOR,
+                                 (door_x, door_y),
+                                 (door_x + self.cell_size - 2 , door_y), 3)
+
+
         if not self.is_initialized():
             self.init_matrix()
         self.matrix.draw(self.screen)
-        
+
+
         # dessine le contour de la grille
         # haut
         pygame.draw.line(self.screen, INNER_LINE_COLOR,
