@@ -120,11 +120,16 @@ def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, 
                 nx, ny = neighbor
                 if  (left_x <= nx < right_x and bottom_y > ny >= top_y): #si voisin a l interieur du circuit  on conecte 
                     link_cells(maze["adjList"],current_cell,neighbor)    
+    
+    
+    # on gere les portes d'entrée/sortie de la ghost house
     if is_ghost_house:
         link_cells(maze["adjList"],current_cell,neighbor)    
 
         maze["ghostHouse"]=closedSpace
-        
+        maze["ghostDoors"].append(((left_x + 1,top_y),(left_x + 1 , top_y-1))) 
+        # print("ghost door added at :",(left_x + 1,top_y),(left_x + 1 , top_y-1))
+        # link_cells(maze["adjList"], (left_x + 1,top_y),(left_x + 1 , top_y-1))    
     else:
         maze["closedSpaces"].append(closedSpace)
 
@@ -211,6 +216,7 @@ def init_maze(width: int, height: int,house_width: int, house_height: int,zone_w
         "adjList": {},
         "closedSpaces": [],
         "ghostHouse": [],
+        "ghostDoors": [],
         "Grade": None,
     }
     maze["adjList"] = listeAdjacence(height, width)
@@ -403,6 +409,7 @@ def miroir(mazeDict: dict, fullWidth: int, impair: bool) -> dict:
         maze[key] = list(set(maze[key]))
     miroir_list_de_list(mazeDict["closedSpaces"],impair,width)
     miroir_list(mazeDict["ghostHouse"],impair,width)
+    miroir_list_de_list(mazeDict["ghostDoors"],impair,width)
     mazeDict["adjList"] = maze
     mazeDict["width"] = fullWidth
    

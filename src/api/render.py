@@ -39,6 +39,10 @@ def convert_maze_to_json(maze):
         dico["closedSpaces"].append( list(map(lambda v: list(v), liste)) )
 
     dico["ghostHouse"] = list(map(lambda v: list(v), maze.get("ghostHouse", [])))
+    dico["ghostDoor"] = []
+    for door in maze.get("ghostDoor", []):
+        dico["ghostDoor"].append( [list(door[0]), list(door[1])] )
+    # dico["Grade"] = maze["Grade"]
     # print(dico)
     return dico
     # return json.dumps(dico, indent=4, sort_keys=True)
