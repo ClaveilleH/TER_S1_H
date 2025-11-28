@@ -120,3 +120,25 @@ class ToggleButton:
 #         # Rectangle
 #         pygame.draw.rect(screen, self.color, self.rect, 2)
 
+
+class Score:
+    """
+    Classe pour afficher le score dans Pygame.
+    """
+    def __init__(self, game, x, y):
+        self.game = game
+        self.x = x
+        self.y = y
+        self.score = 0
+        self.color = (255, 255 , 0)
+        self.update_surface()
+
+    def update_surface(self):
+        self.txt_surface = self.game.FONT.render(f"Score : {self.score}", True, self.color)
+
+    def add(self, value):
+        self.score += value
+        self.update_surface()
+
+    def draw(self, screen):
+        screen.blit(self.txt_surface, (self.x, self.y))
