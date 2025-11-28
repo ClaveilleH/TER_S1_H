@@ -377,6 +377,8 @@ class Phantom(Entity):
                 
             else : 
                 self.game.alive = False
+                #pygame.quit() #un peu excessif?
+
               
                 
 
@@ -611,7 +613,8 @@ class Player(Entity):
                     cell.pellet = False
                     cell.big_pellet = False
                     cell.pellet_rect = None
-                    self.game.score+=10
+                    #self.game.score+=10
+                    self.game.score.add(10)
                     print(self.game.score)
 
 
@@ -631,9 +634,11 @@ class Game:
         self.color = False
         self.color2 = True
         self.wall_color = (0, 0, 255)
+        self.FONT = pygame.font.SysFont("freesansbold.ttf", 32)
 
         self.buttons = []
         self.create_buttons()
+
 
         self.keys_pressed = set()
         self.last_direction_pressed = None
@@ -643,7 +648,9 @@ class Game:
 
         self.maze = None
         # self.pellets = []
-        self.score = 0
+        #self.score = 0
+        self.score = objects.Score(self, 20, 20)
+
         self.alive = True
 
 
@@ -675,7 +682,7 @@ class Game:
 
     def get_game_state(self):
         """
-        Construit un GameState discret utilisé par les IA.
+        Construit un GameState utilisé par les ghost IA.
         Positions sont des cellules (x,y) = coordonnées dans la grille.
         """
         # pacman cell
@@ -722,7 +729,7 @@ class Game:
         self.free_space_x = self.settings.SCREEN_WIDTH - rect_size_width #- 2 * 20
         # taille du joueur en pixels (arrondie)
         self.player_size = max(4, int(self.cell_size * self.settings.PLAYER_SCALE))
-        
+    
 
     def create_buttons(self):
         self.buttons = []
@@ -1000,7 +1007,7 @@ class Main:
                 self.event_handler(event)
             
             self.screen.fill(self.settings.BACKGROUND_COLOR)
-
+            self.game.score.draw(self.screen)
             self.draw()
             self.step()
 

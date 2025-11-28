@@ -60,8 +60,8 @@ class GameState:
 
     
 
-    def generateSuccessor(self, agent_index, action):
-        # clone
+    def sauvegardePartie(self, agent_index, action):
+        # clone la partie - à modifier/continuer
         new_state = GameState(
             pacman_pos=self.pacman_pos,
             ghost_positions=self.ghost_positions[:],
@@ -79,6 +79,4 @@ class GameState:
 
         return new_state
 
-    def getNumAgents(self):
-        return 1 + len(self.ghost_positions)
 
