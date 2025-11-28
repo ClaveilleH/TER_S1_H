@@ -52,6 +52,7 @@ class MainMenu(Menu):
         self.game.current_menu = self.game.notation_menu
         print("Opening notation menu...")  # Logique pour ouvrir le menu de notation
 
+
     def quit_game(self):
         pygame.quit()
         exit()
