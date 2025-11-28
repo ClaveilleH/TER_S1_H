@@ -121,6 +121,8 @@ def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, 
                 if  (left_x <= nx < right_x and bottom_y > ny >= top_y): #si voisin a l interieur du circuit  on conecte 
                     link_cells(maze["adjList"],current_cell,neighbor)    
     if is_ghost_house:
+        link_cells(maze["adjList"],current_cell,neighbor)    
+
         maze["ghostHouse"]=closedSpace
         
     else:

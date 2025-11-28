@@ -155,7 +155,7 @@ def sum_numbers():
     
     ident = str(uuid4())
     json_maze["ident"] = ident
-    json_maze["rating"] = {"average": 0, "votes": []}
+    json_maze["rating"] = None
     
     # Enregistrer le labyrinthe dans MongoDB
     result = mazes_collection.insert_one(copy.deepcopy(json_maze))
@@ -237,7 +237,7 @@ def receive_data():
     
     ident = str(uuid4())
     json_maze["ident"] = ident
-    json_maze["rating"] = {"average": 0, "votes": []}
+    json_maze["rating"] = None
     
     # Enregistrer le labyrinthe dans MongoDB
     result = mazes_collection.insert_one(copy.deepcopy(json_maze))
