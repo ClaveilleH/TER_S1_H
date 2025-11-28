@@ -679,7 +679,7 @@ class Game:
         self.buttons.append(self.btn_color)
         self.btn_color2 = objects.ToggleButton(self.main, og + 120, self.screen.get_height() - 80, 100, 50, 'COLOR2', "COLOR2", initial_state=True)
         self.buttons.append(self.btn_color2)
-        btn_grade = objects.Button(self.main, og+ 20, 100, self.free_space_x / 2 - 40, 50, "Grade", self.main.set_newGrade)
+        btn_grade = objects.Button(self.main, og+ 20, 100, self.free_space_x / 2 - 40, 50, "Grade", self.main.get_new_maze)
         self.buttons.append(btn_grade)
         btn_new_maze = objects.Button(self.main, og+ 20, 20, self.free_space_x / 2 - 40, 50, "New Maze", self.main.get_new_maze)
         self.buttons.append(btn_new_maze)
