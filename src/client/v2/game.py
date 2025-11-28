@@ -786,7 +786,7 @@ class Game:
         # print("game step")
         dt = self.clock.get_time() / 1000.0  # convert to seconds
         if not self.player.spawned and not self.maze is None:
-            print("spawning player")
+            # print("spawning player")
             self.player.spawn()
             
         state = GameState.from_game(self)
@@ -836,7 +836,7 @@ class Game:
             for i, pos in enumerate(ghostHouse):
                 if i >= len(ghost_colors):
                     break
-                print("Ghost house cell at", pos)
+                # print("Ghost house cell at", pos)
                 x = self.grilleRect.x + pos[0] * self.cell_size + self.cell_size // 2
                 y = self.grilleRect.y + pos[1] * self.cell_size + self.cell_size // 2
                 phantom = Phantom(self, color=ghost_colors[i], x=x, y=y)
