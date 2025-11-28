@@ -9,7 +9,7 @@ import os
 from pymongo import MongoClient
 from mongo import mazes_collection
 
-
+print("Connecting to MongoDB Atlas...")
 MONGO_URI = os.environ.get("MONGO_URI")
 client = MongoClient(MONGO_URI)
 
@@ -19,6 +19,7 @@ try:
 except Exception as e:
     print("Connection failed:", e)
 
+print("Connected to MongoDB Atlas.")
 
 def get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones) -> dict:
     maze = maze_generator.create_pacman_maze(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
@@ -159,7 +160,7 @@ def sum_numbers():
     
     ident = str(uuid4())
     json_maze["ident"] = ident
-    json_maze["rating"] = {"average": 0, "votes": []}
+    json_maze["rating"] = None
     
     # Enregistrer le labyrinthe dans MongoDB
     result = mazes_collection.insert_one(copy.deepcopy(json_maze))
@@ -241,7 +242,7 @@ def receive_data():
     
     ident = str(uuid4())
     json_maze["ident"] = ident
-    json_maze["rating"] = {"average": 0, "votes": []}
+    json_maze["rating"] = None
     
     # Enregistrer le labyrinthe dans MongoDB
     result = mazes_collection.insert_one(copy.deepcopy(json_maze))
@@ -346,9 +347,8 @@ def get_lab_by_ident(ident):
 @app.route('/get_lab_list', methods=['GET'])
 def get_lab_list():
     # Retrieve a list of all mazes from MongoDB
-    mazes = mazes_collection.find({}, {"ident": 1, "name": 1, "_id": 0})
-    maze_list = list(mazes)
-    return jsonify(maze_list)
+    lst = [doc["_id"].__str__() for doc in mazes_collection.find({}, {"_id": 1})]
+    return jsonify(lst)
 
 if __name__ == "__main__":
     import os
