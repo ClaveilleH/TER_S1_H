@@ -622,6 +622,7 @@ class Player(Entity):
 class Game:
     def  __init__(self, main):
         self.main = main
+        self.timer=0
         self.settings = main.settings
         self.screen = main.screen
         self.tailleX = main.tailleX
@@ -645,14 +646,13 @@ class Game:
         self.dir_key_list = [pygame.K_RIGHT, pygame.K_LEFT, pygame.K_UP, pygame.K_DOWN]
         # use the single clock owned by Main to avoid multiple clocks
         self.clock = main.clock
-
         self.maze = None
         # self.pellets = []
         #self.score = 0
         self.score = objects.Score(self, 20, 20)
 
         self.alive = True
-
+        self.last_sortie = 0
 
         try:
             sheet = load_image(SPTRITE_SHEET_PATH)
@@ -695,6 +695,7 @@ class Game:
             if isinstance(ent, Phantom):
                 ghost_cells.append(ent.get_pos_in_maze())
                 phantoms.append(ent)
+                
 
 
         # maze adjlist attendu par GameState : dict {(x,y): [ (nx,ny), ...]}
@@ -777,10 +778,16 @@ class Game:
                 print("Player clicked!")
                 self.player.die()
                 return
+    
+    def handle_ghost_activation(self, dt):
+        if dt - self.last_sortie / 1000 > 5:
+                
             for entity in self.entities:
                 if isinstance(entity, Phantom):
-                    if entity.rect.collidepoint(mouse_x, mouse_y):
+                    if not entity.activated :
                         entity.activate()
+                        self.last_sortie=dt
+            
 
     def step(self):
         # print("game step")
@@ -802,6 +809,7 @@ class Game:
             #else:
                 # player
             entity.step(dt)
+        self.handle_ghost_activation(dt)
 
     def draw(self):
         # self.draw_maze()
@@ -848,6 +856,8 @@ class Game:
 
         for entity in self.entities:
             entity.spawn()
+        
+        self.last_sortie = self.clock.get_time()
         
         
 
