@@ -23,7 +23,7 @@ except Exception as e:
 
 print("Connected to MongoDB Atlas.")
 
-def get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones) -> dict:
+def _get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones) -> dict:
     maze = maze_generator.create_pacman_maze(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
     return maze
 
@@ -152,7 +152,7 @@ def sum_numbers():
     if not valid:
         return jsonify({"error": msg}), 400
 
-    maze = get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
+    maze = _get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
     json_maze = convert_maze_to_json(maze)
 
     # Générer un ident unique et stocker dans MongoDB
@@ -234,7 +234,7 @@ def receive_data():
     if not valid:
         return jsonify({"error": msg}), 400
 
-    maze = get_lab(tailleX, tailleY, house_width, house_height, zone_width, zone_height, alignement, nb_zones)
+    maze = _get_lab(tailleX, tailleY, house_width, house_height, zone_width, zone_height, alignement, nb_zones)
     json_maze = convert_maze_to_json(maze)
 
     # Générer un ident unique et stocker dans MongoDB
@@ -347,11 +347,13 @@ def get_lab_by_id(id):
         return jsonify({"error": "Maze not found"}), 404
     return jsonify(maze)
 
+
 @app.route('/get_lab_list', methods=['GET'])
 def get_lab_list():
     # Retrieve a list of all mazes from MongoDB
     lst = [doc["_id"].__str__() for doc in mazes_collection.find({}, {"_id": 1})]
     return jsonify(lst)
+
 
 @app.route('/rate/<id>', methods=['POST'])
 def rate(id):
@@ -360,20 +362,22 @@ def rate(id):
     if rating is None or not (1 <= rating <= 5):
         return jsonify({"error": "Rating must be an integer between 1 and 5"}), 400
 
-    maze = mazes_collection.find_one({"_id": id})
+    try:
+        obj_id = ObjectId(id)
+    except:
+        return jsonify({"error": "Invalid ID format"}), 400
+
+    maze = mazes_collection.find_one({"_id": obj_id})
     if maze is None:
         return jsonify({"error": "Maze not found"}), 404
 
-    votes = maze.get("rating", {}).get("votes", [])
-    votes.append(rating)
-    average = sum(votes) / len(votes)
-
     mazes_collection.update_one(
-        {"_id": id},
-        {"rating": rating}
+        {"_id": obj_id},           # <---- ici était l’erreur !
+        {"$set": {"rating": rating}}
     )
 
-    return jsonify({"message": "Rating submitted", "new_average": average})
+    return jsonify({"message": "Rating updated"})
+
 
 if __name__ == "__main__":
     import os
