@@ -811,17 +811,7 @@ class Game:
                 self.player.die()
                 return
     
-    def handle_ghost_activation(self, dt):
-            if self.player.spawned and self.player.rect.collidepoint(mouse_x, mouse_y):
-                print("Player clicked!")
-                self.player.die()
-                return
-            for entity in self.entities:
-                if isinstance(entity, Phantom):
-                    if not entity.activated :
-                        entity.activate()
-                        self.last_sortie=dt
-                        return 
+    
             
 
     def step(self):
