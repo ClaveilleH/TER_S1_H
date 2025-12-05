@@ -7,6 +7,8 @@ import time
 
 import os
 from pymongo import MongoClient
+from bson.objectid import ObjectId
+from bson.json_util import dumps
 from mongo import mazes_collection
 
 print("Connecting to MongoDB Atlas...")
@@ -336,10 +338,11 @@ def get_lab():
     return jsonify(json_maze)
 
 
-@app.route('/get_lab/<ident>', methods=['GET'])
-def get_lab_by_ident(ident):
+@app.route('/get_lab/<id>', methods=['GET'])
+def get_lab_by_id(id):
     # Retrieve the maze from MongoDB using the ident
-    maze = mazes_collection.find_one({"ident": ident})
+    maze = mazes_collection.find_one({"_id": ObjectId(id)})
+    maze = json.loads(dumps(maze))  # Convert ObjectId to string for JSON serialization
     if maze is None:
         return jsonify({"error": "Maze not found"}), 404
     return jsonify(maze)
@@ -349,6 +352,28 @@ def get_lab_list():
     # Retrieve a list of all mazes from MongoDB
     lst = [doc["_id"].__str__() for doc in mazes_collection.find({}, {"_id": 1})]
     return jsonify(lst)
+
+@app.route('/note_maze/<ident>', methods=['POST'])
+def note_maze(ident):
+    data = request.get_json()
+    rating = data.get("rating")
+    if rating is None or not (1 <= rating <= 5):
+        return jsonify({"error": "Rating must be an integer between 1 and 5"}), 400
+
+    maze = mazes_collection.find_one({"_id": ident})
+    if maze is None:
+        return jsonify({"error": "Maze not found"}), 404
+
+    votes = maze.get("rating", {}).get("votes", [])
+    votes.append(rating)
+    average = sum(votes) / len(votes)
+
+    mazes_collection.update_one(
+        {"_id": ident},
+        {"$set": {"rating": {"average": average, "votes": votes}}}
+    )
+
+    return jsonify({"message": "Rating submitted", "new_average": average})
 
 if __name__ == "__main__":
     import os
