@@ -176,6 +176,7 @@ class Phantom(Entity):
         self.activated = False
         self.spawnAnimation = False
         self.chosen_sortie = None
+        
         self.speed = 100  # pixels per second
         self.direction = "up"
         self.x = x
