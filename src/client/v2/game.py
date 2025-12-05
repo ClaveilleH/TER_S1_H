@@ -834,7 +834,6 @@ class Game:
             #else:
                 # player
             entity.step(dt)
-        self.handle_ghost_activation(dt)
 
     def draw(self):
         # self.draw_maze()
