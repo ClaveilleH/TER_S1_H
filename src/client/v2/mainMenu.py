@@ -1,18 +1,169 @@
 import pygame
+from concurrent.futures import ThreadPoolExecutor
 
 
 try:
     import objects
-    import notationMenu
 except ImportError:
     from . import objects
-    from . import notationMenu
+    from .. import request
+    # from .game import MAZE_BY_RATING_READY, MAZE_ERROR
+
+MAZE_ERROR = pygame.USEREVENT + 2
+MAZE_LIST_READY = pygame.USEREVENT + 3
+MAZE_BY_RATING_READY = pygame.USEREVENT + 4
 
 
 class Menu:
     def __init__(self, game):
         self.game = game
+        self.settings = game.settings
+        self.screen = game.screen
+        self.buttons = []
+        self.texts = []
+    
+
+    def handle_event(self, event):
+        for button in self.buttons:
+            button.handle_event(event)
+
+    def draw(self, surface):
+        surface.fill((50, 50, 50))  # Fond du menu
+        for button in self.buttons:
+            button.draw(surface)
+        for text in self.texts:
+            text.draw(surface)
+
+
+class ChercherMenu(Menu):
+    """
+    Classe pour gérer le menu de recherche de labyrinthe.
+    """
+    def __init__(self, game):
+        super().__init__(game)
+        # Initialisation spécifique au menu de recherche
+        self.note_buttons = {}
+        self.selected_note = None
+        self.mazes = []
+        self.request_in_progress = False
+        self.executor = ThreadPoolExecutor(max_workers=1)
+
+        self.create_buttons()
+        self.create_texts()
+        self.start_request_mazes_by_rating(4)
+
+    def create_texts(self):
+        # Exemple de création de textes pour le menu de recherche
+        txt = objects.Text(self.game, 20, 30, "Note cherchée : ", 36, (255, 255, 255))
+        self.texts.append(txt)
+
+    def select_note(self, note):
+        if note == self.selected_note:
+            # on deselectionne la note et on remet les couleurs par defaut
+            for n, button in self.note_buttons.items():
+                button.base_color = (100, 100, 255)  # Couleur par défaut
+                button.hover_color = (150, 150, 255)
+            self.selected_note = None
+            return
+        for n, button in self.note_buttons.items():
+            print(f"Updating button for note {n}")
+            if n == note:
+                button.base_color = (0, 200, 50)  # Vert pour la note sélectionnée
+                button.hover_color = (0, 250, 40)
+                print(f"Button for note {n} set to selected colors.")
+            else:
+                button.base_color = (200, 200, 200)  # Couleur par défaut
+                button.hover_color = (150, 150, 150)
+        self.selected_note = note
+        self.load_search_results()
+
+    def create_mazes_buttons(self, mazes):
+        rangeI = 3
+        rangeJ = 3
+        button_width = self.screen.get_width() // rangeI - 20
+        button_height = (self.screen.get_height() - 120) // rangeJ - 20
+        cpt = 0
+        for i in range(rangeI):
+            for j in range(rangeJ):
+                if cpt >= len(mazes):
+                    return
+                x = 10 + i * (button_width + 10)
+                y = 80 + j * (button_height + 10)
+                maze = self.mazes[cpt]
+                cpt += 1
+                maze_button = objects.LabButton(self.game, x, y, button_width, button_height,
+                maze_id=maze.get("id", "CPT"), callback=lambda mid=maze.get("id", "CPT"): print(f"Selected maze {mid}"))
+                self.buttons.append(maze_button)
+
+    def handle_event(self, event):
+        super().handle_event(event)
+        if event.type == MAZE_BY_RATING_READY:
+            self.mazes = event.mazes
+            if not self.mazes:
+                print("No mazes found with the selected rating.")
+                return
+            print(f"Received {len(self.mazes)} mazes with the selected rating.")
+            # Logique pour afficher les labyrinthes reçus
+            self.create_mazes_buttons(self.mazes)
+
+    def start_request_mazes_by_rating(self, rating):
+        if self.request_in_progress:
+            print("Request already in progress. Please wait.")
+            return
+        self.request_in_progress = True
+        self.executor.submit(self._request_mazes_by_rating, rating)
         
+
+    def _request_mazes_by_rating(self, rating):
+        # Fonction pour demander les labyrinthes par note au serveur
+        try:
+            mazes = request.request_get_mazes_by_rating(rating, limit=50)
+            
+            pygame.event.post(pygame.event.Event(MAZE_BY_RATING_READY, {'mazes': mazes}))
+        except Exception as e:
+            # print(f"Error requesting mazes by rating: {e}")
+            pygame.event.post(pygame.event.Event(MAZE_ERROR, {'error': str(e)}))
+        finally:
+            try:
+                self.request_in_progress = False
+            except AttributeError:
+                pass
+
+    def load_search_results(self):
+        print("Loading search results...")  # Logique pour charger les résultats de recherche
+        if self.selected_note is not None:
+            self.request_in_progress = True
+            # Lancer la requête dans un thread séparé pour ne pas bloquer le menu
+            # import threading
+            # threading.Thread(target=self._request_mazes_by_rating, args=(self.selected_note,)).start()
+            self.start_request_mazes_by_rating(self.selected_note)
+
+    def next_page(self):
+        print("Next page button clicked")  # Logique pour aller à la page suivante
+    
+    def prev_page(self):
+        print("Previous page button clicked")  # Logique pour aller à la page précédente
+
+    def create_buttons(self):
+        # Exemple de création de boutons pour le menu de recherche
+        spacing = 10
+        note_1_button = objects.Button(self.game, 220, 20, 50, 50, "1", lambda: self.select_note(1))
+        note_2_button = objects.Button(self.game, 280, 20, 50, 50, "2", lambda: self.select_note(2))
+        note_3_button = objects.Button(self.game, 340, 20, 50, 50, "3", lambda: self.select_note(3))
+        note_4_button = objects.Button(self.game, 400, 20, 50, 50, "4", lambda: self.select_note(4))
+        note_5_button = objects.Button(self.game, 460, 20, 50, 50, "5", lambda: self.select_note(5))
+        self.buttons.extend([note_1_button, note_2_button, note_3_button, note_4_button, note_5_button])
+        self.note_buttons = {
+            1: note_1_button,
+            2: note_2_button,
+            3: note_3_button,
+            4: note_4_button,
+            5: note_5_button
+        }
+        button_next = objects.Button(self.game, spacing, self.screen.get_height() - 60, 150, 50, "<<", self.prev_page)
+        button_prev = objects.Button(self.game, self.screen.get_width() - 150 - spacing, self.screen.get_height() - 60, 150, 50, ">>", self.next_page)
+        self.buttons.extend([button_next, button_prev])
+
 
 class MainMenu(Menu):
     """
@@ -33,8 +184,8 @@ class MainMenu(Menu):
         
         # on split l'ecran en 4 boutons
         spacing = 10
-        start_button = objects.Button(self.game, spacing, spacing, self.screen.get_width() // 2 - spacing, self.screen.get_height() // 2 - spacing, "Jouer", self.start_game)
-        settings_button = objects.Button(self.game, self.screen.get_width() // 2 + spacing, spacing, self.screen.get_width() // 2 - spacing*2, self.screen.get_height() // 2 - spacing, "Noter", self.open_notation_menu)
+        start_button = objects.Button(self.game, spacing, spacing, self.screen.get_width() // 2 - spacing, self.screen.get_height() // 2 - spacing, "Jouer Aléatoire", self.start_game)
+        settings_button = objects.Button(self.game, self.screen.get_width() // 2 + spacing, spacing, self.screen.get_width() // 2 - spacing*2, self.screen.get_height() // 2 - spacing, "Chercher", self.open_search_menu)
         quit_button = objects.Button(self.game, spacing, self.screen.get_height() // 2 + spacing, self.screen.get_width() // 2 - spacing, self.screen.get_height() // 2 - spacing*2, "Quit", self.quit_game)
         self.buttons.extend([start_button, settings_button, quit_button])
         # start_button = objects.Button(self.game, 100, 100, 100, 50, "Start", self.switch_to_game_callback)
@@ -45,23 +196,17 @@ class MainMenu(Menu):
         self.buttons.append(start_button)
 
     def start_game(self):
-        print("Starting game...")  # Logique pour démarrer le jeu
+        if self.switch_to_game_callback:
+            self.switch_to_game_callback()
 
-    def open_notation_menu(self):
-        self.game.notation_menu = notationMenu.NotationMenu(self.game)
-        self.game.current_menu = self.game.notation_menu
-        print("Opening notation menu...")  # Logique pour ouvrir le menu de notation
 
+    def open_search_menu(self):
+        self.game.chercher_menu = ChercherMenu(self.game)
+        self.game.currentMenu = self.game.chercher_menu
+        print("Opening search menu...")  # Logique pour ouvrir le menu de recherche
 
     def quit_game(self):
         pygame.quit()
         exit()
 
-    def handle_event(self, event):
-        for button in self.buttons:
-            button.handle_event(event)
-
-    def draw(self, surface):
-        surface.fill((50, 50, 50))  # Fond du menu
-        for button in self.buttons:
-            button.draw(surface)
+    

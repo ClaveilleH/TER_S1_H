@@ -21,6 +21,9 @@ SCREEN_HEIGHT = 600
 
 MAZE_READY = pygame.USEREVENT + 1
 MAZE_ERROR = pygame.USEREVENT + 2
+MAZE_LIST_READY = pygame.USEREVENT + 3
+MAZE_BY_RATING_READY = pygame.USEREVENT + 4
+
 
 SPRITE_SIZE = 28 #33?
 ENTIY_SIZE = 25
@@ -186,7 +189,6 @@ class Phantom(Entity):
         self.action_interval = 0.5
         self.alive = True
         self.time_bf_start = 0.0
-        self.dead_time = 0.0
         # pink orange red blue
 
         fps = 10
@@ -222,17 +224,6 @@ class Phantom(Entity):
                 "down": Animation(anim, fps=fps, loop=True),
             }
         
-        self.in_death_animation = False
-
-        anim = game.frames[66:68]
-
-        self.dying_animation =  {
-                "right": Animation(anim, fps=fps, loop=True),
-                "left": Animation(anim, fps=fps, loop=True),
-                "up": Animation(anim, fps=fps, loop=True),
-                "down": Animation(anim, fps=fps, loop=True),
-            }
-
 
         anim = [game.frames[78:79], game.frames[79:80], game.frames[80:81], game.frames[81:82]]
         self.going_home = {
@@ -279,11 +270,6 @@ class Phantom(Entity):
         if not self.activated :
             self.activate()
         
-        if self.dead_time < 1.0 and self.in_death_animation:
-            self.dead_time += dt
-            
-        
-        self.in_death_animation = False
 
         # avancer le timer
         self.time_since_last_choice += dt
@@ -341,7 +327,7 @@ class Phantom(Entity):
 
         else:
 
-            if self.going_home_animation and not self.in_death_animation:
+            if self.going_home_animation :
                 self.animations = self.going_home
 
             # Récupère l'action de l'agent
@@ -448,11 +434,10 @@ class Phantom(Entity):
             self.animations = self.animationsPrincipales
 
         if pac_pos == ghost_pos :
-            if  self.game.player.powerPellet:
+            if  self.game.player.powerPellet and self.alive:
                 #self.activated = False
+                self.game.score.add(200)
                 self.alive = False
-                self.in_death_animation = True
-                self.animations = self.dying_animation
                 self.going_home_animation = True
                 
                 
@@ -888,6 +873,9 @@ class Game:
 
         for entity in self.entities:
             entity.draw(self.screen)
+        
+        self.score.draw(self.screen)
+        
         # self.player.draw(self.screen)
 
     def get_cell_coords(self, cellPosX, cellPosY):
@@ -937,7 +925,7 @@ class Main:
         self.tailleY = tailleY
         pygame.init()
         self.settings = Settings()
-        self.screen = pygame.display.set_mode((self.settings.SCREEN_WIDTH, self.settings.SCREEN_HEIGHT), pygame.RESIZABLE)
+        self.screen = pygame.display.set_mode((self.settings.SCREEN_WIDTH, self.settings.SCREEN_HEIGHT))#, pygame.RESIZABLE)
         pygame.display.set_caption("TER_S1_H")
         self.clock = pygame.time.Clock()
         self.objects = []
@@ -966,6 +954,7 @@ class Main:
             obj.handle_event(event)
         
         if self.currentMenu:
+            # print("Handling event in current menu:", event)
             self.currentMenu.handle_event(event)
         else:
             self.game.event_handler(event)
@@ -1006,6 +995,7 @@ class Main:
         self.request_in_progress = True
         # soumet la tâche au ThreadPoolExecutor (non bloquant)
         self.executor.submit(self._maze_request_worker, self.tailleX, self.tailleY)
+    
     async def new_maze(self):
         print("Generating new maze...")
         self.maze = self.request_maze_func(self.tailleX, self.tailleY)
@@ -1062,18 +1052,16 @@ class Main:
     def main_loop(self):
         self.run = True
         self.get_new_maze()
-        # self.currentMenu = MainMenu(self, self.switch_to_game)
+        self.currentMenu = MainMenu(self, self.switch_to_game)
         while self.run:
             # tick first so clock.get_time() returns a proper delta inside draw/step
             self.clock.tick(60)
 
             for event in pygame.event.get():
-                if self.currentMenu:
-                    self.currentMenu.handle_event(event)
                 self.event_handler(event)
             
             self.screen.fill(self.settings.BACKGROUND_COLOR)
-            self.game.score.draw(self.screen)
+
             self.draw()
             self.step()
 

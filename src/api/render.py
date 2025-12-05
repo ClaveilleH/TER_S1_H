@@ -23,7 +23,7 @@ except Exception as e:
 
 print("Connected to MongoDB Atlas.")
 
-def get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones) -> dict:
+def _get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones) -> dict:
     maze = maze_generator.create_pacman_maze(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
     return maze
 
@@ -152,7 +152,7 @@ def sum_numbers():
     if not valid:
         return jsonify({"error": msg}), 400
 
-    maze = get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
+    maze = _get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
     json_maze = convert_maze_to_json(maze)
 
     # Générer un ident unique et stocker dans MongoDB
@@ -234,7 +234,7 @@ def receive_data():
     if not valid:
         return jsonify({"error": msg}), 400
 
-    maze = get_lab(tailleX, tailleY, house_width, house_height, zone_width, zone_height, alignement, nb_zones)
+    maze = _get_lab(tailleX, tailleY, house_width, house_height, zone_width, zone_height, alignement, nb_zones)
     json_maze = convert_maze_to_json(maze)
 
     # Générer un ident unique et stocker dans MongoDB
@@ -332,9 +332,10 @@ def get_lab():
     result = mazes_collection.insert_one(copy.deepcopy(json_maze))
     ident = str(result.inserted_id)  # Convertir l’ObjectId en string
 
+    # on ajoute l'identifiant MongoDB au labyrinthe
+    json_maze["ident"] = ident    
+    
     # Renvoyer une réponse JSON propre
-    
-    
     return jsonify(json_maze)
 
 
@@ -347,33 +348,64 @@ def get_lab_by_id(id):
         return jsonify({"error": "Maze not found"}), 404
     return jsonify(maze)
 
+
 @app.route('/get_lab_list', methods=['GET'])
 def get_lab_list():
     # Retrieve a list of all mazes from MongoDB
     lst = [doc["_id"].__str__() for doc in mazes_collection.find({}, {"_id": 1})]
     return jsonify(lst)
 
-@app.route('/note_maze/<ident>', methods=['POST'])
-def note_maze(ident):
+@app.route('/get_all_by_rating/<rating>', methods=['GET'])
+def get_all_by_rating(rating):
+    try:
+        rating = int(rating)
+    except ValueError:
+        return jsonify({"error": "Rating must be an integer"}), 400
+
+    if not (1 <= rating <= 5):
+        return jsonify({"error": "Rating must be between 1 and 5"}), 400
+
+    mazes = mazes_collection.find({"rating": rating})
+    maze_list = [json.loads(dumps(maze)) for maze in mazes]
+    return jsonify(maze_list)
+
+@app.route('/get_by_rating/<rating>/<int:limit>', methods=['GET'])
+def get_by_rating(rating, limit):
+    try:
+        rating = int(rating)
+    except ValueError:
+        return jsonify({"error": "Rating must be an integer"}), 400
+
+    if not (1 <= rating <= 5):
+        return jsonify({"error": "Rating must be between 1 and 5"}), 400
+
+    mazes = mazes_collection.find({"rating": rating}).limit(limit)
+    maze_list = [json.loads(dumps(maze)) for maze in mazes]
+    return jsonify(maze_list)
+
+@app.route('/rate/<id>', methods=['POST'])
+def rate(id):
     data = request.get_json()
     rating = data.get("rating")
     if rating is None or not (1 <= rating <= 5):
         return jsonify({"error": "Rating must be an integer between 1 and 5"}), 400
 
-    maze = mazes_collection.find_one({"_id": ident})
+    try:
+        obj_id = ObjectId(id)
+    except:
+        return jsonify({"error": "Invalid ID format"}), 400
+
+    maze = mazes_collection.find_one({"_id": obj_id})
     if maze is None:
         return jsonify({"error": "Maze not found"}), 404
 
-    votes = maze.get("rating", {}).get("votes", [])
-    votes.append(rating)
-    average = sum(votes) / len(votes)
-
     mazes_collection.update_one(
-        {"_id": ident},
-        {"$set": {"rating": {"average": average, "votes": votes}}}
+        {"_id": obj_id},           # <---- ici était l’erreur !
+        {"$set": {"rating": rating}}
     )
 
-    return jsonify({"message": "Rating submitted", "new_average": average})
+    return jsonify({"message": "Rating updated"})
+
 
 if __name__ == "__main__":
     import os
