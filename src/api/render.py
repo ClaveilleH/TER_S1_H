@@ -326,7 +326,7 @@ def get_lab():
     
     ident = str(uuid4())
     json_maze["ident"] = ident
-    json_maze["rating"] = {"average": 0, "votes": []}
+    json_maze["rating"] = None
     
     # Enregistrer le labyrinthe dans MongoDB
     result = mazes_collection.insert_one(copy.deepcopy(json_maze))
