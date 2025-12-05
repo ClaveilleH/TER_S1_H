@@ -72,9 +72,11 @@ class InkyAgent(BaseGhost): #cyan
         ghost_pos = state.ghost_positions[self.index-1]
         maze_adjlist = state.maze_adjlist
         if home :
-            home_pos = state.ghost_house
-            move = distancePath(ghost_pos, home_pos, legal, maze_adjlist, bfs)
-            return move
+                x,y = state.ghost_house[0]
+                home_pos = (x,y-1)
+                move = distancePath(ghost_pos, home_pos, legal, maze_adjlist, bfs)
+                return move    
+
         else :
             pac_pos = state.pacman_pos 
             blinky_pos = state.ghost_positions[0]
@@ -98,10 +100,12 @@ class ClydeAgent(BaseGhost): #orange
     def chooseMove(self, state, legal, home):
         ghost_pos = state.ghost_positions[self.index-1]
         if home :
-            home_pos = state.ghost_house
             maze_adjlist = state.maze_adjlist
+            x,y = state.ghost_house[0]
+            home_pos = (x,y-1)
             move = distancePath(ghost_pos, home_pos, legal, maze_adjlist, bfs)
             return move
+        
         else :
             pac_pos = state.pacman_pos 
             dist = manhattanDistance(ghost_pos[0], ghost_pos[1], pac_pos[0], pac_pos[1])
@@ -119,8 +123,9 @@ class PinkyAgent(BaseGhost): #rose
         avance = 4 #prévoit position pacman 4 coups dans le futur
         ghost_pos = state.ghost_positions[self.index-1]
         if home :
-            home_pos = state.ghost_house
             maze_adjlist = state.maze_adjlist
+            x,y = state.ghost_house[0]
+            home_pos = (x,y-1)
             move = distancePath(ghost_pos, home_pos, legal, maze_adjlist, bfs)
             return move
         else :

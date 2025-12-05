@@ -186,6 +186,7 @@ class Phantom(Entity):
         self.action_interval = 0.5
         self.alive = True
         self.time_bf_start = 0.0
+        self.dead_time = 0.0
         # pink orange red blue
 
         fps = 10
@@ -206,14 +207,46 @@ class Phantom(Entity):
             anim = [game.frames[98:100], game.frames[100:102], game.frames[102:104], game.frames[104:106]]
             self.waiting_time = 1.0
         
-        self.animations = {
+        self.animationsPrincipales = {
                 "right": Animation(anim[0], fps=fps, loop=True),
                 "left": Animation(anim[1], fps=fps, loop=True),
                 "up": Animation(anim[2], fps=fps, loop=True),
                 "down": Animation(anim[3], fps=fps, loop=True),
             }
 
+        anim = game.frames[64:66]
+        self.danger =  {
+                "right": Animation(anim, fps=fps, loop=True),
+                "left": Animation(anim, fps=fps, loop=True),
+                "up": Animation(anim, fps=fps, loop=True),
+                "down": Animation(anim, fps=fps, loop=True),
+            }
+        
+        self.in_death_animation = False
+
+        anim = game.frames[66:68]
+
+        self.dying_animation =  {
+                "right": Animation(anim, fps=fps, loop=True),
+                "left": Animation(anim, fps=fps, loop=True),
+                "up": Animation(anim, fps=fps, loop=True),
+                "down": Animation(anim, fps=fps, loop=True),
+            }
+
+
+        anim = [game.frames[78:79], game.frames[79:80], game.frames[80:81], game.frames[81:82]]
+        self.going_home = {
+                "right": Animation(anim[0], fps=fps, loop=True),
+                "left": Animation(anim[1], fps=fps, loop=True),
+                "up": Animation(anim[2], fps=fps, loop=True),
+                "down": Animation(anim[3], fps=fps, loop=True),
+            }
+        
+        self.going_home_animation = False
+
+        self.animations=self.animationsPrincipales
         self.current_animation = self.animations[self.direction]
+
         self.current_animation.reset()
         self.rect = pygame.Rect(self.x - self.radius, self.y - self.radius, self.radius*2, self.radius*2)
 
@@ -223,12 +256,13 @@ class Phantom(Entity):
         dt = self.game.clock.get_time() / 1000.0  # convert to seconds
         self.current_animation.update(dt)
         frame = self.current_animation.get_frame()
-        if frame:
+        if frame :
             # frame a été redimensionnée à player_size lors de l'initialisation
             screen.blit(frame, (self.x - frame.get_width() // 2, self.y - frame.get_height() // 2))
         
         pygame.draw.rect(screen, (255,0,0), self.rect, 2)
     
+  
 
     def step(self, dt):
         """
@@ -239,12 +273,21 @@ class Phantom(Entity):
         #    return
 
         if self.time_bf_start < self.waiting_time :
-            self.time_bf_start+=dt
+            self.time_bf_start += dt
             return
+        
         if not self.activated :
             self.activate()
+        
+        if self.dead_time > 10.0 and self.in_death_animation:
+            self.dead_time += dt
+            return
+        
+        self.in_death_animation = True
+
         # avancer le timer
         self.time_since_last_choice += dt
+
         ghost_pos = self.get_pos_in_maze()
         neighbors = self.game.maze["adjList"].get(ghost_pos, [])
     
@@ -258,6 +301,8 @@ class Phantom(Entity):
         cell_center_x = cell_rect.x + self.game.cell_size // 2
         cell_center_y = cell_rect.y + self.game.cell_size // 2
         
+        
+
         if self.spawnAnimation:
             # se diriger vers la sortie choisie
             # print("Ghost at", ghost_pos, "moving to sortie", self.chosen_sortie)
@@ -267,7 +312,7 @@ class Phantom(Entity):
                 if abs(self.x - cell_center_x) < center_margin and abs(self.y - cell_center_y) < center_margin:
                     self.chosen_sortie = None
                     self.spawnAnimation = False
-                    print("Ghost exited ghost house")
+                    #print("Ghost exited ghost house")
             else:
                 # choisir la direction la plus courte vers la sortie parmis les cases accessibles
                 # on rajoute les cells de la porte
@@ -296,13 +341,15 @@ class Phantom(Entity):
 
         else:
 
+            if self.going_home_animation and not self.in_death_animation:
+                self.animations = self.going_home
 
             # Récupère l'action de l'agent
             # Quand on peut choisir une nouvelle action
             if self.time_since_last_choice >= self.action_interval :#and cell_rect.contains(self.rect):
                 # Choisir l'action de l'agent
-                
                 state = self.game.get_game_state()
+
                 if self.alive :
                     action = self.agent.getAction(state,False)
                 else :
@@ -320,7 +367,7 @@ class Phantom(Entity):
 
         dx = dy = 0
         margin = WALL_WIDTH
-
+        
         # Déplacement horizontal : forcer l'alignement vertical au centre
         if self.direction == "right":
             # Centrer le joueur verticalement
@@ -394,17 +441,26 @@ class Phantom(Entity):
         if ghost_house == ghost_pos and not self.alive :
             self.activated = False
 
+
+        if  self.game.player.powerPellet and not(self.going_home_animation):
+            self.animations = self.danger
+        elif not(self.going_home_animation):
+            self.animations = self.animationsPrincipales
+
         if pac_pos == ghost_pos :
             if  self.game.player.powerPellet:
                 #self.activated = False
                 self.alive = False
+                self.in_death_animation = True
+                self.animations = self.dying_animation
+                self.going_home_animation = True
                 
-            else : 
+                
+            elif self.alive : 
                 self.game.alive = False
                 self.game.player.die()
                 #pygame.quit() #un peu excessif?
 
- 
 
     def activate(self):
         self.activated = True
@@ -441,7 +497,7 @@ class Player(Entity):
         self.direction = "down"
         self.powerPellet = False
         self.time_power_pellet = 0.0
-        self.duree_power_pellet = 3
+        self.duree_power_pellet = 15
         self.color = (0, 255, 255)
         # self.radius = game.cell_size //2
         self.radius = SPRITE_SIZE // 2 
@@ -487,7 +543,7 @@ class Player(Entity):
         self.rect = pygame.Rect(self.x - self.radius, self.y - self.radius, self.radius*2, self.radius*2)
 
     def die(self):
-        print("Player died!")
+        #print("Player died!")
         self.spawned = False
         self.current_animation = self.dying_animation
         self.current_animation.reset()
@@ -637,7 +693,7 @@ class Player(Entity):
                     cell.pellet_rect = None
                     #self.game.score+=10
                     self.game.score.add(10)
-                    print(self.game.score)
+                    #print(self.game.score)
 
 
 
@@ -679,7 +735,7 @@ class Game:
         try:
             sheet = load_image(SPTRITE_SHEET_PATH)
         except Exception as e:
-            print("Erreur: impossible de charger", SPTRITE_SHEET_PATH, e)
+            #print("Erreur: impossible de charger", SPTRITE_SHEET_PATH, e)
             pygame.quit()
             exit(1)
             
