@@ -347,30 +347,13 @@ def get_lab_by_id(id):
         return jsonify({"error": "Maze not found"}), 404
     return jsonify(maze)
 
+
 @app.route('/get_lab_list', methods=['GET'])
 def get_lab_list():
     # Retrieve a list of all mazes from MongoDB
     lst = [doc["_id"].__str__() for doc in mazes_collection.find({}, {"_id": 1})]
     return jsonify(lst)
 
-
-# @app.route('/rate/<int:id>/<int:rating>', methods=['GET'])
-# def rate_get(id, rating):
-#     if not (1 <= rating <= 5):
-#         return jsonify({"error": "Rating must be an integer between 1 and 5"}), 400
-
-#     maze = mazes_collection.find_one({"_id": id})
-#     if maze is None:
-#         return jsonify({"error": "Maze not found"}), 404
-
-#     votes.append(rating)
-
-#     mazes_collection.update_one(
-#         {"_id": id},
-#         {"rating": rating}
-#     )
-
-#     return jsonify({"message": "Rating submitted", "new_average": average})
 
 @app.route('/rate/<id>', methods=['POST'])
 def rate(id):
