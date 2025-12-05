@@ -185,21 +185,26 @@ class Phantom(Entity):
         self.time_since_last_choice = 0.0
         self.action_interval = 0.5
         self.alive = True
+        self.time_bf_start = 0.0
         # pink orange red blue
 
         fps = 10
         if color == "red":
             self.agent = BlinkyAgent(self)
             anim = [game.frames[56:58], game.frames[58:60], game.frames[60:62], game.frames[62:64]]
+            self.waiting_time = 3.0
         elif color == "pink":
             self.agent = PinkyAgent(self)
             anim = [game.frames[70:72], game.frames[72:74], game.frames[74:76], game.frames[76:78]]
+            self.waiting_time = 5.0
         elif color == "blue":
             self.agent = InkyAgent(self)
             anim = [game.frames[84:86], game.frames[86:88], game.frames[88:90], game.frames[90:92]]
+            self.waiting_time = 10.0
         else:  # orange
             self.agent = ClydeAgent(self)
             anim = [game.frames[98:100], game.frames[100:102], game.frames[102:104], game.frames[104:106]]
+            self.waiting_time = 1.0
         
         self.animations = {
                 "right": Animation(anim[0], fps=fps, loop=True),
@@ -230,9 +235,14 @@ class Phantom(Entity):
         Calcule la prochaine position du fantôme.
         Aligné sur la cellule, mouvement similaire au joueur.
         """
-        if not self.activated:
+        #if self.activated:
+        #    return
+
+        if self.time_bf_start < self.waiting_time :
+            self.time_bf_start+=dt
             return
-        
+        if not self.activated :
+            self.activate()
         # avancer le timer
         self.time_since_last_choice += dt
         ghost_pos = self.get_pos_in_maze()
