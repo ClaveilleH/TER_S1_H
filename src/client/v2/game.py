@@ -24,6 +24,7 @@ MAZE_ERROR = pygame.USEREVENT + 2
 
 SPRITE_SIZE = 28 #33?
 ENTIY_SIZE = 25
+ENTIY_SIZE = 25
 SPRITE_MARGIN = 2
 SPRITE_SPACING = 4
 SPTRITE_SHEET_PATH = "src/client/assets/sprite.png"
@@ -183,6 +184,7 @@ class Phantom(Entity):
         self.current_action = None
         self.time_since_last_choice = 0.0
         self.action_interval = 0.5
+        self.alive = True
         # pink orange red blue
 
         fps = 10
@@ -233,10 +235,9 @@ class Phantom(Entity):
             return
         # avancer le timer
         self.time_since_last_choice += dt
-
         ghost_pos = self.get_pos_in_maze()
         neighbors = self.game.maze["adjList"].get(ghost_pos, [])
-
+    
         # Positions des cellules adjacentes
         right_pos = (ghost_pos[0] + 1, ghost_pos[1])
         left_pos  = (ghost_pos[0] - 1, ghost_pos[1])
@@ -372,16 +373,24 @@ class Phantom(Entity):
         # on verifie si collision avec pacman
         pac_pos = self.game.player.get_pos_in_maze()
         ghost_pos = self.get_pos_in_maze()
+
+        x,y = self.game.maze.get("ghostHouse", [])[0]
+        ghost_house = (x,y-1)
+
+        if ghost_house == ghost_pos and not self.alive :
+            self.activated = False
+
         if pac_pos == ghost_pos :
             if  self.game.player.powerPellet:
-                self.activated = False
+                #self.activated = False
+                self.alive = False
                 
             else : 
                 self.game.alive = False
+                self.game.player.die()
                 #pygame.quit() #un peu excessif?
 
-              
-                
+ 
 
     def activate(self):
         self.activated = True
@@ -511,6 +520,8 @@ class Player(Entity):
         """
         if not self.spawned:
             return
+        if not self.spawned:
+            return
         dx = 0
         dy = 0
         player_pos = self.get_pos_in_maze()
@@ -628,6 +639,8 @@ class Player(Entity):
                     cell.pellet_rect = None
                     #self.game.score+=10
                     self.game.score.add(10)
+                    #self.game.score+=10
+                    self.game.score.add(10)
                     print(self.game.score)
 
 
@@ -649,6 +662,7 @@ class Game:
         self.color2 = True
         self.wall_color = (0, 0, 255)
         self.FONT = pygame.font.SysFont("freesansbold.ttf", 32)
+        self.FONT = pygame.font.SysFont("freesansbold.ttf", 32)
 
         self.buttons = []
         self.create_buttons()
@@ -661,6 +675,9 @@ class Game:
         self.clock = main.clock
         self.maze = None
         # self.pellets = []
+        #self.score = 0
+        self.score = objects.Score(self, 20, 20)
+
         #self.score = 0
         self.score = objects.Score(self, 20, 20)
 
@@ -685,7 +702,8 @@ class Game:
         self.maze_drawer = MazeDrawer(self)
         #IA
         self.ghost_agents = [] 
-        # self.ghost_doors = [((7,8), (7,9)), ((8,8), (8,9))]
+        # # self.ghost_doors = [((7,8), (7,9)), ((8,8), (8,9))]
+        self.ghost_doors = []
         self.ghost_doors = []
 
 
@@ -794,6 +812,10 @@ class Game:
                 return
     
     def handle_ghost_activation(self, dt):
+            if self.player.spawned and self.player.rect.collidepoint(mouse_x, mouse_y):
+                print("Player clicked!")
+                self.player.die()
+                return
             for entity in self.entities:
                 if isinstance(entity, Phantom):
                     if not entity.activated :
@@ -872,9 +894,6 @@ class Game:
 
         for entity in self.entities:
             entity.spawn()
-        print(self.player.direction)
-
-        self.last_sortie = self.clock.get_time()
         
         
 
@@ -888,7 +907,7 @@ class Main:
         self.tailleY = tailleY
         pygame.init()
         self.settings = Settings()
-        self.screen = pygame.display.set_mode((self.settings.SCREEN_WIDTH, self.settings.SCREEN_HEIGHT), pygame.RESIZABLE)
+        self.screen = pygame.display.set_mode((self.settings.SCREEN_WIDTH, self.settings.SCREEN_HEIGHT))#, pygame.RESIZABLE)
         pygame.display.set_caption("TER_S1_H")
         self.clock = pygame.time.Clock()
         self.objects = []
