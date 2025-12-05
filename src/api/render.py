@@ -353,14 +353,14 @@ def get_lab_list():
     lst = [doc["_id"].__str__() for doc in mazes_collection.find({}, {"_id": 1})]
     return jsonify(lst)
 
-@app.route('/note_maze/<ident>', methods=['POST'])
-def note_maze(ident):
+@app.route('/rate/<id>', methods=['POST'])
+def rate(id):
     data = request.get_json()
     rating = data.get("rating")
     if rating is None or not (1 <= rating <= 5):
         return jsonify({"error": "Rating must be an integer between 1 and 5"}), 400
 
-    maze = mazes_collection.find_one({"_id": ident})
+    maze = mazes_collection.find_one({"_id": id})
     if maze is None:
         return jsonify({"error": "Maze not found"}), 404
 
@@ -369,8 +369,8 @@ def note_maze(ident):
     average = sum(votes) / len(votes)
 
     mazes_collection.update_one(
-        {"_id": ident},
-        {"$set": {"rating": {"average": average, "votes": votes}}}
+        {"_id": id},
+        {"rating": rating}
     )
 
     return jsonify({"message": "Rating submitted", "new_average": average})

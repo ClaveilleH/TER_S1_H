@@ -871,7 +871,7 @@ class Main:
         self.tailleY = tailleY
         pygame.init()
         self.settings = Settings()
-        self.screen = pygame.display.set_mode((self.settings.SCREEN_WIDTH, self.settings.SCREEN_HEIGHT), pygame.RESIZABLE)
+        self.screen = pygame.display.set_mode((self.settings.SCREEN_WIDTH, self.settings.SCREEN_HEIGHT))#, pygame.RESIZABLE)
         pygame.display.set_caption("TER_S1_H")
         self.clock = pygame.time.Clock()
         self.objects = []
