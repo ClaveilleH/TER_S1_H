@@ -279,11 +279,11 @@ class Phantom(Entity):
         if not self.activated :
             self.activate()
         
-        if self.dead_time > 10.0 and self.in_death_animation:
+        if self.dead_time < 1.0 and self.in_death_animation:
             self.dead_time += dt
-            return
+            
         
-        self.in_death_animation = True
+        self.in_death_animation = False
 
         # avancer le timer
         self.time_since_last_choice += dt
