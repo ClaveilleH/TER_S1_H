@@ -229,7 +229,8 @@ class Phantom(Entity):
         Calcule la prochaine position du fantôme.
         Aligné sur la cellule, mouvement similaire au joueur.
         """
-        
+        if not self.activated :
+            return
         # avancer le timer
         self.time_since_last_choice += dt
 
@@ -415,9 +416,10 @@ class Player(Entity):
         super().__init__(game)
         self.speed = 200  # pixels per second
         self.direction = "down"
+        self.size=1
         self.powerPellet = False
         self.time_power_pellet = 0.0
-        self.duree_power_pellet = 3
+        self.duree_power_pellet = 5
         self.color = (0, 255, 255)
         # self.radius = game.cell_size //2
         self.radius = SPRITE_SIZE // 2 
@@ -446,9 +448,15 @@ class Player(Entity):
         # on verifie si l'animation de mort est terminée
         # if self.dying_animation:
         #     return
+        
         if self.current_animation == self.dying_animation:
             if not self.current_animation.current_frame == len(self.dying_animation.frames) - 1:
                 return
+        self.direction="down"
+        self.current_animation = self.animations[self.direction]
+        self.current_animation.reset()
+        
+        self.powerPellet=0
         self.spawned = True
         spawn_pos = self.game.maze.get("playerSpawn", (1, 1))
         if spawn_pos == (1, 1):
@@ -478,7 +486,8 @@ class Player(Entity):
         frame = self.current_animation.get_frame()
         if frame:
             if self.powerPellet :
-                size = int(self.game.player_size * 1.5)
+                size = int(self.game.player_size *self.size)
+
                 frame = pygame.transform.scale(frame, (size, size))
             # frame a été redimensionnée à player_size lors de l'initialisation
             screen.blit(frame, (self.x - frame.get_width() // 2, self.y - frame.get_height() // 2))
@@ -578,7 +587,7 @@ class Player(Entity):
         #gère temps super pacman mangeur de ghosts
         if self.time_power_pellet > self.duree_power_pellet :
             self.time_power_pellet = 0
-            self.powerPellet = False
+            self.powerPellet =0
 
         elif self.powerPellet :
             self.time_power_pellet += dt
@@ -607,8 +616,12 @@ class Player(Entity):
                 if dx_p * dx_p + dy_p * dy_p <= (self.radius + pellet_radius) ** 2:
 
                     if cell.big_pellet:
-                        self.powerPellet = True
+                        self.powerPellet +=1
                         self.time_power_pellet = 0
+                        if self.powerPellet >= 2 :
+                            self.size=1.6
+                        elif self.powerPellet>=1:
+                            self.size=1.3
 
                     cell.pellet = False
                     cell.big_pellet = False
@@ -668,6 +681,7 @@ class Game:
 
         self.player = Player(self)
         self.entities = [self.player]
+        self.player.powerPellet=False
         self.maze_drawer = MazeDrawer(self)
         #IA
         self.ghost_agents = [] 
@@ -780,13 +794,13 @@ class Game:
                 return
     
     def handle_ghost_activation(self, dt):
-        if dt - self.last_sortie / 1000 > 5:
-                
+        if ( dt - self.last_sortie / 1000 )> 5:
             for entity in self.entities:
                 if isinstance(entity, Phantom):
                     if not entity.activated :
                         entity.activate()
                         self.last_sortie=dt
+                        return 
             
 
     def step(self):
@@ -839,7 +853,10 @@ class Game:
         ghost_colors = ["red", "pink", "blue", "orange"]
         # ghost_doors = self.maze.get("doors", [])
         i = 0
+        #self.player= Player(self)
+        self.last_direction_pressed = None
         self.entities=[self.player]
+        self.player.powerPellet=0
         if ghostHouse:
             for i, pos in enumerate(ghostHouse):
                 if i >= len(ghost_colors):
@@ -856,7 +873,8 @@ class Game:
 
         for entity in self.entities:
             entity.spawn()
-        
+        print(self.player.direction)
+
         self.last_sortie = self.clock.get_time()
         
         
