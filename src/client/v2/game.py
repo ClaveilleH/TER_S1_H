@@ -184,6 +184,7 @@ class Phantom(Entity):
         self.current_action = None
         self.time_since_last_choice = 0.0
         self.action_interval = 0.5
+        self.alive = True
         # pink orange red blue
 
         fps = 10
@@ -234,10 +235,9 @@ class Phantom(Entity):
         
         # avancer le timer
         self.time_since_last_choice += dt
-
         ghost_pos = self.get_pos_in_maze()
         neighbors = self.game.maze["adjList"].get(ghost_pos, [])
-
+    
         # Positions des cellules adjacentes
         right_pos = (ghost_pos[0] + 1, ghost_pos[1])
         left_pos  = (ghost_pos[0] - 1, ghost_pos[1])
@@ -291,8 +291,12 @@ class Phantom(Entity):
             # Quand on peut choisir une nouvelle action
             if self.time_since_last_choice >= self.action_interval :#and cell_rect.contains(self.rect):
                 # Choisir l'action de l'agent
+                
                 state = self.game.get_game_state()
-                action = self.agent.getAction(state)
+                if self.alive :
+                    action = self.agent.getAction(state,False)
+                else :
+                    action = self.agent.getAction(state, True)
                 #print("action:", action, "pos:", self.rect.x, self.rect.y)
 
 
@@ -373,16 +377,24 @@ class Phantom(Entity):
         # on verifie si collision avec pacman
         pac_pos = self.game.player.get_pos_in_maze()
         ghost_pos = self.get_pos_in_maze()
+
+        x,y = self.game.maze.get("ghostHouse", [])[0]
+        ghost_house = (x,y-1)
+
+        if ghost_house == ghost_pos and not self.alive :
+            self.activated = False
+
         if pac_pos == ghost_pos :
             if  self.game.player.powerPellet:
-                self.activated = False
+                #self.activated = False
+                self.alive = False
                 
             else : 
                 self.game.alive = False
+                self.game.player.die()
                 #pygame.quit() #un peu excessif?
 
-              
-                
+ 
 
     def activate(self):
         self.activated = True
