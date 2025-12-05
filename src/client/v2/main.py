@@ -8,11 +8,11 @@ if __package__ is None or __package__ == "":
 
 
 # Import résilient : utilise le package 'client' (src/ est dans sys.path)
-    from client.request import request_maze_from_server
+    # from client.request import request_maze_from_server
 # Si vous préférez garder l'import relatif, utilisez (après avoir défini __package__ ci‑dessus) :
-# from ..request import request_maze_from_server
+from ..request import request_maze_from_server
 
-import game
+from src.client.v2 import game
 
 def _request(width, height):
     house_width = None

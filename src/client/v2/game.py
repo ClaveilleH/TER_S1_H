@@ -21,6 +21,9 @@ SCREEN_HEIGHT = 600
 
 MAZE_READY = pygame.USEREVENT + 1
 MAZE_ERROR = pygame.USEREVENT + 2
+MAZE_LIST_READY = pygame.USEREVENT + 3
+MAZE_BY_RATING_READY = pygame.USEREVENT + 4
+
 
 SPRITE_SIZE = 28 #33?
 ENTIY_SIZE = 25
@@ -822,6 +825,9 @@ class Game:
 
         for entity in self.entities:
             entity.draw(self.screen)
+        
+        self.score.draw(self.screen)
+        
         # self.player.draw(self.screen)
 
     def get_cell_coords(self, cellPosX, cellPosY):
@@ -900,6 +906,7 @@ class Main:
             obj.handle_event(event)
         
         if self.currentMenu:
+            # print("Handling event in current menu:", event)
             self.currentMenu.handle_event(event)
         else:
             self.game.event_handler(event)
@@ -940,6 +947,7 @@ class Main:
         self.request_in_progress = True
         # soumet la tâche au ThreadPoolExecutor (non bloquant)
         self.executor.submit(self._maze_request_worker, self.tailleX, self.tailleY)
+    
     async def new_maze(self):
         print("Generating new maze...")
         self.maze = self.request_maze_func(self.tailleX, self.tailleY)
@@ -996,18 +1004,16 @@ class Main:
     def main_loop(self):
         self.run = True
         self.get_new_maze()
-        # self.currentMenu = MainMenu(self, self.switch_to_game)
+        self.currentMenu = MainMenu(self, self.switch_to_game)
         while self.run:
             # tick first so clock.get_time() returns a proper delta inside draw/step
             self.clock.tick(60)
 
             for event in pygame.event.get():
-                if self.currentMenu:
-                    self.currentMenu.handle_event(event)
                 self.event_handler(event)
             
             self.screen.fill(self.settings.BACKGROUND_COLOR)
-            self.game.score.draw(self.screen)
+
             self.draw()
             self.step()
 

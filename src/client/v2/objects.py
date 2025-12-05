@@ -142,3 +142,48 @@ class Score:
 
     def draw(self, screen):
         screen.blit(self.txt_surface, (self.x, self.y))
+
+class Text:
+    """
+    Classe pour afficher du texte dans Pygame.
+    """
+    def __init__(self, game, x, y, text, size=24, color=(255, 255, 255)):
+        self.game = game
+        self.x = x
+        self.y = y
+        self.text = text
+        self.size = size
+        self.color = color
+        self.font = pygame.font.Font(None, self.size)
+        self.txt_surface = self.font.render(self.text, True, self.color)
+
+    def draw(self, screen):
+        screen.blit(self.txt_surface, (self.x, self.y))
+
+    
+class LabButton:
+    """
+    Classe pour créer un bouton de labyrinthe dans Pygame.
+    """
+    def __init__(self, game, x, y, w, h, maze_id, callback):
+        self.game = game
+        self.rect = pygame.Rect(x, y, w, h)
+        self.maze_id = maze_id
+        self.callback = callback
+        self.base_color = (100, 100, 255)
+        self.hover_color = (150, 150, 255)
+        self.text_color = (255, 255, 255)
+        self.text = f"Maze {maze_id}"
+
+    def draw(self, surface):
+        mouse_pos = pygame.mouse.get_pos()
+        color = self.hover_color if self.rect.collidepoint(mouse_pos) else self.base_color
+        pygame.draw.rect(surface, color, self.rect, border_radius=8)
+        pygame.draw.rect(surface, (0,0,0), self.rect, 2, border_radius=8)
+        text_surf = self.game.settings.FONT.render(self.text, True, self.text_color)
+        surface.blit(text_surf, text_surf.get_rect(center=self.rect.center))
+
+    def handle_event(self, event):
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.rect.collidepoint(event.pos):
+                self.callback(self.maze_id)  # exécute la fonction liée avec l'identifiant du labyrinthe

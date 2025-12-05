@@ -332,9 +332,10 @@ def get_lab():
     result = mazes_collection.insert_one(copy.deepcopy(json_maze))
     ident = str(result.inserted_id)  # Convertir l’ObjectId en string
 
+    # on ajoute l'identifiant MongoDB au labyrinthe
+    json_maze["ident"] = ident    
+    
     # Renvoyer une réponse JSON propre
-    
-    
     return jsonify(json_maze)
 
 
@@ -354,6 +355,33 @@ def get_lab_list():
     lst = [doc["_id"].__str__() for doc in mazes_collection.find({}, {"_id": 1})]
     return jsonify(lst)
 
+@app.route('/get_all_by_rating/<rating>', methods=['GET'])
+def get_all_by_rating(rating):
+    try:
+        rating = int(rating)
+    except ValueError:
+        return jsonify({"error": "Rating must be an integer"}), 400
+
+    if not (1 <= rating <= 5):
+        return jsonify({"error": "Rating must be between 1 and 5"}), 400
+
+    mazes = mazes_collection.find({"rating": rating})
+    maze_list = [json.loads(dumps(maze)) for maze in mazes]
+    return jsonify(maze_list)
+
+@app.route('/get_by_rating/<rating>/<int:limit>', methods=['GET'])
+def get_by_rating(rating, limit):
+    try:
+        rating = int(rating)
+    except ValueError:
+        return jsonify({"error": "Rating must be an integer"}), 400
+
+    if not (1 <= rating <= 5):
+        return jsonify({"error": "Rating must be between 1 and 5"}), 400
+
+    mazes = mazes_collection.find({"rating": rating}).limit(limit)
+    maze_list = [json.loads(dumps(maze)) for maze in mazes]
+    return jsonify(maze_list)
 
 @app.route('/rate/<id>', methods=['POST'])
 def rate(id):
