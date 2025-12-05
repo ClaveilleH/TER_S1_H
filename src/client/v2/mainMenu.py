@@ -85,12 +85,14 @@ class ChercherMenu(Menu):
         cpt = 0
         for i in range(rangeI):
             for j in range(rangeJ):
+                if cpt >= len(mazes):
+                    return
                 x = 10 + i * (button_width + 10)
                 y = 80 + j * (button_height + 10)
                 maze = self.mazes[cpt]
                 cpt += 1
                 maze_button = objects.LabButton(self.game, x, y, button_width, button_height,
-                 maze_id=maze["id"], callback=lambda mid=maze["id"]: print(f"Selected maze {mid}"))
+                maze_id=maze.get("id", "CPT"), callback=lambda mid=maze.get("id", "CPT"): print(f"Selected maze {mid}"))
                 self.buttons.append(maze_button)
 
     def handle_event(self, event):
