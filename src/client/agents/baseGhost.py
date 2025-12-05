@@ -1,4 +1,4 @@
-from .utils import distanceScores, manhattanDistance, distancePath, bfs
+from .utils import distanceScores, manhattanDistance, distancePath, bfs, dijkstra
 import random
 
 class BaseGhost:
@@ -48,7 +48,7 @@ class BlinkyAgent(BaseGhost): #rouge
             pac_pos = state.pacman_pos
             maze_adjlist = state.maze_adjlist
 
-            move = distancePath(ghost_pos, pac_pos, legal, maze_adjlist, bfs)
+            move = distancePath(ghost_pos, pac_pos, legal, maze_adjlist, dijkstra)
         
             return move
 

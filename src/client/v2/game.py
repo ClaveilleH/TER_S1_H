@@ -794,7 +794,6 @@ class Game:
                 return
     
     def handle_ghost_activation(self, dt):
-        if ( dt - self.last_sortie / 1000 )> 5:
             for entity in self.entities:
                 if isinstance(entity, Phantom):
                     if not entity.activated :
