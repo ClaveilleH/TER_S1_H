@@ -27,6 +27,7 @@ MAZE_BY_RATING_READY = pygame.USEREVENT + 4
 
 SPRITE_SIZE = 28 #33?
 ENTIY_SIZE = 25
+ENTIY_SIZE = 25
 SPRITE_MARGIN = 2
 SPRITE_SPACING = 4
 SPTRITE_SHEET_PATH = "src/client/assets/sprite.png"
@@ -163,7 +164,6 @@ class Entity:
         self.speed = 0
         self.spawned = False
         self.rect = None
-        
     def spawn(self):
         self.spawned = True
 
@@ -179,6 +179,7 @@ class Phantom(Entity):
         self.activated = False
         self.spawnAnimation = False
         self.chosen_sortie = None
+        
         self.speed = 100  # pixels per second
         self.direction = "up"
         self.x = x
@@ -188,30 +189,56 @@ class Phantom(Entity):
         self.time_since_last_choice = 0.0
         self.action_interval = 0.5
         self.alive = True
+        self.time_bf_start = 0.0
         # pink orange red blue
 
         fps = 10
         if color == "red":
             self.agent = BlinkyAgent(self)
             anim = [game.frames[56:58], game.frames[58:60], game.frames[60:62], game.frames[62:64]]
+            self.waiting_time = 3.0
         elif color == "pink":
             self.agent = PinkyAgent(self)
             anim = [game.frames[70:72], game.frames[72:74], game.frames[74:76], game.frames[76:78]]
+            self.waiting_time = 5.0
         elif color == "blue":
             self.agent = InkyAgent(self)
             anim = [game.frames[84:86], game.frames[86:88], game.frames[88:90], game.frames[90:92]]
+            self.waiting_time = 10.0
         else:  # orange
             self.agent = ClydeAgent(self)
             anim = [game.frames[98:100], game.frames[100:102], game.frames[102:104], game.frames[104:106]]
+            self.waiting_time = 1.0
         
-        self.animations = {
+        self.animationsPrincipales = {
                 "right": Animation(anim[0], fps=fps, loop=True),
                 "left": Animation(anim[1], fps=fps, loop=True),
                 "up": Animation(anim[2], fps=fps, loop=True),
                 "down": Animation(anim[3], fps=fps, loop=True),
             }
 
+        anim = game.frames[64:66]
+        self.danger =  {
+                "right": Animation(anim, fps=fps, loop=True),
+                "left": Animation(anim, fps=fps, loop=True),
+                "up": Animation(anim, fps=fps, loop=True),
+                "down": Animation(anim, fps=fps, loop=True),
+            }
+        
+
+        anim = [game.frames[78:79], game.frames[79:80], game.frames[80:81], game.frames[81:82]]
+        self.going_home = {
+                "right": Animation(anim[0], fps=fps, loop=True),
+                "left": Animation(anim[1], fps=fps, loop=True),
+                "up": Animation(anim[2], fps=fps, loop=True),
+                "down": Animation(anim[3], fps=fps, loop=True),
+            }
+        
+        self.going_home_animation = False
+
+        self.animations=self.animationsPrincipales
         self.current_animation = self.animations[self.direction]
+
         self.current_animation.reset()
         self.rect = pygame.Rect(self.x - self.radius, self.y - self.radius, self.radius*2, self.radius*2)
 
@@ -221,23 +248,33 @@ class Phantom(Entity):
         dt = self.game.clock.get_time() / 1000.0  # convert to seconds
         self.current_animation.update(dt)
         frame = self.current_animation.get_frame()
-        if frame:
+        if frame :
             # frame a été redimensionnée à player_size lors de l'initialisation
             screen.blit(frame, (self.x - frame.get_width() // 2, self.y - frame.get_height() // 2))
-        
-        pygame.draw.rect(screen, (255,0,0), self.rect, 2)
+            
+        #pygame.draw.rect(screen, (255,0,0), self.rect, 2)
     
+  
 
     def step(self, dt):
         """
         Calcule la prochaine position du fantôme.
         Aligné sur la cellule, mouvement similaire au joueur.
         """
-        if not self.activated:
+        #if self.activated:
+        #    return
+
+        if self.time_bf_start < self.waiting_time :
+            self.time_bf_start += dt
             return
         
+        if not self.activated :
+            self.activate()
+        
+
         # avancer le timer
         self.time_since_last_choice += dt
+
         ghost_pos = self.get_pos_in_maze()
         neighbors = self.game.maze["adjList"].get(ghost_pos, [])
     
@@ -251,6 +288,8 @@ class Phantom(Entity):
         cell_center_x = cell_rect.x + self.game.cell_size // 2
         cell_center_y = cell_rect.y + self.game.cell_size // 2
         
+        
+
         if self.spawnAnimation:
             # se diriger vers la sortie choisie
             # print("Ghost at", ghost_pos, "moving to sortie", self.chosen_sortie)
@@ -260,7 +299,7 @@ class Phantom(Entity):
                 if abs(self.x - cell_center_x) < center_margin and abs(self.y - cell_center_y) < center_margin:
                     self.chosen_sortie = None
                     self.spawnAnimation = False
-                    print("Ghost exited ghost house")
+                    #print("Ghost exited ghost house")
             else:
                 # choisir la direction la plus courte vers la sortie parmis les cases accessibles
                 # on rajoute les cells de la porte
@@ -289,13 +328,15 @@ class Phantom(Entity):
 
         else:
 
+            if self.going_home_animation :
+                self.animations = self.going_home
 
             # Récupère l'action de l'agent
             # Quand on peut choisir une nouvelle action
             if self.time_since_last_choice >= self.action_interval :#and cell_rect.contains(self.rect):
                 # Choisir l'action de l'agent
-                
                 state = self.game.get_game_state()
+
                 if self.alive :
                     action = self.agent.getAction(state,False)
                 else :
@@ -313,7 +354,7 @@ class Phantom(Entity):
 
         dx = dy = 0
         margin = WALL_WIDTH
-
+        
         # Déplacement horizontal : forcer l'alignement vertical au centre
         if self.direction == "right":
             # Centrer le joueur verticalement
@@ -387,17 +428,25 @@ class Phantom(Entity):
         if ghost_house == ghost_pos and not self.alive :
             self.activated = False
 
+
+        if  self.game.player.powerPellet and not(self.going_home_animation):
+            self.animations = self.danger
+        elif not(self.going_home_animation):
+            self.animations = self.animationsPrincipales
+
         if pac_pos == ghost_pos :
-            if  self.game.player.powerPellet:
+            if  self.game.player.powerPellet and self.alive:
                 #self.activated = False
+                self.game.score.add(200)
                 self.alive = False
+                self.going_home_animation = True
                 
-            else : 
+                
+            elif self.alive : 
                 self.game.alive = False
                 self.game.player.die()
                 #pygame.quit() #un peu excessif?
 
- 
 
     def activate(self):
         self.activated = True
@@ -432,13 +481,13 @@ class Player(Entity):
         super().__init__(game)
         self.speed = 200  # pixels per second
         self.direction = "down"
+        self.size=1
         self.powerPellet = False
         self.time_power_pellet = 0.0
-        self.duree_power_pellet = 3
+        self.duree_power_pellet = 5
         self.color = (0, 255, 255)
         # self.radius = game.cell_size //2
         self.radius = SPRITE_SIZE // 2 
-
         # self.animation = Animation(game.frames, fps=10, loop=True)
         anim_right_frames = game.frames[0:3]
         anim_left_frames = [game.frames[2]] + game.frames[14:16]
@@ -464,9 +513,15 @@ class Player(Entity):
         # on verifie si l'animation de mort est terminée
         # if self.dying_animation:
         #     return
+        
         if self.current_animation == self.dying_animation:
             if not self.current_animation.current_frame == len(self.dying_animation.frames) - 1:
                 return
+        self.direction="down"
+        self.current_animation = self.animations[self.direction]
+        self.current_animation.reset()
+        
+        self.powerPellet=0
         self.spawned = True
         spawn_pos = self.game.maze.get("playerSpawn", (1, 1))
         if spawn_pos == (1, 1):
@@ -480,7 +535,7 @@ class Player(Entity):
         self.rect = pygame.Rect(self.x - self.radius, self.y - self.radius, self.radius*2, self.radius*2)
 
     def die(self):
-        print("Player died!")
+        #print("Player died!")
         self.spawned = False
         self.current_animation = self.dying_animation
         self.current_animation.reset()
@@ -495,6 +550,10 @@ class Player(Entity):
         self.current_animation.update(dt)
         frame = self.current_animation.get_frame()
         if frame:
+            if self.powerPellet :
+                size = int(self.game.player_size *self.size)
+
+                frame = pygame.transform.scale(frame, (size, size))
             # frame a été redimensionnée à player_size lors de l'initialisation
             screen.blit(frame, (self.x - frame.get_width() // 2, self.y - frame.get_height() // 2))
         else:
@@ -515,6 +574,8 @@ class Player(Entity):
         Calcule la prochaine position du joueur
         ATTENTION: le joueur ne se deplace qu'au centre de la cell en lignes droites
         """
+        if not self.spawned:
+            return
         if not self.spawned:
             return
         dx = 0
@@ -593,7 +654,7 @@ class Player(Entity):
         #gère temps super pacman mangeur de ghosts
         if self.time_power_pellet > self.duree_power_pellet :
             self.time_power_pellet = 0
-            self.powerPellet = False
+            self.powerPellet =0
 
         elif self.powerPellet :
             self.time_power_pellet += dt
@@ -622,21 +683,28 @@ class Player(Entity):
                 if dx_p * dx_p + dy_p * dy_p <= (self.radius + pellet_radius) ** 2:
 
                     if cell.big_pellet:
-                        self.powerPellet = True
+                        self.powerPellet +=1
                         self.time_power_pellet = 0
+                        if self.powerPellet >= 2 :
+                            self.size=1.6
+                        elif self.powerPellet>=1:
+                            self.size=1.3
 
                     cell.pellet = False
                     cell.big_pellet = False
                     cell.pellet_rect = None
                     #self.game.score+=10
                     self.game.score.add(10)
-                    print(self.game.score)
+                    #self.game.score+=10
+                    self.game.score.add(10)
+                    #print(self.game.score)
 
 
 
 class Game:
     def  __init__(self, main):
         self.main = main
+        self.timer=0
         self.settings = main.settings
         self.screen = main.screen
         self.tailleX = main.tailleX
@@ -650,6 +718,7 @@ class Game:
         self.color2 = True
         self.wall_color = (0, 0, 255)
         self.FONT = pygame.font.SysFont("freesansbold.ttf", 32)
+        self.FONT = pygame.font.SysFont("freesansbold.ttf", 32)
 
         self.buttons = []
         self.create_buttons()
@@ -660,19 +729,21 @@ class Game:
         self.dir_key_list = [pygame.K_RIGHT, pygame.K_LEFT, pygame.K_UP, pygame.K_DOWN]
         # use the single clock owned by Main to avoid multiple clocks
         self.clock = main.clock
-
         self.maze = None
         # self.pellets = []
         #self.score = 0
         self.score = objects.Score(self, 20, 20)
 
-        self.alive = True
+        #self.score = 0
+        self.score = objects.Score(self, 20, 20)
 
+        self.alive = True
+        self.last_sortie = 0
 
         try:
             sheet = load_image(SPTRITE_SHEET_PATH)
         except Exception as e:
-            print("Erreur: impossible de charger", SPTRITE_SHEET_PATH, e)
+            #print("Erreur: impossible de charger", SPTRITE_SHEET_PATH, e)
             pygame.quit()
             exit(1)
             
@@ -683,10 +754,12 @@ class Game:
 
         self.player = Player(self)
         self.entities = [self.player]
+        self.player.powerPellet=False
         self.maze_drawer = MazeDrawer(self)
         #IA
         self.ghost_agents = [] 
-        # self.ghost_doors = [((7,8), (7,9)), ((8,8), (8,9))]
+        # # self.ghost_doors = [((7,8), (7,9)), ((8,8), (8,9))]
+        self.ghost_doors = []
         self.ghost_doors = []
 
 
@@ -710,6 +783,7 @@ class Game:
             if isinstance(ent, Phantom):
                 ghost_cells.append(ent.get_pos_in_maze())
                 phantoms.append(ent)
+                
 
 
         # maze adjlist attendu par GameState : dict {(x,y): [ (nx,ny), ...]}
@@ -768,7 +842,8 @@ class Game:
         self.buttons.append(self.btn_color)
         self.btn_color2 = objects.ToggleButton(self.main, og + 120, self.screen.get_height() - 80, 100, 50, 'COLOR2', "COLOR2", initial_state=True)
         self.buttons.append(self.btn_color2)
-
+        btn_grade = objects.Button(self.main, og+ 20, 100, self.free_space_x / 2 - 40, 50, "Grade", self.main.get_new_maze)
+        self.buttons.append(btn_grade)
         btn_new_maze = objects.Button(self.main, og+ 20, 20, self.free_space_x / 2 - 40, 50, "New Maze", self.main.get_new_maze)
         self.buttons.append(btn_new_maze)
 
@@ -791,10 +866,9 @@ class Game:
                 print("Player clicked!")
                 self.player.die()
                 return
-            for entity in self.entities:
-                if isinstance(entity, Phantom):
-                    if entity.rect.collidepoint(mouse_x, mouse_y):
-                        entity.activate()
+    
+    
+            
 
     def step(self):
         # print("game step")
@@ -848,6 +922,10 @@ class Game:
         ghost_colors = ["red", "pink", "blue", "orange"]
         # ghost_doors = self.maze.get("doors", [])
         i = 0
+        #self.player= Player(self)
+        self.last_direction_pressed = None
+        self.entities=[self.player]
+        self.player.powerPellet=0
         if ghostHouse:
             for i, pos in enumerate(ghostHouse):
                 if i >= len(ghost_colors):
@@ -889,7 +967,17 @@ class Main:
 
         self.loadingMessage = "Loading maze"
         self.loadingMessageStep = 0
-
+        
+        def set_newGrade(self,G):
+                try:
+                    grade = int(G) 
+                    if  0<int(G) and int(G) <=5:
+                        print("Grade set to ",G)
+                    else:
+                        print("Erreur : la note doit être entre 0 et 5.")
+                except ValueError:
+                    print("Erreur : la note doit être un entier.")
+                self.maze["Grade"] = G
 
     def event_handler(self, event):
         if event.type == pygame.QUIT:
