@@ -250,8 +250,8 @@ class Phantom(Entity):
         if frame :
             # frame a été redimensionnée à player_size lors de l'initialisation
             screen.blit(frame, (self.x - frame.get_width() // 2, self.y - frame.get_height() // 2))
-        
-        pygame.draw.rect(screen, (255,0,0), self.rect, 2)
+            
+        #pygame.draw.rect(screen, (255,0,0), self.rect, 2)
     
   
 
