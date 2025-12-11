@@ -845,10 +845,20 @@ class Game:
         self.buttons.append(self.btn_color)
         self.btn_color2 = objects.ToggleButton(self.main, og + 120, self.screen.get_height() - 80, 100, 50, 'COLOR2', "COLOR2", initial_state=True)
         self.buttons.append(self.btn_color2)
-        btn_grade = objects.Button(self.main, og+ 20, 100, self.free_space_x / 2 - 40, 50, "Grade", self.main.get_new_maze)
-        self.buttons.append(btn_grade)
+        self.btn =objects.Button(self.main, og , self.screen.get_height() - 150, 50, 50, '1',lambda: self.setgrade(1))
+        self.buttons.append(self.btn)
+        self.btn =objects.Button(self.main, og+60 , self.screen.get_height() - 150, 50, 50, '2', lambda : self.setgrade(2))
+        self.buttons.append(self.btn)
+        self.btn =objects.Button(self.main, og+120 , self.screen.get_height() - 150, 50, 50, '3', lambda: self.setgrade(3))
+        self.buttons.append(self.btn)
+        self.btn =objects.Button(self.main, og+180    , self.screen.get_height() - 150, 50, 50, '4',lambda: self.setgrade(4 ))
+        self.buttons.append(self.btn)
+        self.btn =objects.Button(self.main, og+240    , self.screen.get_height() - 150, 50, 50, '5',lambda: self.setgrade(5))
+        self.buttons.append(self.btn)
         btn_new_maze = objects.Button(self.main, og+ 20, 20, self.free_space_x / 2 - 40, 50, "New Maze", self.main.get_new_maze)
         self.buttons.append(btn_new_maze)
+        self.btn =objects.Button(self.main, 20   , self.screen.get_height() - 500, 100, 50, 'home',lambda: print("gohome"))
+        self.buttons.append(self.btn)
 
     def event_handler(self, event):
         for button in self.buttons:
