@@ -361,7 +361,7 @@ class Phantom(Entity):
         if self.direction == "right":
             # Centrer le joueur verticalement
             self.y = cell_center_y
-            if right_pos in neighbors:
+            if right_pos in neighbors or self.going_home_animation:
                 self.current_animation = self.animations["right"]
                 dx += 1
             else:
@@ -372,7 +372,7 @@ class Phantom(Entity):
         elif self.direction == "left":
             # Centrer le joueur verticalement
             self.y = cell_center_y
-            if left_pos in neighbors:
+            if left_pos in neighbors or self.going_home_animation:
                 self.current_animation = self.animations["left"]
                 dx -= 1
             else:
@@ -384,7 +384,7 @@ class Phantom(Entity):
         elif self.direction == "up":
             # Centrer le joueur horizontalement
             self.x = cell_center_x
-            if up_pos in neighbors:
+            if up_pos in neighbors or self.going_home_animation:
                 self.current_animation = self.animations["up"]
                 dy -= 1
             else:
@@ -394,7 +394,7 @@ class Phantom(Entity):
         elif self.direction == "down":
             # Centrer le joueur horizontalement
             self.x = cell_center_x
-            if down_pos in neighbors:
+            if down_pos in neighbors or self.going_home_animation:
                 self.current_animation = self.animations["down"]
                 dy += 1
             else:
@@ -424,11 +424,15 @@ class Phantom(Entity):
         pac_pos = self.game.player.get_pos_in_maze()
         ghost_pos = self.get_pos_in_maze()
 
-        x,y = self.game.maze.get("ghostHouse", [])[0]
-        ghost_house = (x,y-1)
+        ghost_house = self.game.maze.get("ghostHouse", [])
 
-        if ghost_house == ghost_pos and not self.alive :
+        if ghost_pos in ghost_house and not self.alive :
             self.activated = False
+            self.alive = True
+            self.time_bf_start = 0.0
+
+            self.going_home_animation = False
+                
 
 
         if  self.game.player.powerPellet and not(self.going_home_animation):
@@ -713,6 +717,7 @@ class Game:
         self.tailleX = main.tailleX
         self.tailleY = main.tailleY
         margin = 20
+        self.grade=None
         self.reserved_space = 0
         self.grilleRect = None
         self.calculate_cell_size()
@@ -766,6 +771,10 @@ class Game:
         self.ghost_doors = []
 
 
+    def setgrade(self,x):
+        self.grade=x
+        print("grade:" ,self.grade)
+        
     def pos_in_maze(self, x, y):
         maze_x = (x - self.grilleRect.x) // self.cell_size
         maze_y = (y - self.grilleRect.y) // self.cell_size

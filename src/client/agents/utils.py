@@ -11,7 +11,16 @@ def manhattanDistance(x1, y1, x2, y2):
     """Retourne la distance de Manhattan entre (x1, y1) et (x2, y2)."""
     return abs(x1 - x2) + abs(y1 - y2)
 
-
+def manatthan(start,end):
+   if start[0] > end[0]:
+         return "LEFT"
+   elif start[0] < end[0]:
+            return "RIGHT"
+   elif start[1] > end[1]:
+            return "UP"
+   else:
+            return "DOWN"
+    
 def bfs(maze_adjlist, start, end):
     queue = deque([(start, [start])])
     visited = set([start])
