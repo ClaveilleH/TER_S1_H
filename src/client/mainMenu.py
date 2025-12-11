@@ -6,7 +6,7 @@ try:
     import objects
 except ImportError:
     from . import objects
-    from .. import request
+    from . import request
     # from .game import MAZE_BY_RATING_READY, MAZE_ERROR
 
 MAZE_ERROR = pygame.USEREVENT + 2

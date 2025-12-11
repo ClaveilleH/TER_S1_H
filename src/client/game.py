@@ -4,8 +4,8 @@ import inspect
 import _asyncio as _asyncio_internal
 import os
 
-from ..agents.gameState import GameState
-from ..agents.baseGhost import BlinkyAgent, PinkyAgent, InkyAgent, ClydeAgent
+from .agents.gameState import GameState
+from .agents.baseGhost import BlinkyAgent, PinkyAgent, InkyAgent, ClydeAgent
 
 try:
     import objects
@@ -301,6 +301,7 @@ class Phantom(Entity):
                     self.spawnAnimation = False
                     #print("Ghost exited ghost house")
             else:
+                assert self.chosen_sortie is not None, "chosen_sortie should not be None during spawnAnimation"
                 # choisir la direction la plus courte vers la sortie parmis les cases accessibles
                 # on rajoute les cells de la porte
                 for door in self.game.ghost_doors:
@@ -311,6 +312,7 @@ class Phantom(Entity):
                 min_dist = float('inf')
                 best_direction = None
                 for cell in neighbors:
+                    
                     dist = abs(cell[0] - self.chosen_sortie[0]) + abs(cell[1] - self.chosen_sortie[1])
                     if dist < min_dist:
                         min_dist = dist
@@ -456,6 +458,7 @@ class Phantom(Entity):
         # on choisit la sortie la plus proche
         min_dist = float('inf')
         chosen_sortie = None
+        assert self.game.ghost_doors, "No ghost doors defined in the game."
         for door in self.game.ghost_doors:
             if door[0] in self.game.maze.get("ghostHouse", []):
                 sortie = door[1]
