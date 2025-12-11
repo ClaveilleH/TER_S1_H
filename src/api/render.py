@@ -42,12 +42,12 @@ def convert_maze_to_json(maze):
         dico["closedSpaces"].append( list(map(lambda v: list(v), liste)) )
 
     dico["ghostHouse"] = list(map(lambda v: list(v), maze.get("ghostHouse", [])))
-    dico["ghostDoor"] = []
+    dico["ghostDoors"] = []
     assert "ghostDoors" in maze, "ghostDoor key missing in maze in convert_maze_to_json"
     assert maze["ghostDoors"] is not None, "ghostDoor is None in maze in convert_maze_to_json"
     assert maze["ghostDoors"] != [], "ghostDoor is empty in maze in convert_maze_to_json"
     for door in maze.get("ghostDoors", []):
-        dico["ghostDoor"].append( [list(door[0]), list(door[1])] )
+        dico["ghostDoors"].append( [list(door[0]), list(door[1])] )
     # dico["Grade"] = maze["Grade"]
     # print(dico)
     return dico
