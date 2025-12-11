@@ -276,7 +276,7 @@ class Phantom(Entity):
 
         ghost_pos = self.get_pos_in_maze()
         neighbors = self.game.maze["adjList"].get(ghost_pos, [])
-    
+        neighbors = list(neighbors)
         # Positions des cellules adjacentes
         right_pos = (ghost_pos[0] + 1, ghost_pos[1])
         left_pos  = (ghost_pos[0] - 1, ghost_pos[1])

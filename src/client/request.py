@@ -16,6 +16,7 @@ def convert_json_to_maze_dict(json_maze):
     # maze["closedSpaces"] = json_maze.get("closedSpaces", [])
     maze["closedSpaces"] = [ tuple(map(tuple, lst)) for lst in json_maze.get("closedSpaces", []) ]
     maze["ghostHouse"] = tuple(map(tuple, json_maze.get("ghostHouse", [])))
+    maze["ghostDoors"] = tuple( (tuple(map(tuple, door)) for door in json_maze.get("ghostDoors", [])) )
     # maze["ghostHouse"] = json_maze.get("ghostHouse", [])
     return maze
 
