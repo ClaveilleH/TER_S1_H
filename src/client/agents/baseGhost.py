@@ -15,9 +15,11 @@ class BaseGhost:
         self.distanceEval = distanceEval
     
     def chooseMove(self, state, legal, home):
+        print("ici")
         # surcharge dans les sous-classes fantômes
         ghost_pos = state.ghost_positions[self.index-1] 
         if home :
+            print('yo')
             maze_adjlist = state.maze_adjlist
             home_pos = state.ghost_house[0]
             move = distancePath(ghost_pos, home_pos, legal, maze_adjlist, bfs)
