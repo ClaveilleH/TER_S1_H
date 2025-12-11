@@ -9,7 +9,7 @@ class GameState:
 
     @classmethod
     def from_game(cls, game): # game -> self (l’objet Game)
-        from ..v2.game import Phantom
+        from ..game import Phantom
         state = cls() #classe GameState
         # recopier les infos utiles pour l'IA
         pacman_pos = game.player.get_pos_in_maze()

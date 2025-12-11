@@ -4,8 +4,8 @@ import inspect
 import _asyncio as _asyncio_internal
 import os
 
-from ..agents.gameState import GameState
-from ..agents.baseGhost import BlinkyAgent, PinkyAgent, InkyAgent, ClydeAgent
+from .agents.gameState import GameState
+from .agents.baseGhost import BlinkyAgent, PinkyAgent, InkyAgent, ClydeAgent
 
 try:
     import objects
