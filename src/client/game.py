@@ -302,6 +302,7 @@ class Phantom(Entity):
             else:
                 # choisir la direction la plus courte vers la sortie parmis les cases accessibles
                 # on rajoute les cells de la porte
+                assert self.chosen_sortie is not None, "chosen_sortie is None during spawnAnimation"
                 for door in self.game.ghost_doors:
                     if door[0] in self.game.maze.get("ghostHouse", []):
                         neighbors.append(door[1])
@@ -455,6 +456,7 @@ class Phantom(Entity):
         # on choisit la sortie la plus proche
         min_dist = float('inf')
         chosen_sortie = None
+        assert self.game.ghost_doors is not None, "ghost_doors is None during activate"
         for door in self.game.ghost_doors:
             if door[0] in self.game.maze.get("ghostHouse", []):
                 sortie = door[1]
@@ -893,6 +895,7 @@ class Game:
         self.maze_drawer.update_maze()
         ghostHouse = self.maze.get("ghostHouse", [])
         self.ghost_doors = self.maze.get("ghostDoors", [])
+        
         ghost_colors = ["red", "pink", "blue", "orange"]
         # ghost_doors = self.maze.get("doors", [])
         i = 0

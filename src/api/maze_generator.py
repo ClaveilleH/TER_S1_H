@@ -517,8 +517,9 @@ def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None
     if  quality(maze)==1 and False:
         print("on regenere un labyrinthe plus pertinent ...")
         return create_pacman_maze(tailleX, tailleY ,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
-    check_maze(maze, tailleX, tailleY)
-    
+    assert check_maze(maze, tailleX, tailleY), "Generated maze is not valid."
+    assert maze.get("ghostDoors", None) is not None, "ghostDoors is None in generated maze."
+    assert maze.get("ghostDoors", None) != [], "ghostDoors is empty in generated maze."
     print("maze generated")
     #afficher_maze(maze)
     return maze
@@ -546,5 +547,5 @@ if __name__ == "__main__":
     tailleX = 31
     tailleY = 28
     maze = create_pacman_maze(tailleX, tailleY)
-    maze = create_pellets(maze)
+    # maze = create_pellets(maze)
     # afficher_maze(maze)

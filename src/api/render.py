@@ -43,7 +43,10 @@ def convert_maze_to_json(maze):
 
     dico["ghostHouse"] = list(map(lambda v: list(v), maze.get("ghostHouse", [])))
     dico["ghostDoor"] = []
-    for door in maze.get("ghostDoor", []):
+    assert "ghostDoors" in maze, "ghostDoor key missing in maze in convert_maze_to_json"
+    assert maze["ghostDoors"] is not None, "ghostDoor is None in maze in convert_maze_to_json"
+    assert maze["ghostDoors"] != [], "ghostDoor is empty in maze in convert_maze_to_json"
+    for door in maze.get("ghostDoors", []):
         dico["ghostDoor"].append( [list(door[0]), list(door[1])] )
     # dico["Grade"] = maze["Grade"]
     # print(dico)
@@ -138,6 +141,7 @@ app = Flask(__name__)
 
 @app.route('/sum')
 def sum_numbers():
+    # ex : /sum?a=3&b=5
     tailleX = request.args.get('width', type=int)
     tailleY = request.args.get('height', type=int)
     house_width = request.args.get('house_width', type=int)
@@ -153,8 +157,12 @@ def sum_numbers():
         return jsonify({"error": msg}), 400
 
     maze = _get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
+    assert maze is not None, "Maze generation failed in /sum endpoint"
+    assert "ghostDoors" in maze, "ghostDoors key missing in generated maze."
+    assert maze.get("ghostDoors", None) is not None, "ghostDoor is None in generated maze in /sum endpoint"
+    assert maze.get("ghostDoors", None) != [], "ghostDoor is empty in generated maze in /sum endpoint"
     json_maze = convert_maze_to_json(maze)
-
+    assert json_maze["ghostDoor"] is not None, "ghostDoor is None in convert_maze_to_json"
     # Générer un ident unique et stocker dans MongoDB
     from uuid import uuid4
     from datetime import datetime
