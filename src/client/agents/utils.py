@@ -1,5 +1,5 @@
 from collections import deque
-
+import heapq
 directionsInv = {
         (0, -1) : "UP" ,
         (0, 1) : "DOWN",
@@ -60,3 +60,27 @@ def distancePath(ghost_pos, pac_pos, legal, maze_adjlist, distanceEval):
     else : 
         return legal[0] 
 
+def dijkstra(graph, start, end):
+    dist = {node: float('inf') for node in graph}
+    prev = {node: None for node in graph}
+    dist[start] = 0
+    heap = [(0, start)]
+    while heap:
+        current_dist, u = heapq.heappop(heap)
+        if current_dist > dist[u]:
+            continue  
+        for v in graph[u]:
+            new_dist = dist[u] + 1  
+            if new_dist < dist[v]:
+                dist[v] = new_dist
+                prev[v] = u
+                heapq.heappush(heap, (new_dist, v))
+    if dist[end] == float('inf'):
+        return None  
+    path = []
+    node = end
+    while node is not None:
+        path.append(node)
+        node = prev[node]
+    path.reverse()
+    return dist[end], path

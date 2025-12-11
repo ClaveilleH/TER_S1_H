@@ -1,4 +1,4 @@
-from .utils import distanceScores, manhattanDistance, distancePath, bfs
+from .utils import distanceScores, manhattanDistance, distancePath, bfs, dijkstra
 import random
 
 class BaseGhost:
