@@ -1,4 +1,4 @@
-from .utils import distanceScores, manhattanDistance, distancePath, bfs, dijkstra,manatthan
+from .utils import distanceScores, manhattanDistance, distancePath, bfs, dijkstra,manatthan,no_pacman_pos
 import random
 
 class BaseGhost:
@@ -85,15 +85,8 @@ class InkyAgent(BaseGhost): #cyan
             pac_pos = state.pacman_pos 
             blinky_pos = state.ghost_positions[0]
 
-            dist = manhattanDistance(ghost_pos[0], ghost_pos[1], pac_pos[0], pac_pos[1])
-            if dist < 8 : # fuit si trop proche, chasse sinon
-                self.maximize = True 
-                return super().chooseMove(state, legal, False)
-            # inky suit blinky chasse ensemble 
-            else :
-                move = distancePath(ghost_pos, blinky_pos, legal, maze_adjlist, bfs)
-                return move    
-            
+            move = no_pacman_pos(blinky_pos, pac_pos,maze_adjlist,legal)
+            return move
     
 class ClydeAgent(BaseGhost): #orange
      # alterne entre poursuite et fuite
