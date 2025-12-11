@@ -162,7 +162,7 @@ def sum_numbers():
     assert maze.get("ghostDoors", None) is not None, "ghostDoor is None in generated maze in /sum endpoint"
     assert maze.get("ghostDoors", None) != [], "ghostDoor is empty in generated maze in /sum endpoint"
     json_maze = convert_maze_to_json(maze)
-    assert json_maze["ghostDoor"] is not None, "ghostDoor is None in convert_maze_to_json"
+    assert json_maze["ghostDoors"] is not None, "ghostDoor is None in convert_maze_to_json"
     # Générer un ident unique et stocker dans MongoDB
     from uuid import uuid4
     from datetime import datetime
