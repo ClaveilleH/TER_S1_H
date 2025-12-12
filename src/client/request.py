@@ -16,6 +16,10 @@ def convert_json_to_maze_dict(json_maze):
     # maze["closedSpaces"] = json_maze.get("closedSpaces", [])
     maze["closedSpaces"] = [ tuple(map(tuple, lst)) for lst in json_maze.get("closedSpaces", []) ]
     maze["ghostHouse"] = tuple(map(tuple, json_maze.get("ghostHouse", [])))
+    maze["ghostDoors"] = tuple( (tuple(map(tuple, door)) for door in json_maze.get("ghostDoors", [])) )
+    for key in ["ident", "name", "rating"]:
+        if key in json_maze:
+            maze[key] = json_maze[key]
     # maze["ghostHouse"] = json_maze.get("ghostHouse", [])
     return maze
 
@@ -55,8 +59,9 @@ def request_maze_list_from_server():
     response = requests.get(url)
     print(f"Response status code: {response.status_code}")
     if response.status_code == 200:
-        maze_list = response.json()
-        return maze_list
+        print(response.json())
+        mazes_id_list = response.json()
+        return mazes_id_list
     else:
         print(f"Error fetching maze list: {response.status_code}")
         return None
@@ -75,6 +80,20 @@ def request_rate_maze(id, rating):
     else:
         print(f"Error rating maze: {response.status_code}")
         return None
+    
+def request_recorded_session(id, recorded):
+    print(f"recorded session maze {id}...")
+    url = f"https://pacmaze-S1-h.onrender.com/record/{id}"
+    data = recorded
+    response = requests.post(url, json=data)
+    print(f"Response status code: {response.status_code}")
+    if response.status_code == 200:
+        result = response.json()
+        return result
+    else:
+        print(f"Error recorded maze: {response.status_code}")
+        return None
+
 
 def request_get_maze_by_id(id):
     print(f"Requesting maze with id {id} from server...")
@@ -89,10 +108,14 @@ def request_get_maze_by_id(id):
         print(f"Error fetching maze by id: {response.status_code}")
         return None
     
-def request_get_mazes_by_rating(rating, limit=None):
+def request_get_mazes_by_rating(rating, from_=0, limit=9):
+    """
+    Liste de {'id': ..., 'rating': ..., 'name': ...}
+    url = f"https://pacmaze-S1-h.onrender.com/get_by_rating/{rating}?from={from_}&limit={limit}"
+    """
     if limit is not None:
-        print(f"Requesting up to {limit} mazes with rating {rating} from server...")
-        url = f"https://pacmaze-S1-h.onrender.com/get_by_rating/{rating}/{limit}"
+        print(f"Requesting {from_} up to {limit} mazes with rating {rating} from server...")
+        url = f"https://pacmaze-S1-h.onrender.com/get_by_rating/{rating}?from={from_}&limit={limit}"
     else:
         print(f"Requesting all mazes with rating {rating} from server...")
         url = f"https://pacmaze-S1-h.onrender.com/get_all_by_rating/{rating}"
@@ -102,11 +125,25 @@ def request_get_mazes_by_rating(rating, limit=None):
         mazes_json = response.json()
         mazes = [convert_json_to_maze_dict(m) for m in mazes_json]
         return mazes
+        return mazes_json
     else:
         print(f"Error fetching mazes by rating: {response.status_code}")
         return None
     
-
+def request_rate_maze(id, rating):
+    print(f"Rating maze {id} with rating {rating}...")
+    url = f"https://pacmaze-S1-h.onrender.com/rate/{id}"
+    data = {
+        "rating": rating
+    }
+    response = requests.post(url, json=data)
+    print(f"Response status code: {response.status_code}")
+    if response.status_code == 200:
+        result = response.json()
+        return result
+    else:
+        print(f"Error rating maze: {response.status_code}")
+        return None
 # @app.route('/get_lab/<id>', methods=['GET'])
 # @app.route('/get_lab_list', methods=['GET'])
 # @app.route('/get_all_by_rating/<rating>', methods=['GET'])
@@ -118,7 +155,7 @@ if __name__ == "__main__":
     width = 20
     height = 20
     maze = request_maze_from_server(width, height)
-    print(maze)
+    # print(maze)
     # import afficher
     # afficher.Game(request_maze_from_server, tailleX=width, tailleY=height).main_loop()
     # print(json.dumps(maze, indent=2))

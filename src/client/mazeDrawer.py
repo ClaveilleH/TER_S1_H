@@ -338,7 +338,7 @@ class Matrix:
     def __init__(self, drawer, maze):
         self.maze = maze
         self.drawer = drawer
-        print(maze.keys())
+        # print(maze.keys())
         self.cols = maze["width"]
         self.rows = maze["height"]
         self.cell_size = drawer.cell_size

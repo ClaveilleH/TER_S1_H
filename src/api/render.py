@@ -14,6 +14,8 @@ from mongo import mazes_collection
 print("Connecting to MongoDB Atlas...")
 MONGO_URI = os.environ.get("MONGO_URI")
 client = MongoClient(MONGO_URI)
+db =client["pacman"]
+recorded_collection = db["recorded_games"]
 
 try:
     client.admin.command('ping')
@@ -42,9 +44,12 @@ def convert_maze_to_json(maze):
         dico["closedSpaces"].append( list(map(lambda v: list(v), liste)) )
 
     dico["ghostHouse"] = list(map(lambda v: list(v), maze.get("ghostHouse", [])))
-    dico["ghostDoor"] = []
-    for door in maze.get("ghostDoor", []):
-        dico["ghostDoor"].append( [list(door[0]), list(door[1])] )
+    dico["ghostDoors"] = []
+    assert "ghostDoors" in maze, "ghostDoor key missing in maze in convert_maze_to_json"
+    assert maze["ghostDoors"] is not None, "ghostDoor is None in maze in convert_maze_to_json"
+    assert maze["ghostDoors"] != [], "ghostDoor is empty in maze in convert_maze_to_json"
+    for door in maze.get("ghostDoors", []):
+        dico["ghostDoors"].append( [list(door[0]), list(door[1])] )
     # dico["Grade"] = maze["Grade"]
     # print(dico)
     return dico
@@ -138,6 +143,7 @@ app = Flask(__name__)
 
 @app.route('/sum')
 def sum_numbers():
+    # ex : /sum?a=3&b=5
     tailleX = request.args.get('width', type=int)
     tailleY = request.args.get('height', type=int)
     house_width = request.args.get('house_width', type=int)
@@ -153,8 +159,12 @@ def sum_numbers():
         return jsonify({"error": msg}), 400
 
     maze = _get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
+    assert maze is not None, "Maze generation failed in /sum endpoint"
+    assert "ghostDoors" in maze, "ghostDoors key missing in generated maze."
+    assert maze.get("ghostDoors", None) is not None, "ghostDoor is None in generated maze in /sum endpoint"
+    assert maze.get("ghostDoors", None) != [], "ghostDoor is empty in generated maze in /sum endpoint"
     json_maze = convert_maze_to_json(maze)
-
+    assert json_maze["ghostDoors"] is not None, "ghostDoor is None in convert_maze_to_json"
     # Générer un ident unique et stocker dans MongoDB
     from uuid import uuid4
     from datetime import datetime
@@ -352,7 +362,16 @@ def get_lab_by_id(id):
 @app.route('/get_lab_list', methods=['GET'])
 def get_lab_list():
     # Retrieve a list of all mazes from MongoDB
-    lst = [doc["_id"].__str__() for doc in mazes_collection.find({}, {"_id": 1})]
+    # lst = [doc["_id"].__str__() for doc in mazes_collection.find({}, {"_id": 1})]
+    # liste de {"id": ..., "name": ..., "rating": ...}
+    lst = []
+    for doc in mazes_collection.find({}, {"_id": 1}):
+        maze = json.loads(dumps(doc))
+        lst.append({
+            "id": maze["_id"],
+            "name": maze.get("name", ""),
+            "rating": maze.get("rating", None)
+        })
     return jsonify(lst)
 
 @app.route('/get_all_by_rating/<rating>', methods=['GET'])
@@ -369,19 +388,56 @@ def get_all_by_rating(rating):
     maze_list = [json.loads(dumps(maze)) for maze in mazes]
     return jsonify(maze_list)
 
-@app.route('/get_by_rating/<rating>/<int:limit>', methods=['GET'])
-def get_by_rating(rating, limit):
+# @app.route('/get_by_rating/<rating>/<int:limit>', methods=['GET'])
+# def get_by_rating(rating, limit):
+#     try:
+#         rating = int(rating)
+#     except ValueError:
+#         return jsonify({"error": "Rating must be an integer"}), 400
+
+#     if not (1 <= rating <= 5):
+#         return jsonify({"error": "Rating must be between 1 and 5"}), 400
+
+#     mazes = mazes_collection.find({"rating": rating}).limit(limit)
+#     maze_list = [json.loads(dumps(maze)) for maze in mazes]
+#     return jsonify(maze_list)
+
+# @app.route('/get_by_rating/<rating>/<int:from>/<int:limit>', methods=['GET'])
+# def get_by_rating(rating, from_, limit):
+#     try:
+#         rating = int(rating)
+#     except ValueError:
+#         return jsonify({"error": "Rating must be an integer"}), 400
+
+#     if not (1 <= rating <= 5):
+#         return jsonify({"error": "Rating must be between 1 and 5"}), 400
+
+#     mazes = mazes_collection.find({"rating": rating}).skip(from_).limit(limit)
+#     maze_list = [json.loads(dumps(maze)) for maze in mazes]
+#     return jsonify(maze_list)
+
+@app.route('/get_by_rating/<rating>', methods=['GET'])
+def get_by_rating(rating):
+    from_ = request.args.get('from', default=0, type=int)
+    limit = request.args.get('limit', default=9, type=int)
     try:
         rating = int(rating)
     except ValueError:
         return jsonify({"error": "Rating must be an integer"}), 400
+    if rating == 0:
+        # special case: return all mazes without filtering
+        mazes = mazes_collection.find().skip(from_).limit(limit)
+        maze_list = [json.loads(dumps(maze)) for maze in mazes]
+        return jsonify(maze_list)
+
 
     if not (1 <= rating <= 5):
         return jsonify({"error": "Rating must be between 1 and 5"}), 400
-
-    mazes = mazes_collection.find({"rating": rating}).limit(limit)
+    mazes = mazes_collection.find({"rating": rating}).skip(from_).limit(limit)
     maze_list = [json.loads(dumps(maze)) for maze in mazes]
     return jsonify(maze_list)
+    
+
 
 @app.route('/rate/<id>', methods=['POST'])
 def rate(id):
@@ -405,6 +461,25 @@ def rate(id):
     )
 
     return jsonify({"message": "Rating updated"})
+
+
+@app.route('/record/<id>', methods=['POST'])
+def record(id):
+    data = request.get_json()
+    recorded_session = data.get("recorded")
+    if recorded_session is None :
+        return jsonify({"error": "The record of the session does not exist"}), 400
+
+    try:
+        obj_id = ObjectId(id)
+    except:
+        return jsonify({"error": "Invalid ID format"}), 400
+
+    data[obj_id] = recorded_session
+
+    recorded_collection.insert_one(data)
+
+    return jsonify({"message": "Recorded play added"})
 
 
 if __name__ == "__main__":

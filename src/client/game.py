@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import inspect
 import _asyncio as _asyncio_internal
 import os
+import json
 
 from .agents.gameState import GameState
 from .agents.baseGhost import BlinkyAgent, PinkyAgent, InkyAgent, ClydeAgent
@@ -187,7 +188,7 @@ class Phantom(Entity):
         self.radius = self.game.cell_size //2
         self.current_action = None
         self.time_since_last_choice = 0.0
-        self.action_interval = 0.5
+        self.action_interval = 0.3
         self.alive = True
         self.time_bf_start = 0.0
         # pink orange red blue
@@ -277,7 +278,7 @@ class Phantom(Entity):
 
         ghost_pos = self.get_pos_in_maze()
         neighbors = self.game.maze["adjList"].get(ghost_pos, [])
-    
+        neighbors = list(neighbors)
         # Positions des cellules adjacentes
         right_pos = (ghost_pos[0] + 1, ghost_pos[1])
         left_pos  = (ghost_pos[0] - 1, ghost_pos[1])
@@ -304,6 +305,7 @@ class Phantom(Entity):
                 assert self.chosen_sortie is not None, "chosen_sortie should not be None during spawnAnimation"
                 # choisir la direction la plus courte vers la sortie parmis les cases accessibles
                 # on rajoute les cells de la porte
+                assert self.chosen_sortie is not None, "chosen_sortie is None during spawnAnimation"
                 for door in self.game.ghost_doors:
                     if door[0] in self.game.maze.get("ghostHouse", []):
                         neighbors.append(door[1])
@@ -327,7 +329,7 @@ class Phantom(Entity):
                         self.direction = "down"
                     elif best_direction[1] < ghost_pos[1]:
                         self.direction = "up"
-
+        
         else:
 
             if self.going_home_animation :
@@ -465,6 +467,8 @@ class Phantom(Entity):
         # on choisit la sortie la plus proche
         min_dist = float('inf')
         chosen_sortie = None
+        assert self.game.ghost_doors is not None, "ghost_doors is None during activate"
+        assert self.game.ghost_doors != [], "ghost_doors is empty during activate"
         assert self.game.ghost_doors, "No ghost doors defined in the game."
         for door in self.game.ghost_doors:
             if door[0] in self.game.maze.get("ghostHouse", []):
@@ -516,6 +520,12 @@ class Player(Entity):
         
         self.current_animation = self.animations[self.direction]
         self.current_animation.reset()
+        self.list_move = []
+        self.last_move = None
+        self.elapsed_time = 0.0  # secondes depuis le début du jeu
+
+  
+
         # print(game.frames)
 
 
@@ -603,18 +613,32 @@ class Player(Entity):
         cell_center_x = cell_rect.x + self.game.cell_size // 2
         cell_center_y = cell_rect.y + self.game.cell_size // 2
         
+        
         if cell_rect.contains(self.rect):
             # Le joueur est entièrement dans la cellule, on peut changer de direction
-            if self.game.last_direction_pressed == pygame.K_RIGHT and right_pos in neighbors:
-                self.direction = "right"
-            elif self.game.last_direction_pressed == pygame.K_LEFT and left_pos in neighbors:
-                self.direction = "left"
-            elif self.game.last_direction_pressed == pygame.K_UP and up_pos in neighbors:
-                self.direction = "up"
-            elif self.game.last_direction_pressed == pygame.K_DOWN and down_pos in neighbors:
-                self.direction = "down"
+            if self.game.record :
+                if len(self.list_move) < 1 :
+                    self.direction = "up"
+                if self.list_move[0][1] < self.elapsed_time:
+                    self.list_move.pop(0)
+                self.direction = self.list_move[0][0]
+                self.elapsed_time += dt
+
+
+                
+            
+            else : 
+                if self.game.last_direction_pressed == pygame.K_RIGHT and right_pos in neighbors:
+                    self.direction = "right"
+                elif self.game.last_direction_pressed == pygame.K_LEFT and left_pos in neighbors:
+                    self.direction = "left"
+                elif self.game.last_direction_pressed == pygame.K_UP and up_pos in neighbors:
+                    self.direction = "up"
+                elif self.game.last_direction_pressed == pygame.K_DOWN and down_pos in neighbors:
+                    self.direction = "down"
 
         margin = WALL_WIDTH  # pixels of tolerance
+        
         
         # Déplacement horizontal : forcer l'alignement vertical au centre
         if self.direction == "right":
@@ -660,7 +684,9 @@ class Player(Entity):
                 if self.rect.bottom < cell_rect.bottom - margin:
                     self.current_animation = self.animations["down"]
                     dy += 1
-                
+
+        
+
         #gère temps super pacman mangeur de ghosts
         if self.time_power_pellet > self.duree_power_pellet :
             self.time_power_pellet = 0
@@ -678,7 +704,9 @@ class Player(Entity):
         self.rect.x = self.x - self.radius
         self.rect.y = self.y - self.radius
         
-        
+        if not self.game.record :
+            self.enregistrer(dt)
+
         # on verifie si il peut manger des pellets
         # NOTE: Matrix.get_cell prend (row, col) soit (y, x). player_pos est (x, y).
         cell = self.game.maze_drawer.matrix.get_cell(player_pos[1], player_pos[0])
@@ -706,10 +734,18 @@ class Player(Entity):
                     #self.game.score+=10
                     self.game.score.add(10)
                     #self.game.score+=10
-                    self.game.score.add(10)
+                    #self.game.score.add(10)
                     #print(self.game.score)
 
-
+    def enregistrer(self, dt) :
+        self.elapsed_time += dt
+        if self.direction != self.last_move :
+            self.list_move.append((self.direction,self.elapsed_time))
+            self.last_move = self.direction
+            print(self.list_move)
+   
+    
+        
 
 class Game:
     def  __init__(self, main):
@@ -743,13 +779,15 @@ class Game:
         self.maze = None
         # self.pellets = []
         #self.score = 0
-        self.score = objects.Score(self, 20, 20)
+        #self.score = objects.Score(self, 20, 20)
 
-        #self.score = 0
+        self.score = 0        
         self.score = objects.Score(self, 20, 20)
 
         self.alive = True
         self.last_sortie = 0
+
+        self.record = False
 
         try:
             sheet = load_image(SPTRITE_SHEET_PATH)
@@ -766,6 +804,7 @@ class Game:
         self.player = Player(self)
         self.entities = [self.player]
         self.player.powerPellet=False
+        
         self.maze_drawer = MazeDrawer(self)
         #IA
         self.ghost_agents = [] 
@@ -777,7 +816,34 @@ class Game:
     def setgrade(self,x):
         self.grade=x
         print("grade:" ,self.grade)
+            def save_moves(self, filename="mouvements.json"):
         
+        # Sauvegarder la liste dans un fichier JSON
+        recorded = self.player.list_move
+        request_recorded_session(id, recorded)
+        #with open(filename, "w") as f:
+        #    json.dump(self.player.list_move, f)
+        #print(f"Mouvements sauvegardés dans {filename}")
+
+
+
+    def replay_partie(self, filename="mouvements.json"):
+        # Charger la liste des mouvements depuis le fichier JSON
+        try:
+            with open(filename, "r") as f:
+                mouvements = json.load(f)
+            print(f"Mouvements chargés depuis {filename} : {mouvements}")
+            # Ici tu peux ajouter le code pour rejouer les mouvements
+            # Par exemple, stocker dans self.player.list_move ou créer un replay
+            self.player.list_move = mouvements
+            self.record = True
+        except FileNotFoundError:
+            print(f"Le fichier {filename} n'existe pas.")
+        except json.JSONDecodeError:
+            print(f"Erreur : le fichier {filename} n'est pas un JSON valide.")
+
+
+
     def pos_in_maze(self, x, y):
         maze_x = (x - self.grilleRect.x) // self.cell_size
         maze_y = (y - self.grilleRect.y) // self.cell_size
@@ -813,7 +879,6 @@ class Game:
             ghost_house= ghost_house
         )
     
-
     def calculate_cell_size(self):
         available_width = self.settings.SCREEN_WIDTH - self.reserved_space - 2 * 20
         available_height = self.settings.SCREEN_HEIGHT - 2 * 20
@@ -871,6 +936,10 @@ class Game:
         self.buttons.append(btn_new_maze)
         self.btn =objects.Button(self.main, 20   , self.screen.get_height() - 500, 100, 50, 'home',lambda: print("gohome"))
         self.buttons.append(self.btn)
+        btn_record = objects.Button(self.main, og+ 20, 200, self.free_space_x / 2 - 40, 50, "Record play", self.save_moves)
+        self.buttons.append(btn_record)
+        btn_replay = objects.Button(self.main, og+ 20, 250, self.free_space_x / 2 - 40, 50, "Replay", self.replay_partie)
+        self.buttons.append(btn_replay)
 
     def event_handler(self, event):
         for button in self.buttons:
@@ -939,11 +1008,15 @@ class Game:
         y = self.grilleRect.y + cellPosY * self.cell_size
         return pygame.Rect(x, y, self.cell_size, self.cell_size)
 
+    
+
     def update_maze(self):
         self.calculate_cell_size()
         self.maze_drawer.update_maze()
         ghostHouse = self.maze.get("ghostHouse", [])
         self.ghost_doors = self.maze.get("ghostDoors", [])
+        assert self.ghost_doors is not None, "ghost_doors is None in update_maze"
+        assert self.ghost_doors != [], "ghost_doors is empty in update_maze"
         ghost_colors = ["red", "pink", "blue", "orange"]
         # ghost_doors = self.maze.get("doors", [])
         i = 0
@@ -993,6 +1066,7 @@ class Main:
 
         self.loadingMessage = "Loading maze"
         self.loadingMessageStep = 0
+        
         
         def set_newGrade(self,G):
                 try:
@@ -1062,6 +1136,14 @@ class Main:
         # soumet la tâche au ThreadPoolExecutor (non bloquant)
         self.executor.submit(self._maze_request_worker, self.tailleX, self.tailleY)
     
+    def return_to_main_menu(self):
+        self.currentMenu = MainMenu(self, self.switch_to_game)
+
+    def start_game_with_maze(self, maze):
+        self.game.maze = maze
+        self.game.update_maze()
+        self.switch_to_game()
+
     async def new_maze(self):
         print("Generating new maze...")
         self.maze = self.request_maze_func(self.tailleX, self.tailleY)

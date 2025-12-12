@@ -73,7 +73,28 @@ def check_impasse(maze):
     # print("Pas d'impasse.")
     return True
             
-            
+
+def check_ghost_doors(maze):    
+    """
+    Vérifie que les portes de la ghost house sont correctement définies.
+    ---------
+    :maze: dictionnaire représentant le labyrinthe
+    """
+    ghostHouse = maze.get("ghostHouse", [])
+    ghostDoors = maze.get("ghostDoors", [])
+    if not ghostHouse:
+        print("Erreur: la ghost house n'est pas définie.")
+        return False
+    if not ghostDoors:
+        print("Erreur: les portes de la ghost house ne sont pas définies.")
+        return False
+    for door in ghostDoors:
+        cell1, cell2 = door
+        if (cell1 in ghostHouse and cell2 in ghostHouse) or (cell1 not in ghostHouse and cell2 not in ghostHouse):
+            print(f"Erreur: la porte entre {cell1} et {cell2} n'est pas correctement définie.")
+            return False
+    # print("Toutes les portes de la ghost house sont correctement définies.")
+    return True
     
 def check_maze(maze, width, height):
     """
@@ -90,6 +111,8 @@ def check_maze(maze, width, height):
     if not check_size(maze, width, height):
         return False
     if not check_impasse(maze):
+        return False
+    if not check_ghost_doors(maze):
         return False
     print("Maze OK")
     return True

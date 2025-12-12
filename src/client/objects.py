@@ -165,25 +165,44 @@ class LabButton:
     """
     Classe pour créer un bouton de labyrinthe dans Pygame.
     """
-    def __init__(self, game, x, y, w, h, maze_id, callback):
+    def __init__(self, game, x, y, w, h, maze, callback):
         self.game = game
         self.rect = pygame.Rect(x, y, w, h)
-        self.maze_id = maze_id
+        # self.maze_id = maze_id
+        self.maze = maze
         self.callback = callback
         self.base_color = (100, 100, 255)
         self.hover_color = (150, 150, 255)
         self.text_color = (255, 255, 255)
-        self.text = f"Maze {maze_id}"
+        # self.text = f"Maze {maze_id}"
+        self.textIdent = maze.get("ident", "CPT")
+        self.textSize = str(maze.get("width", "?")) + "x" + str(maze.get("height", "?"))
+        self.textName = maze.get("name", "Unnamed")
+        self.grade = maze.get("rating", None)
 
     def draw(self, surface):
         mouse_pos = pygame.mouse.get_pos()
         color = self.hover_color if self.rect.collidepoint(mouse_pos) else self.base_color
         pygame.draw.rect(surface, color, self.rect, border_radius=8)
         pygame.draw.rect(surface, (0,0,0), self.rect, 2, border_radius=8)
-        text_surf = self.game.settings.FONT.render(self.text, True, self.text_color)
-        surface.blit(text_surf, text_surf.get_rect(center=self.rect.center))
+        # Afficher le nom du labyrinthe en haut
+        text_surf_name = self.game.settings.FONT.render(self.textName, True, self.text_color)
+        surface.blit(text_surf_name, text_surf_name.get_rect(center=(self.rect.centerx, self.rect.top + 20)))
+        # Afficher l'identifiant du labyrinthe en bas
+        text_surf_ident = self.game.settings.FONT.render(self.textIdent, True, self.text_color)
+        surface.blit(text_surf_ident, text_surf_ident.get_rect(center=(self.rect.centerx, self.rect.bottom - 20)))
+        # Afficher la taille du labyrinthe au centre a gauche
+        text_surf_size = self.game.settings.FONT.render(self.textSize, True, self.text_color)
+        surface.blit(text_surf_size, text_surf_size.get_rect(center=(self.rect.x + 40, self.rect.centery)))
+        # Afficher la note du labyrinthe au centre a droite
+        if self.grade is not None:
+            text_surf_grade = self.game.settings.FONT.render(f"Grade: {self.grade}", True, self.text_color)
+            surface.blit(text_surf_grade, text_surf_grade.get_rect(center=(self.rect.right - 60, self.rect.centery)))
+        # Afficher le texte centré (ancienne version)
+        # text_surf = self.game.settings.FONT.render(self.text, True, self.text_color)
+        # surface.blit(text_surf, text_surf.get_rect(center=self.rect.center))
 
     def handle_event(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.rect.collidepoint(event.pos):
-                self.callback(self.maze_id)  # exécute la fonction liée avec l'identifiant du labyrinthe
+                self.callback(self.maze)  # exécute la fonction liée avec l'identifiant du labyrinthe
