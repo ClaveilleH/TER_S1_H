@@ -280,7 +280,7 @@ class Phantom(Entity):
 
         ghost_pos = self.get_pos_in_maze()
         neighbors = self.game.maze["adjList"].get(ghost_pos, [])
-    
+        neighbors = list(neighbors)
         # Positions des cellules adjacentes
         right_pos = (ghost_pos[0] + 1, ghost_pos[1])
         left_pos  = (ghost_pos[0] - 1, ghost_pos[1])
@@ -307,6 +307,7 @@ class Phantom(Entity):
                 assert self.chosen_sortie is not None, "chosen_sortie should not be None during spawnAnimation"
                 # choisir la direction la plus courte vers la sortie parmis les cases accessibles
                 # on rajoute les cells de la porte
+                assert self.chosen_sortie is not None, "chosen_sortie is None during spawnAnimation"
                 for door in self.game.ghost_doors:
                     if door[0] in self.game.maze.get("ghostHouse", []):
                         neighbors.append(door[1])
@@ -461,6 +462,8 @@ class Phantom(Entity):
         # on choisit la sortie la plus proche
         min_dist = float('inf')
         chosen_sortie = None
+        assert self.game.ghost_doors is not None, "ghost_doors is None during activate"
+        assert self.game.ghost_doors != [], "ghost_doors is empty during activate"
         assert self.game.ghost_doors, "No ghost doors defined in the game."
         for door in self.game.ghost_doors:
             if door[0] in self.game.maze.get("ghostHouse", []):
@@ -866,7 +869,6 @@ class Game:
             ghost_house= ghost_house
         )
     
-
     def calculate_cell_size(self):
         available_width = self.settings.SCREEN_WIDTH - self.reserved_space - 2 * 20
         available_height = self.settings.SCREEN_HEIGHT - 2 * 20
@@ -986,11 +988,15 @@ class Game:
         y = self.grilleRect.y + cellPosY * self.cell_size
         return pygame.Rect(x, y, self.cell_size, self.cell_size)
 
+    
+
     def update_maze(self):
         self.calculate_cell_size()
         self.maze_drawer.update_maze()
         ghostHouse = self.maze.get("ghostHouse", [])
         self.ghost_doors = self.maze.get("ghostDoors", [])
+        assert self.ghost_doors is not None, "ghost_doors is None in update_maze"
+        assert self.ghost_doors != [], "ghost_doors is empty in update_maze"
         ghost_colors = ["red", "pink", "blue", "orange"]
         # ghost_doors = self.maze.get("doors", [])
         i = 0
@@ -1109,6 +1115,14 @@ class Main:
         # soumet la tâche au ThreadPoolExecutor (non bloquant)
         self.executor.submit(self._maze_request_worker, self.tailleX, self.tailleY)
     
+    def return_to_main_menu(self):
+        self.currentMenu = MainMenu(self, self.switch_to_game)
+
+    def start_game_with_maze(self, maze):
+        self.game.maze = maze
+        self.game.update_maze()
+        self.switch_to_game()
+
     async def new_maze(self):
         print("Generating new maze...")
         self.maze = self.request_maze_func(self.tailleX, self.tailleY)
