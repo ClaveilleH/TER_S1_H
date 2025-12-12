@@ -775,7 +775,6 @@ class Game:
             ghost_house= ghost_house
         )
     
-
     def calculate_cell_size(self):
         available_width = self.settings.SCREEN_WIDTH - self.reserved_space - 2 * 20
         available_height = self.settings.SCREEN_HEIGHT - 2 * 20
@@ -891,6 +890,8 @@ class Game:
         y = self.grilleRect.y + cellPosY * self.cell_size
         return pygame.Rect(x, y, self.cell_size, self.cell_size)
 
+    
+
     def update_maze(self):
         self.calculate_cell_size()
         self.maze_drawer.update_maze()
@@ -1001,6 +1002,14 @@ class Main:
         # soumet la tâche au ThreadPoolExecutor (non bloquant)
         self.executor.submit(self._maze_request_worker, self.tailleX, self.tailleY)
     
+    def return_to_main_menu(self):
+        self.currentMenu = MainMenu(self, self.switch_to_game)
+
+    def start_game_with_maze(self, maze):
+        self.game.maze = maze
+        self.game.update_maze()
+        self.switch_to_game()
+
     async def new_maze(self):
         print("Generating new maze...")
         self.maze = self.request_maze_func(self.tailleX, self.tailleY)

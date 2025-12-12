@@ -17,6 +17,9 @@ def convert_json_to_maze_dict(json_maze):
     maze["closedSpaces"] = [ tuple(map(tuple, lst)) for lst in json_maze.get("closedSpaces", []) ]
     maze["ghostHouse"] = tuple(map(tuple, json_maze.get("ghostHouse", [])))
     maze["ghostDoors"] = tuple( (tuple(map(tuple, door)) for door in json_maze.get("ghostDoors", [])) )
+    for key in ["ident", "name", "rating"]:
+        if key in json_maze:
+            maze[key] = json_maze[key]
     # maze["ghostHouse"] = json_maze.get("ghostHouse", [])
     return maze
 
@@ -79,10 +82,11 @@ def request_get_maze_by_id(id):
 def request_get_mazes_by_rating(rating, from_=0, limit=9):
     """
     Liste de {'id': ..., 'rating': ..., 'name': ...}
+    url = f"https://pacmaze-S1-h.onrender.com/get_by_rating/{rating}?from={from_}&limit={limit}"
     """
     if limit is not None:
         print(f"Requesting {from_} up to {limit} mazes with rating {rating} from server...")
-        url = f"https://pacmaze-S1-h.onrender.com/get_by_rating/{rating}/{limit}"
+        url = f"https://pacmaze-S1-h.onrender.com/get_by_rating/{rating}?from={from_}&limit={limit}"
     else:
         print(f"Requesting all mazes with rating {rating} from server...")
         url = f"https://pacmaze-S1-h.onrender.com/get_all_by_rating/{rating}"
@@ -90,8 +94,8 @@ def request_get_mazes_by_rating(rating, from_=0, limit=9):
     print(f"Response status code: {response.status_code}")
     if response.status_code == 200:
         mazes_json = response.json()
-        # mazes = [convert_json_to_maze_dict(m) for m in mazes_json]
-        # return mazes
+        mazes = [convert_json_to_maze_dict(m) for m in mazes_json]
+        return mazes
         return mazes_json
     else:
         print(f"Error fetching mazes by rating: {response.status_code}")
