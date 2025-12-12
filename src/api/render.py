@@ -14,6 +14,8 @@ from mongo import mazes_collection
 print("Connecting to MongoDB Atlas...")
 MONGO_URI = os.environ.get("MONGO_URI")
 client = MongoClient(MONGO_URI)
+db =client["pacman"]
+recorded_collection = db["recorded_games"]
 
 try:
     client.admin.command('ping')
@@ -459,6 +461,25 @@ def rate(id):
     )
 
     return jsonify({"message": "Rating updated"})
+
+
+@app.route('/record/<id>', methods=['POST'])
+def record(id):
+    data = request.get_json()
+    recorded_session = data.get("recorded")
+    if recorded_session is None :
+        return jsonify({"error": "The record of the session does not exist"}), 400
+
+    try:
+        obj_id = ObjectId(id)
+    except:
+        return jsonify({"error": "Invalid ID format"}), 400
+
+    data[obj_id] = recorded_session
+
+    recorded_collection.insert_one(data)
+
+    return jsonify({"message": "Recorded play added"})
 
 
 if __name__ == "__main__":

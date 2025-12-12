@@ -124,6 +124,8 @@ def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, 
     
     # on gere les portes d'entrée/sortie de la ghost house
     if is_ghost_house:
+        link_cells(maze["adjList"],current_cell,neighbor)    
+
         maze["ghostHouse"]=closedSpace
         maze["ghostDoors"].append(((left_x + 1,top_y),(left_x + 1 , top_y-1))) 
         # print("ghost door added at :",(left_x + 1,top_y),(left_x + 1 , top_y-1))

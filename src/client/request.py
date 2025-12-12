@@ -66,6 +66,35 @@ def request_maze_list_from_server():
         print(f"Error fetching maze list: {response.status_code}")
         return None
 
+def request_rate_maze(id, rating):
+    print(f"Rating maze {id} with rating {rating}...")
+    url = f"https://pacmaze-S1-h.onrender.com/rate/{id}"
+    data = {
+        "rating": rating
+    }
+    response = requests.post(url, json=data)
+    print(f"Response status code: {response.status_code}")
+    if response.status_code == 200:
+        result = response.json()
+        return result
+    else:
+        print(f"Error rating maze: {response.status_code}")
+        return None
+    
+def request_recorded_session(id, recorded):
+    print(f"recorded session maze {id}...")
+    url = f"https://pacmaze-S1-h.onrender.com/record/{id}"
+    data = recorded
+    response = requests.post(url, json=data)
+    print(f"Response status code: {response.status_code}")
+    if response.status_code == 200:
+        result = response.json()
+        return result
+    else:
+        print(f"Error recorded maze: {response.status_code}")
+        return None
+
+
 def request_get_maze_by_id(id):
     print(f"Requesting maze with id {id} from server...")
     url = f"https://pacmaze-S1-h.onrender.com/get_lab/{id}"
