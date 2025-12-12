@@ -46,6 +46,8 @@ class ChercherMenu(Menu):
         self.selected_note = None
         self.mazes = []
         self.request_in_progress = False
+        self.requested_from = 0
+        self.request_limit = 9
         self.executor = ThreadPoolExecutor(max_workers=1)
 
         self.create_buttons()
@@ -123,31 +125,40 @@ class ChercherMenu(Menu):
         self.request_in_progress = True
         self.executor.submit(self._request_mazes_by_rating, rating)
         
+    # def start_request_mazes(self):
+    #     if self.request_in_progress:
+    #         print("Request already in progress. Please wait.")
+    #         return
+    #     self.request_in_progress = True
+    #     self.executor.submit(self._request_mazes)
+
+    # def _request_mazes(self):
+    #     # Fonction pour demander la liste des labyrinthes au serveur
+    #     try:
+    #         mazes = request.request_maze_list_from_server()
+    #         pygame.event.post(pygame.event.Event(MAZE_LIST_READY, {'mazes': mazes}))
+    #     except Exception as e:
+    #         # print(f"Error requesting maze list: {e}")
+    #         pygame.event.post(pygame.event.Event(MAZE_ERROR, {'error': str(e)}))
+    #     finally:
+    #         try:
+    #             self.request_in_progress = False
+    #         except AttributeError:
+    #             pass
+
     def start_request_mazes(self):
+        print("Starting request for mazes...")
         if self.request_in_progress:
             print("Request already in progress. Please wait.")
             return
         self.request_in_progress = True
-        self.executor.submit(self._request_mazes)
-
-    def _request_mazes(self):
-        # Fonction pour demander la liste des labyrinthes au serveur
-        try:
-            mazes = request.request_maze_list_from_server()
-            pygame.event.post(pygame.event.Event(MAZE_LIST_READY, {'mazes': mazes}))
-        except Exception as e:
-            # print(f"Error requesting maze list: {e}")
-            pygame.event.post(pygame.event.Event(MAZE_ERROR, {'error': str(e)}))
-        finally:
-            try:
-                self.request_in_progress = False
-            except AttributeError:
-                pass
+        self.executor.submit(self._request_mazes_by_rating, self.selected_note if self.selected_note else 0)
 
     def _request_mazes_by_rating(self, rating):
         # Fonction pour demander les labyrinthes par note au serveur
+        print("Requesting mazes by rating...")
         try:
-            mazes = request.request_get_mazes_by_rating(rating, limit=50)
+            mazes = request.request_get_mazes_by_rating(rating, from_=self.requested_from, limit=self.request_limit)
             
             pygame.event.post(pygame.event.Event(MAZE_BY_RATING_READY, {'mazes': mazes}))
         except Exception as e:

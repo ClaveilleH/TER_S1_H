@@ -76,9 +76,12 @@ def request_get_maze_by_id(id):
         print(f"Error fetching maze by id: {response.status_code}")
         return None
     
-def request_get_mazes_by_rating(rating, limit=None):
+def request_get_mazes_by_rating(rating, from_=0, limit=9):
+    """
+    Liste de {'id': ..., 'rating': ..., 'name': ...}
+    """
     if limit is not None:
-        print(f"Requesting up to {limit} mazes with rating {rating} from server...")
+        print(f"Requesting {from_} up to {limit} mazes with rating {rating} from server...")
         url = f"https://pacmaze-S1-h.onrender.com/get_by_rating/{rating}/{limit}"
     else:
         print(f"Requesting all mazes with rating {rating} from server...")
@@ -87,8 +90,9 @@ def request_get_mazes_by_rating(rating, limit=None):
     print(f"Response status code: {response.status_code}")
     if response.status_code == 200:
         mazes_json = response.json()
-        mazes = [convert_json_to_maze_dict(m) for m in mazes_json]
-        return mazes
+        # mazes = [convert_json_to_maze_dict(m) for m in mazes_json]
+        # return mazes
+        return mazes_json
     else:
         print(f"Error fetching mazes by rating: {response.status_code}")
         return None

@@ -386,33 +386,56 @@ def get_all_by_rating(rating):
     maze_list = [json.loads(dumps(maze)) for maze in mazes]
     return jsonify(maze_list)
 
-@app.route('/get_by_rating/<rating>/<int:limit>', methods=['GET'])
-def get_by_rating(rating, limit):
+# @app.route('/get_by_rating/<rating>/<int:limit>', methods=['GET'])
+# def get_by_rating(rating, limit):
+#     try:
+#         rating = int(rating)
+#     except ValueError:
+#         return jsonify({"error": "Rating must be an integer"}), 400
+
+#     if not (1 <= rating <= 5):
+#         return jsonify({"error": "Rating must be between 1 and 5"}), 400
+
+#     mazes = mazes_collection.find({"rating": rating}).limit(limit)
+#     maze_list = [json.loads(dumps(maze)) for maze in mazes]
+#     return jsonify(maze_list)
+
+# @app.route('/get_by_rating/<rating>/<int:from>/<int:limit>', methods=['GET'])
+# def get_by_rating(rating, from_, limit):
+#     try:
+#         rating = int(rating)
+#     except ValueError:
+#         return jsonify({"error": "Rating must be an integer"}), 400
+
+#     if not (1 <= rating <= 5):
+#         return jsonify({"error": "Rating must be between 1 and 5"}), 400
+
+#     mazes = mazes_collection.find({"rating": rating}).skip(from_).limit(limit)
+#     maze_list = [json.loads(dumps(maze)) for maze in mazes]
+#     return jsonify(maze_list)
+
+@app.route('/get_by_rating/<rating>', methods=['GET'])
+def get_by_rating(rating):
+    from_ = request.args.get('from', default=0, type=int)
+    limit = request.args.get('limit', default=9, type=int)
     try:
         rating = int(rating)
     except ValueError:
         return jsonify({"error": "Rating must be an integer"}), 400
+    if rating == 0:
+        # special case: return all mazes without filtering
+        mazes = mazes_collection.find().skip(from_).limit(limit)
+        maze_list = [json.loads(dumps(maze)) for maze in mazes]
+        return jsonify(maze_list)
+
 
     if not (1 <= rating <= 5):
         return jsonify({"error": "Rating must be between 1 and 5"}), 400
-
-    mazes = mazes_collection.find({"rating": rating}).limit(limit)
-    maze_list = [json.loads(dumps(maze)) for maze in mazes]
-    return jsonify(maze_list)
-
-@app.route('/get_by_rating/<rating>/<int:from>/<int:limit>', methods=['GET'])
-def get_by_rating(rating, from_, limit):
-    try:
-        rating = int(rating)
-    except ValueError:
-        return jsonify({"error": "Rating must be an integer"}), 400
-
-    if not (1 <= rating <= 5):
-        return jsonify({"error": "Rating must be between 1 and 5"}), 400
-
     mazes = mazes_collection.find({"rating": rating}).skip(from_).limit(limit)
     maze_list = [json.loads(dumps(maze)) for maze in mazes]
     return jsonify(maze_list)
+    
+
 
 @app.route('/rate/<id>', methods=['POST'])
 def rate(id):
