@@ -25,7 +25,7 @@ def _request(width, height):
 
 
 def main():    
-    width = 15
+    width = 5
     height = 16
     game.Main(_request, tailleX=width, tailleY=height).main_loop()
 

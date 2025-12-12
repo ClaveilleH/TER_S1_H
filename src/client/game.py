@@ -179,7 +179,7 @@ class Phantom(Entity):
         self.activated = False
         self.spawnAnimation = False
         self.chosen_sortie = None
-        
+        self.path=[]
         self.speed = 100  # pixels per second
         self.direction = "up"
         self.x = x
@@ -430,7 +430,7 @@ class Phantom(Entity):
             self.going_home_animation = False
             self.animations=self.animationsPrincipales
             self.current_animation = self.animations[self.direction]
-
+            self.spawned = True
             self.activated = False
             self.alive = True
             self.time_bf_start = 0.0
@@ -978,6 +978,7 @@ class Main:
         self.request_maze_func = request_maze_func
         self.tailleX = tailleX
         self.tailleY = tailleY
+        print("tailleX:", tailleX, "tailleY:", tailleY)
         pygame.init()
         self.settings = Settings()
         self.screen = pygame.display.set_mode((self.settings.SCREEN_WIDTH, self.settings.SCREEN_HEIGHT))#, pygame.RESIZABLE)
@@ -1139,7 +1140,7 @@ if __name__ == "__main__":
     from src.api import maze_generator
     def temp_func(tailleX, tailleY):
         return maze_generator.create_pacman_maze(tailleX, tailleY)
-    main = Main(temp_func, tailleX=16, tailleY=17).main_loop()
+    main = Main(temp_func, tailleX=19, tailleY=17).main_loop()
     # main = Main(temp_func, tailleX=5, tailleY=7).main_loop()
     # import main
     # main.main()

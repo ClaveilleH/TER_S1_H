@@ -69,11 +69,12 @@ def distancePath(ghost_pos, pac_pos, legal, maze_adjlist, distanceEval):
         return action
     else : 
         return legal[0] 
-def no_pacman_pos(ghost_pos, pac_pos,maze_adjlist,legal):
+def no_pacman_pos(ghost_pos, pac_pos,maze_adjlist,legal,current_dir="UP"):
+    
     if ghost_pos[0]==pac_pos[0] or ghost_pos[1]==pac_pos[1]:
-       print("vu")
        dist, path = bfs(maze_adjlist,ghost_pos, pac_pos) 
        if dist == manhattanDistance(ghost_pos[0], ghost_pos[1], pac_pos[0], pac_pos[1]) :#on le voit :
+              print("vu")
               if pac_pos[0]>ghost_pos[0]:
                   return "RIGHT"
               elif pac_pos[0]<ghost_pos[0]:   
@@ -82,6 +83,8 @@ def no_pacman_pos(ghost_pos, pac_pos,maze_adjlist,legal):
                     return "DOWN"
               elif pac_pos[1]<ghost_pos[1]:
                     return "UP"
+    if current_dir in legal:
+        return current_dir
     return random.choice(legal)
 
 def dijkstra(graph, start, end):
