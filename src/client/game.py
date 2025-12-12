@@ -939,7 +939,7 @@ class Game:
         self.buttons.append(btn_record)
         btn_replay = objects.Button(self.main, og+ 20, 250, self.free_space_x / 2 - 40, 50, "Replay", self.replay_partie)
         self.buttons.append(btn_replay)
-        self.btn =objects.Button(self.main, 20   , self.screen.get_height() - 500, 100, 50, 'home',lambda: print("gohome"))
+        self.btn =objects.Button(self.main, 20   , self.screen.get_height() - 500, 100, 50, 'home',self.main.return_to_main_menu)
         self.buttons.append(self.btn)
 
     def event_handler(self, event):
@@ -1012,6 +1012,8 @@ class Game:
     
 
     def update_maze(self):
+        self.tailleX = self.maze.get("width", 20)
+        self.tailleY = self.maze.get("height", 20)
         self.calculate_cell_size()
         self.maze_drawer.update_maze()
         ghostHouse = self.maze.get("ghostHouse", [])
