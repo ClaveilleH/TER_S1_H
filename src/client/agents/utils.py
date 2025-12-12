@@ -76,6 +76,7 @@ def no_pacman_pos(self,ghost_pos, pac_pos,maze_adjlist,legal,current_dir="UP"):
        if dist == manhattanDistance(ghost_pos[0], ghost_pos[1], pac_pos[0], pac_pos[1]) :#on le voit :
               print("vu")
               self.pac_pos=pac_pos
+              print(self.pac_pos)
               if pac_pos[0]>ghost_pos[0]:
                   return "RIGHT"
               elif pac_pos[0]<ghost_pos[0]:   

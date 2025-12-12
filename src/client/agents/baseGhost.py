@@ -63,7 +63,7 @@ class BlinkyAgent(BaseGhost): #rouge
             else :
                 move = no_pacman_pos(self,ghost_pos, state.pacman_pos,maze_adjlist,legal,self.current_dir)
                 self.current_dir=move
-                return move
+            return move
 
 
 class InkyAgent(BaseGhost): #cyan
@@ -86,6 +86,7 @@ class InkyAgent(BaseGhost): #cyan
         else :
             pac_pos = state.pacman_pos 
             blinky_pos = state.ghost_positions[0]
+            print
             if self.pac_pos:
                 move= distancePath(ghost_pos, self.pac_pos, legal, maze_adjlist,bfs)
             else:

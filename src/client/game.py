@@ -816,7 +816,7 @@ class Game:
     def setgrade(self,x):
         self.grade=x
         print("grade:" ,self.grade)
-            def save_moves(self, filename="mouvements.json"):
+    def save_moves(self, filename="mouvements.json"):
         
         # Sauvegarder la liste dans un fichier JSON
         recorded = self.player.list_move
