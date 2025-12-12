@@ -1,4 +1,4 @@
-from .utils import distanceScores, manhattanDistance, distancePath, bfs, dijkstra
+from .utils import distanceScores, manhattanDistance, distancePath, bfs, dijkstra,manatthan,no_pacman_pos
 import random
 
 class BaseGhost:
@@ -13,14 +13,15 @@ class BaseGhost:
         self.index = index
         self.maximize = maximize  # True = fuir, False = chasser
         self.distanceEval = distanceEval
-    
+        self.pac_pos = None
     def chooseMove(self, state, legal, home):
         # surcharge dans les sous-classes fantômes
         ghost_pos = state.ghost_positions[self.index-1] 
         if home :
             maze_adjlist = state.maze_adjlist
             home_pos = state.ghost_house[0]
-            move = distancePath(ghost_pos, home_pos, legal, maze_adjlist, bfs)
+            move = manatthan(ghost_pos,home_pos)
+
             return move
         else :
             pac_pos = state.pacman_pos  
@@ -47,49 +48,50 @@ class BlinkyAgent(BaseGhost): #rouge
         # chasser Pac-Man → minimiser la distance 
         def __init__(self, index):
             super().__init__(index, maximize=False)
+            self.current_dir="UP"
         #sucharge
         def chooseMove(self, state, legal, home):
             ghost_pos = state.ghost_positions[self.index-1]
             maze_adjlist = state.maze_adjlist
             if home :
                 x,y = state.ghost_house[0]
-                home_pos = (x,y-1)
-                move = distancePath(ghost_pos, home_pos, legal, maze_adjlist, bfs)
+                home_pos = (x,y)
+                print(home_pos)
+                move = manatthan(ghost_pos,home_pos)
+
 
             else :
-                pac_pos = state.pacman_pos 
-                move = distancePath(ghost_pos, pac_pos, legal, maze_adjlist, bfs)
-        
-            return move
+                move = no_pacman_pos(self,ghost_pos, state.pacman_pos,maze_adjlist,legal,self.current_dir)
+                self.current_dir=move
+                return move
 
 
 class InkyAgent(BaseGhost): #cyan
      # plus imprévisible, dépend de Blinky + (Pinky?) Pac-Man
     def __init__(self, index):
         super().__init__(index, maximize=False)
+        self.current_dir="UP"
     #sucharge
     def chooseMove(self, state, legal, home):
         ghost_pos = state.ghost_positions[self.index-1]
         maze_adjlist = state.maze_adjlist
         if home :
-                x,y = state.ghost_house[0]
-                home_pos = (x,y-1)
-                move = distancePath(ghost_pos, home_pos, legal, maze_adjlist, bfs)
+                x,y = state.ghost_house[1]
+                home_pos = (x,y)
+                move = manatthan(ghost_pos,home_pos)
+
+
                 return move    
 
         else :
             pac_pos = state.pacman_pos 
             blinky_pos = state.ghost_positions[0]
-
-            dist = manhattanDistance(ghost_pos[0], ghost_pos[1], pac_pos[0], pac_pos[1])
-            if dist < 8 : # fuit si trop proche, chasse sinon
-                self.maximize = True 
-                return super().chooseMove(state, legal, False)
-            # inky suit blinky chasse ensemble 
-            else :
-                move = distancePath(ghost_pos, blinky_pos, legal, maze_adjlist, bfs)
-                return move    
-            
+            if self.pac_pos:
+                move= distancePath(ghost_pos, self.pac_pos, legal, maze_adjlist,bfs)
+            else:
+                move = no_pacman_pos(self,ghost_pos, pac_pos,maze_adjlist,legal,self.current_dir)
+            self.current_dir=move
+            return move
     
 class ClydeAgent(BaseGhost): #orange
      # alterne entre poursuite et fuite
@@ -101,9 +103,10 @@ class ClydeAgent(BaseGhost): #orange
         ghost_pos = state.ghost_positions[self.index-1]
         if home :
             maze_adjlist = state.maze_adjlist
-            x,y = state.ghost_house[0]
-            home_pos = (x,y-1)
-            move = distancePath(ghost_pos, home_pos, legal, maze_adjlist, bfs)
+            x,y = state.ghost_house[3]
+            home_pos = (x,y)
+            move = manatthan(ghost_pos,home_pos)
+
             return move
         
         else :
@@ -124,9 +127,10 @@ class PinkyAgent(BaseGhost): #rose
         ghost_pos = state.ghost_positions[self.index-1]
         if home :
             maze_adjlist = state.maze_adjlist
-            x,y = state.ghost_house[0]
-            home_pos = (x,y-1)
-            move = distancePath(ghost_pos, home_pos, legal, maze_adjlist, bfs)
+            x,y = state.ghost_house[2]
+            home_pos = (x,y)
+            print(home_pos)
+            move = manatthan(ghost_pos,home_pos)
             return move
         else :
             pac_pos = state.pacman_pos 

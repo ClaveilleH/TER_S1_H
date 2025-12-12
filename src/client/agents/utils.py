@@ -1,5 +1,6 @@
 from collections import deque
 import heapq
+import random
 directionsInv = {
         (0, -1) : "UP" ,
         (0, 1) : "DOWN",
@@ -11,7 +12,16 @@ def manhattanDistance(x1, y1, x2, y2):
     """Retourne la distance de Manhattan entre (x1, y1) et (x2, y2)."""
     return abs(x1 - x2) + abs(y1 - y2)
 
-
+def manatthan(start,end):
+   if start[0] > end[0]:
+         return "LEFT"
+   elif start[0] < end[0]:
+            return "RIGHT"
+   elif start[1] > end[1]:
+            return "UP"
+   else:
+            return "DOWN"
+    
 def bfs(maze_adjlist, start, end):
     queue = deque([(start, [start])])
     visited = set([start])
@@ -59,6 +69,24 @@ def distancePath(ghost_pos, pac_pos, legal, maze_adjlist, distanceEval):
         return action
     else : 
         return legal[0] 
+def no_pacman_pos(self,ghost_pos, pac_pos,maze_adjlist,legal,current_dir="UP"):
+    
+    if ghost_pos[0]==pac_pos[0] or ghost_pos[1]==pac_pos[1]:
+       dist, path = bfs(maze_adjlist,ghost_pos, pac_pos) 
+       if dist == manhattanDistance(ghost_pos[0], ghost_pos[1], pac_pos[0], pac_pos[1]) :#on le voit :
+              print("vu")
+              self.pac_pos=pac_pos
+              if pac_pos[0]>ghost_pos[0]:
+                  return "RIGHT"
+              elif pac_pos[0]<ghost_pos[0]:   
+                    return "LEFT"
+              elif pac_pos[1]>ghost_pos[1]:
+                    return "DOWN"
+              elif pac_pos[1]<ghost_pos[1]:
+                    return "UP"
+    if current_dir in legal:
+        return current_dir
+    return random.choice(legal)
 
 def dijkstra(graph, start, end):
     dist = {node: float('inf') for node in graph}

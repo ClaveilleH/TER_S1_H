@@ -180,7 +180,7 @@ class Phantom(Entity):
         self.activated = False
         self.spawnAnimation = False
         self.chosen_sortie = None
-        
+        self.path=[]
         self.speed = 100  # pixels per second
         self.direction = "up"
         self.x = x
@@ -363,7 +363,7 @@ class Phantom(Entity):
         if self.direction == "right":
             # Centrer le joueur verticalement
             self.y = cell_center_y
-            if right_pos in neighbors:
+            if right_pos in neighbors or self.going_home_animation:
                 self.current_animation = self.animations["right"]
                 dx += 1
             else:
@@ -374,7 +374,7 @@ class Phantom(Entity):
         elif self.direction == "left":
             # Centrer le joueur verticalement
             self.y = cell_center_y
-            if left_pos in neighbors:
+            if left_pos in neighbors or self.going_home_animation:
                 self.current_animation = self.animations["left"]
                 dx -= 1
             else:
@@ -386,7 +386,7 @@ class Phantom(Entity):
         elif self.direction == "up":
             # Centrer le joueur horizontalement
             self.x = cell_center_x
-            if up_pos in neighbors:
+            if up_pos in neighbors or self.going_home_animation:
                 self.current_animation = self.animations["up"]
                 dy -= 1
             else:
@@ -396,7 +396,7 @@ class Phantom(Entity):
         elif self.direction == "down":
             # Centrer le joueur horizontalement
             self.x = cell_center_x
-            if down_pos in neighbors:
+            if down_pos in neighbors or self.going_home_animation:
                 self.current_animation = self.animations["down"]
                 dy += 1
             else:
@@ -426,11 +426,18 @@ class Phantom(Entity):
         pac_pos = self.game.player.get_pos_in_maze()
         ghost_pos = self.get_pos_in_maze()
 
-        x,y = self.game.maze.get("ghostHouse", [])[0]
-        ghost_house = (x,y-1)
+        ghost_house = self.game.maze.get("ghostHouse", [])
 
         if ghost_pos in ghost_house and not self.alive :
+            self.going_home_animation = False
+            self.animations=self.animationsPrincipales
+            self.current_animation = self.animations[self.direction]
+            self.spawned = True
             self.activated = False
+            self.alive = True
+            self.time_bf_start = 0.0
+
+                
 
 
         if  self.game.player.powerPellet and not(self.going_home_animation):
@@ -749,6 +756,7 @@ class Game:
         self.tailleX = main.tailleX
         self.tailleY = main.tailleY
         margin = 20
+        self.grade=None
         self.reserved_space = 0
         self.grilleRect = None
         self.calculate_cell_size()
@@ -804,6 +812,11 @@ class Game:
         self.ghost_doors = []
         self.ghost_doors = []
 
+
+    def setgrade(self,x):
+        self.grade=x
+        print("grade:" ,self.grade)
+        
     def save_moves(self, filename="mouvements.json"):
         
         # Sauvegarder la liste dans un fichier JSON
@@ -910,14 +923,24 @@ class Game:
         self.buttons.append(self.btn_color)
         self.btn_color2 = objects.ToggleButton(self.main, og + 120, self.screen.get_height() - 80, 100, 50, 'COLOR2', "COLOR2", initial_state=True)
         self.buttons.append(self.btn_color2)
-        btn_grade = objects.Button(self.main, og+ 20, 100, self.free_space_x / 2 - 40, 50, "Grade", self.main.get_new_maze)
-        self.buttons.append(btn_grade)
+        self.btn =objects.Button(self.main, og , self.screen.get_height() - 150, 50, 50, '1',lambda: self.setgrade(1))
+        self.buttons.append(self.btn)
+        self.btn =objects.Button(self.main, og+60 , self.screen.get_height() - 150, 50, 50, '2', lambda : self.setgrade(2))
+        self.buttons.append(self.btn)
+        self.btn =objects.Button(self.main, og+120 , self.screen.get_height() - 150, 50, 50, '3', lambda: self.setgrade(3))
+        self.buttons.append(self.btn)
+        self.btn =objects.Button(self.main, og+180    , self.screen.get_height() - 150, 50, 50, '4',lambda: self.setgrade(4 ))
+        self.buttons.append(self.btn)
+        self.btn =objects.Button(self.main, og+240    , self.screen.get_height() - 150, 50, 50, '5',lambda: self.setgrade(5))
+        self.buttons.append(self.btn)
         btn_new_maze = objects.Button(self.main, og+ 20, 20, self.free_space_x / 2 - 40, 50, "New Maze", self.main.get_new_maze)
         self.buttons.append(btn_new_maze)
         btn_record = objects.Button(self.main, og+ 20, 200, self.free_space_x / 2 - 40, 50, "Record play", self.save_moves)
         self.buttons.append(btn_record)
         btn_replay = objects.Button(self.main, og+ 20, 250, self.free_space_x / 2 - 40, 50, "Replay", self.replay_partie)
         self.buttons.append(btn_replay)
+        self.btn =objects.Button(self.main, 20   , self.screen.get_height() - 500, 100, 50, 'home',lambda: print("gohome"))
+        self.buttons.append(self.btn)
 
     def event_handler(self, event):
         for button in self.buttons:
@@ -1029,6 +1052,7 @@ class Main:
         self.request_maze_func = request_maze_func
         self.tailleX = tailleX
         self.tailleY = tailleY
+        print("tailleX:", tailleX, "tailleY:", tailleY)
         pygame.init()
         self.settings = Settings()
         self.screen = pygame.display.set_mode((self.settings.SCREEN_WIDTH, self.settings.SCREEN_HEIGHT))#, pygame.RESIZABLE)
@@ -1199,8 +1223,7 @@ if __name__ == "__main__":
     from src.api import maze_generator
     def temp_func(tailleX, tailleY):
         return maze_generator.create_pacman_maze(tailleX, tailleY)
-    main = Main(temp_func, tailleX=16, tailleY=17).main_loop()
-
+    main = Main(temp_func, tailleX=19, tailleY=17).main_loop()
     # main = Main(temp_func, tailleX=5, tailleY=7).main_loop()
     # import main
     # main.main()
