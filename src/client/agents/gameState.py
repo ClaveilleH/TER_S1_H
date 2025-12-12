@@ -52,8 +52,8 @@ class GameState:
         neighbors = self.maze_adjlist.get(ghost_pos, [])
         #print(f"neighbors = {neighbors}")
 
-        poss = [possibility[x] for x in neighbors  if x in possibility
-                 and ( ghost_pos in ghost_house or x not in ghost_house)]
+        poss = [possibility[x] for x in neighbors  if x in possibility]
+                 #and ( ghost_pos in ghost_house or x not in ghost_house)]
         #print(f"poss = {poss}")
 
         return poss
