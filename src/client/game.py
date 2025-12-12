@@ -8,6 +8,8 @@ import json
 from .agents.gameState import GameState
 from .agents.baseGhost import BlinkyAgent, PinkyAgent, InkyAgent, ClydeAgent
 
+from request import request_recorded_session
+
 try:
     import objects
     from mazeDrawer import MazeDrawer
@@ -801,11 +803,11 @@ class Game:
         self.ghost_doors = []
         self.ghost_doors = []
 
-    def save_moves(self, filename="mouvements.json"):
+    def save_moves(self, maze_id):
         
         # Sauvegarder la liste dans un fichier JSON
         recorded = self.player.list_move
-        request_recorded_session(id, recorded)
+        request_recorded_session(maze_id, recorded)
         #with open(filename, "w") as f:
         #    json.dump(self.player.list_move, f)
         #print(f"Mouvements sauvegardés dans {filename}")
