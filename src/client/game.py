@@ -896,8 +896,6 @@ class Game:
         self.maze_drawer.update_maze()
         ghostHouse = self.maze.get("ghostHouse", [])
         self.ghost_doors = self.maze.get("ghostDoors", [])
-        print(self.maze)
-        print(self.maze.get("ghostDoors", []))
         assert self.ghost_doors is not None, "ghost_doors is None in update_maze"
         assert self.ghost_doors != [], "ghost_doors is empty in update_maze"
         ghost_colors = ["red", "pink", "blue", "orange"]

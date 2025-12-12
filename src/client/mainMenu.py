@@ -50,7 +50,8 @@ class ChercherMenu(Menu):
 
         self.create_buttons()
         self.create_texts()
-        self.start_request_mazes_by_rating(4)
+        # self.start_request_mazes_by_rating(4)
+        self.start_request_mazes()
 
     def create_texts(self):
         # Exemple de création de textes pour le menu de recherche
@@ -66,15 +67,14 @@ class ChercherMenu(Menu):
             self.selected_note = None
             return
         for n, button in self.note_buttons.items():
-            print(f"Updating button for note {n}")
             if n == note:
                 button.base_color = (0, 200, 50)  # Vert pour la note sélectionnée
                 button.hover_color = (0, 250, 40)
-                print(f"Button for note {n} set to selected colors.")
             else:
                 button.base_color = (200, 200, 200)  # Couleur par défaut
                 button.hover_color = (150, 150, 150)
         self.selected_note = note
+        print(f"Selected note: {self.selected_note}")
         self.load_search_results()
 
     def create_mazes_buttons(self, mazes):
@@ -83,6 +83,7 @@ class ChercherMenu(Menu):
         button_width = self.screen.get_width() // rangeI - 20
         button_height = (self.screen.get_height() - 120) // rangeJ - 20
         cpt = 0
+        print("nb de mazes reçus :", len(mazes))
         for i in range(rangeI):
             for j in range(rangeJ):
                 if cpt >= len(mazes):
@@ -92,7 +93,9 @@ class ChercherMenu(Menu):
                 maze = self.mazes[cpt]
                 cpt += 1
                 maze_button = objects.LabButton(self.game, x, y, button_width, button_height,
-                maze_id=maze.get("id", "CPT"), callback=lambda mid=maze.get("id", "CPT"): print(f"Selected maze {mid}"))
+                    maze_id=maze.get("id", "CPT"), 
+                    callback=lambda : print("aaaaaa"))
+                    # callback=lambda mid=maze.get("id", "CPT"): print(f"Selected maze {mid}"))
                 self.buttons.append(maze_button)
 
     def handle_event(self, event):
@@ -105,6 +108,13 @@ class ChercherMenu(Menu):
             print(f"Received {len(self.mazes)} mazes with the selected rating.")
             # Logique pour afficher les labyrinthes reçus
             self.create_mazes_buttons(self.mazes)
+        if event.type == MAZE_LIST_READY:
+            self.mazes = event.mazes
+            print(f"Received {len(self.mazes)} mazes from server.")
+            # Logique pour afficher les labyrinthes reçus
+            self.create_mazes_buttons(self.mazes)
+        if event.type == MAZE_ERROR:
+            print(f"Error occurred while requesting mazes: {event.error}")
 
     def start_request_mazes_by_rating(self, rating):
         if self.request_in_progress:
@@ -113,6 +123,26 @@ class ChercherMenu(Menu):
         self.request_in_progress = True
         self.executor.submit(self._request_mazes_by_rating, rating)
         
+    def start_request_mazes(self):
+        if self.request_in_progress:
+            print("Request already in progress. Please wait.")
+            return
+        self.request_in_progress = True
+        self.executor.submit(self._request_mazes)
+
+    def _request_mazes(self):
+        # Fonction pour demander la liste des labyrinthes au serveur
+        try:
+            mazes = request.request_maze_list_from_server()
+            pygame.event.post(pygame.event.Event(MAZE_LIST_READY, {'mazes': mazes}))
+        except Exception as e:
+            # print(f"Error requesting maze list: {e}")
+            pygame.event.post(pygame.event.Event(MAZE_ERROR, {'error': str(e)}))
+        finally:
+            try:
+                self.request_in_progress = False
+            except AttributeError:
+                pass
 
     def _request_mazes_by_rating(self, rating):
         # Fonction pour demander les labyrinthes par note au serveur
@@ -131,11 +161,12 @@ class ChercherMenu(Menu):
 
     def load_search_results(self):
         print("Loading search results...")  # Logique pour charger les résultats de recherche
-        if self.selected_note is not None:
+        if self.selected_note is None or self.selected_note == 0: 
             self.request_in_progress = True
+            self.start_request_mazes()
+        else:
             # Lancer la requête dans un thread séparé pour ne pas bloquer le menu
-            # import threading
-            # threading.Thread(target=self._request_mazes_by_rating, args=(self.selected_note,)).start()
+            self.request_in_progress = True
             self.start_request_mazes_by_rating(self.selected_note)
 
     def next_page(self):
@@ -161,8 +192,9 @@ class ChercherMenu(Menu):
             5: note_5_button
         }
         button_next = objects.Button(self.game, spacing, self.screen.get_height() - 60, 150, 50, "<<", self.prev_page)
+        button_home = objects.Button(self.game, self.screen.get_width() // 2 - 75, self.screen.get_height() - 60, 150, 50, "Accueil", lambda: print("Returning to main menu..."))
         button_prev = objects.Button(self.game, self.screen.get_width() - 150 - spacing, self.screen.get_height() - 60, 150, 50, ">>", self.next_page)
-        self.buttons.extend([button_next, button_prev])
+        self.buttons.extend([button_next, button_home, button_prev])
 
 
 class MainMenu(Menu):

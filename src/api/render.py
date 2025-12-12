@@ -360,7 +360,16 @@ def get_lab_by_id(id):
 @app.route('/get_lab_list', methods=['GET'])
 def get_lab_list():
     # Retrieve a list of all mazes from MongoDB
-    lst = [doc["_id"].__str__() for doc in mazes_collection.find({}, {"_id": 1})]
+    # lst = [doc["_id"].__str__() for doc in mazes_collection.find({}, {"_id": 1})]
+    # liste de {"id": ..., "name": ..., "rating": ...}
+    lst = []
+    for doc in mazes_collection.find({}, {"_id": 1}):
+        maze = json.loads(dumps(doc))
+        lst.append({
+            "id": maze["_id"],
+            "name": maze.get("name", ""),
+            "rating": maze.get("rating", None)
+        })
     return jsonify(lst)
 
 @app.route('/get_all_by_rating/<rating>', methods=['GET'])
@@ -388,6 +397,20 @@ def get_by_rating(rating, limit):
         return jsonify({"error": "Rating must be between 1 and 5"}), 400
 
     mazes = mazes_collection.find({"rating": rating}).limit(limit)
+    maze_list = [json.loads(dumps(maze)) for maze in mazes]
+    return jsonify(maze_list)
+
+@app.route('/get_by_rating/<rating>/<int:from>/<int:limit>', methods=['GET'])
+def get_by_rating(rating, from_, limit):
+    try:
+        rating = int(rating)
+    except ValueError:
+        return jsonify({"error": "Rating must be an integer"}), 400
+
+    if not (1 <= rating <= 5):
+        return jsonify({"error": "Rating must be between 1 and 5"}), 400
+
+    mazes = mazes_collection.find({"rating": rating}).skip(from_).limit(limit)
     maze_list = [json.loads(dumps(maze)) for maze in mazes]
     return jsonify(maze_list)
 

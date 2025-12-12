@@ -56,25 +56,11 @@ def request_maze_list_from_server():
     response = requests.get(url)
     print(f"Response status code: {response.status_code}")
     if response.status_code == 200:
-        maze_list = response.json()
-        return maze_list
+        print(response.json())
+        mazes_id_list = response.json()
+        return mazes_id_list
     else:
         print(f"Error fetching maze list: {response.status_code}")
-        return None
-
-def request_rate_maze(id, rating):
-    print(f"Rating maze {id} with rating {rating}...")
-    url = f"https://pacmaze-S1-h.onrender.com/rate/{id}"
-    data = {
-        "rating": rating
-    }
-    response = requests.post(url, json=data)
-    print(f"Response status code: {response.status_code}")
-    if response.status_code == 200:
-        result = response.json()
-        return result
-    else:
-        print(f"Error rating maze: {response.status_code}")
         return None
 
 def request_get_maze_by_id(id):
@@ -107,7 +93,20 @@ def request_get_mazes_by_rating(rating, limit=None):
         print(f"Error fetching mazes by rating: {response.status_code}")
         return None
     
-
+def request_rate_maze(id, rating):
+    print(f"Rating maze {id} with rating {rating}...")
+    url = f"https://pacmaze-S1-h.onrender.com/rate/{id}"
+    data = {
+        "rating": rating
+    }
+    response = requests.post(url, json=data)
+    print(f"Response status code: {response.status_code}")
+    if response.status_code == 200:
+        result = response.json()
+        return result
+    else:
+        print(f"Error rating maze: {response.status_code}")
+        return None
 # @app.route('/get_lab/<id>', methods=['GET'])
 # @app.route('/get_lab_list', methods=['GET'])
 # @app.route('/get_all_by_rating/<rating>', methods=['GET'])
@@ -119,7 +118,7 @@ if __name__ == "__main__":
     width = 20
     height = 20
     maze = request_maze_from_server(width, height)
-    print(maze)
+    # print(maze)
     # import afficher
     # afficher.Game(request_maze_from_server, tailleX=width, tailleY=height).main_loop()
     # print(json.dumps(maze, indent=2))
