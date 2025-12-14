@@ -1,4 +1,4 @@
-from .utils import distanceScores, manhattanDistance, distancePath, bfs, dijkstra,manatthan,no_pacman_pos
+from .utils import distanceScores, manhattanDistance, distancePath, bfs, dijkstra,manatthan,no_pacman_pos,a_star_next_move
 import random
 
 class BaseGhost:
@@ -13,7 +13,6 @@ class BaseGhost:
         self.index = index
         self.maximize = maximize  # True = fuir, False = chasser
         self.distanceEval = distanceEval
-        self.pac_pos = None
     def chooseMove(self, state, legal, home):
         # surcharge dans les sous-classes fantômes
         ghost_pos = state.ghost_positions[self.index-1] 
@@ -42,13 +41,11 @@ class BaseGhost:
         return self.chooseMove(state, legal, home)
 
 
-
 class BlinkyAgent(BaseGhost): #rouge
         # ”chaser” : poursuit directement Pac-Man
         # chasser Pac-Man → minimiser la distance 
         def __init__(self, index):
             super().__init__(index, maximize=False)
-            self.current_dir="UP"
         #sucharge
         def chooseMove(self, state, legal, home):
             ghost_pos = state.ghost_positions[self.index-1]
@@ -58,12 +55,12 @@ class BlinkyAgent(BaseGhost): #rouge
                 home_pos = (x,y)
                 print(home_pos)
                 move = manatthan(ghost_pos,home_pos)
-
-
             else :
-                move = no_pacman_pos(self,ghost_pos, state.pacman_pos,maze_adjlist,legal,self.current_dir)
-                self.current_dir=move
-            return move
+                move = a_star_next_move(maze_adjlist,ghost_pos,state.pacman_pos,manhattanDistance)
+            if move  :
+                return move
+            else:
+                return legal[0]
 
 
 class InkyAgent(BaseGhost): #cyan
@@ -79,18 +76,14 @@ class InkyAgent(BaseGhost): #cyan
                 x,y = state.ghost_house[1]
                 home_pos = (x,y)
                 move = manatthan(ghost_pos,home_pos)
-
-
                 return move    
 
         else :
             pac_pos = state.pacman_pos 
             blinky_pos = state.ghost_positions[0]
-            print
-            if self.pac_pos:
-                move= distancePath(ghost_pos, self.pac_pos, legal, maze_adjlist,bfs)
-            else:
-                move = no_pacman_pos(self,ghost_pos, pac_pos,maze_adjlist,legal,self.current_dir)
+            
+            
+            move = no_pacman_pos(self,ghost_pos, pac_pos,maze_adjlist,legal,self.current_dir)
             self.current_dir=move
             return move
     

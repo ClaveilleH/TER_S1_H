@@ -69,6 +69,9 @@ def distancePath(ghost_pos, pac_pos, legal, maze_adjlist, distanceEval):
         return action
     else : 
         return legal[0] 
+    
+    
+    
 def no_pacman_pos(self,ghost_pos, pac_pos,maze_adjlist,legal,current_dir="UP"):
     
     if ghost_pos[0]==pac_pos[0] or ghost_pos[1]==pac_pos[1]:
@@ -89,6 +92,51 @@ def no_pacman_pos(self,ghost_pos, pac_pos,maze_adjlist,legal,current_dir="UP"):
         return current_dir
     return random.choice(legal)
 
+
+
+           
+def a_star(listAdj,start,end,heuristique):
+    dist = {}
+    x,y = start 
+    dist[start] = 0
+    visited=set()
+    Q =[(0,0,x,y)] #heuristique, distance,x, y 
+    prev={} #pour reconstruire le chemin 
+    while Q:
+        heuristique_to_en,dist_from_start,x,y=heapq.heappop(Q)
+        visited.add((x,y))
+        if (x,y)==end:
+            break
+        voisins=listAdj[(x,y)]
+        for (vx,vy) in voisins:
+            if (vx,vy) not in visited:
+                if  (vx,vy) not in dist or   dist_from_start+1 <dist[(vx,vy)] :
+                    prev[(vx,vy)]=(x,y)
+                    dist[(vx,vy)] = dist_from_start+1
+                    vheuristiqiue= dist_from_start+1 +heuristique(vx,vy,end[0],end[1])
+                    heapq.heappush(Q,(vheuristiqiue,dist_from_start+1,vx,vy))
+    path = []
+    node = end
+    while node !=start:
+            path.append(node)
+            node = prev[node]
+    path.append(start)
+    path.reverse()
+    return dist[end], path
+    return None
+
+def a_star_next_move(listAdj,start,end,heuristique):
+    dist, path = a_star(listAdj,start,end,heuristique)
+    if dist is None or len(path) < 2:
+        return None  
+    next_pos = path[1]
+    dx = next_pos[0] - start[0]
+    dy = next_pos[1] - start[1]
+    action = directionsInv.get((dx, dy))
+    return action
+            
+                  
+        
 def dijkstra(graph, start, end):
     dist = {node: float('inf') for node in graph}
     prev = {node: None for node in graph}
