@@ -814,11 +814,6 @@ class Game:
         self.ghost_doors = []
         self.ghost_doors = []
 
-    def save_moves(self):
-        maze_id = self.maze.get("_id")
-        if maze_id is None:
-            print("none")
-            return
 
     def setgrade(self,x):
         self.grade=x
@@ -826,12 +821,13 @@ class Game:
 
     def save_moves(self, filename="mouvements.json"):
         
+        maze_id = self.maze.get("ident")
+        print(maze_id)
+        if maze_id is None:
+            print("none")
+            return
         # Sauvegarder la liste dans un fichier JSON
-        recorded = self.player.list_move
-        request_recorded_session(maze_id, recorded)
-        #with open(filename, "w") as f:
-        #    json.dump(self.player.list_move, f)
-        #print(f"Mouvements sauvegardés dans {filename}")
+        request_recorded_session(maze_id, self.player.list_move)
 
 
 

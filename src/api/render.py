@@ -469,8 +469,14 @@ def record(maze_ident):
     recorded_session = data.get("recorded")
     if recorded_session is None:
         return jsonify({"error": "The record of the session does not exist"}), 400
+    
+    try:
+        obj_id = ObjectId(maze_ident)
+    except:
+        return jsonify({"error": "Invalid maze ID format"}), 400
 
-    maze = mazes_collection.find_one({"ident": maze_ident})
+
+    maze = mazes_collection.find_one({"ident": obj_id})
     if maze is None:
         return jsonify({"error": "Maze not found"}), 404
 
