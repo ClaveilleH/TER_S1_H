@@ -26,6 +26,7 @@ def convert_json_to_maze_dict(json_maze):
 
 def request_maze_from_server(width, height, house_width=None, house_height=None, zone_width=None, zone_height=None, alignement=None, nb_zones=None):
     print(f"Requesting maze of size {width}x{height} from server...")
+    print (f"house_width: {house_width}, house_height: {house_height}")
     url = f"https://pacmaze-S1-h.onrender.com/data"
     # url = f"http://127.0.0.1:8080/data"
     
@@ -33,12 +34,12 @@ def request_maze_from_server(width, height, house_width=None, house_height=None,
     data = {
         "width": width,
         "height": height,
-        "house_width": None,
-        "house_height": None,
-        "zone_width": None,
-        "zone_height": None,
-        "alignement": None,
-        "nb_zones": None,
+        "house_width": house_width,
+        "house_height": house_height,
+        "zone_width": zone_width,
+        "zone_height": zone_height,
+        "alignement": alignement,
+        "nb_zones": nb_zones,
     }
     response = requests.post(url, json=data)
     print(f"Response status code: {response.status_code}")
@@ -51,6 +52,7 @@ def request_maze_from_server(width, height, house_width=None, house_height=None,
         return maze
     else:        
         print(f"Error fetching maze: {response.status_code}")
+        print(response.text)
         return None
     
 def request_maze_list_from_server():

@@ -1047,11 +1047,13 @@ class Main:
     """
     Classe principale du jeu.
     """
-    def __init__(self, request_maze_func, tailleX=20, tailleY=20):
+    def __init__(self, request_maze_func, tailleX=20, tailleY=20, house_width=4, house_height=1):
         self.request_maze_func = request_maze_func
         self.tailleX = tailleX
         self.tailleY = tailleY
-        print("tailleX:", tailleX, "tailleY:", tailleY)
+        self.house_width = house_width
+        self.house_height = house_height
+        print("tailleX:", tailleX, "tailleY:", tailleY, "house_width:", house_width, "house_height:", house_height)
         pygame.init()
         self.settings = Settings()
         self.screen = pygame.display.set_mode((self.settings.SCREEN_WIDTH, self.settings.SCREEN_HEIGHT))#, pygame.RESIZABLE)
@@ -1134,7 +1136,7 @@ class Main:
             return
         self.request_in_progress = True
         # soumet la tâche au ThreadPoolExecutor (non bloquant)
-        self.executor.submit(self._maze_request_worker, self.tailleX, self.tailleY)
+        self.executor.submit(self._maze_request_worker, self.tailleX, self.tailleY, self.house_width, self.house_height)
     
     def return_to_main_menu(self):
         self.currentMenu = MainMenu(self, self.switch_to_game)
@@ -1144,16 +1146,11 @@ class Main:
         self.game.update_maze()
         self.switch_to_game()
 
-    async def new_maze(self):
-        print("Generating new maze...")
-        self.maze = self.request_maze_func(self.tailleX, self.tailleY)
-        if not self.maze:
-            print("Error generating new maze.")
-
-    def _maze_request_worker(self, width, height):
+    def _maze_request_worker(self, width, height, house_width=None, house_height=None):
         """Travailleur exécuté dans un thread séparé : appelle la fonction de request puis poste un event."""
         try:
-            result = self.request_maze_func(width, height)
+            # result = self.request_maze_func(width, height)
+            result = self.request_maze_func(width, height, house_width, house_height)
             # si la fonction retourne un coroutine, l'exécuter ici (dans le thread)
             if inspect.iscoroutine(result):
                 result = _asyncio_internal.run(result)
