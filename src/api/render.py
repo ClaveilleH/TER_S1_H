@@ -463,23 +463,29 @@ def rate(id):
     return jsonify({"message": "Rating updated"})
 
 
-@app.route('/record/<id>', methods=['POST'])
-def record(id):
+@app.route('/record/<maze_ident>', methods=['POST'])
+def record(maze_ident):
     data = request.get_json()
     recorded_session = data.get("recorded")
-    if recorded_session is None :
+    if recorded_session is None:
         return jsonify({"error": "The record of the session does not exist"}), 400
 
-    try:
-        obj_id = ObjectId(id)
-    except:
-        return jsonify({"error": "Invalid ID format"}), 400
+    maze = mazes_collection.find_one({"ident": maze_ident})
+    if maze is None:
+        return jsonify({"error": "Maze not found"}), 404
 
-    data[obj_id] = recorded_session
+   
+    document = {
+   
+        "maze_ident": maze_ident,
+        "recorded": recorded_session,
+      
+    }
 
-    recorded_collection.insert_one(data)
-
+    recorded_collection.insert_one(document)
     return jsonify({"message": "Recorded play added"})
+
+
 
 
 if __name__ == "__main__":
