@@ -429,13 +429,15 @@ class Phantom(Entity):
         ghost_house = self.game.maze.get("ghostHouse", [])
 
         if ghost_pos in ghost_house and not self.alive :
-            self.going_home_animation = False
-            self.animations=self.animationsPrincipales
-            self.current_animation = self.animations[self.direction]
-            self.spawned = True
-            self.activated = False
-            self.alive = True
-            self.time_bf_start = 0.0
+
+            #if is_rect_fully_in_cell(self.rect, cell_rect.x, cell_rect.y, self.game.cell_size):
+                self.going_home_animation = False
+                self.animations=self.animationsPrincipales
+                self.current_animation = self.animations[self.direction]
+                self.spawned = True
+                self.activated = False
+                self.alive = True
+                self.time_bf_start = 0.0
 
                 
 
