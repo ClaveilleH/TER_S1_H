@@ -5,4 +5,3 @@ __pycache__/
 maze.json
 node_modules/
 .pytest_cache/
-.github/
