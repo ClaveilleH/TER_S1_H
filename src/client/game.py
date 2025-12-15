@@ -26,6 +26,8 @@ MAZE_READY = pygame.USEREVENT + 1
 MAZE_ERROR = pygame.USEREVENT + 2
 MAZE_LIST_READY = pygame.USEREVENT + 3
 MAZE_BY_RATING_READY = pygame.USEREVENT + 4
+MAZE_RECORDING_DONE = pygame.USEREVENT + 5
+MAZE_RECORDING_ERROR = pygame.USEREVENT + 6
 
 
 SPRITE_SIZE = 28 #33?
@@ -790,6 +792,7 @@ class Game:
         self.last_sortie = 0
 
         self.record = False
+        self.request_in_progress = False
 
         try:
             sheet = load_image(SPTRITE_SHEET_PATH)
@@ -827,9 +830,9 @@ class Game:
             print("none")
             return
         # Sauvegarder la liste dans un fichier JSON
-        request_recorded_session(maze_id, self.player.list_move)
-
-
+        # request_recorded_session(maze_id, self.player.list_move)
+        self.main.start_recording_request(maze_id, self.player.list_move)
+        
 
     def replay_partie(self, filename="mouvements.json"):
         # Charger la liste des mouvements depuis le fichier JSON
@@ -1046,8 +1049,6 @@ class Game:
         for entity in self.entities:
             entity.spawn()
         
-        
-
 class Main:    
     """
     Classe principale du jeu.
@@ -1070,6 +1071,7 @@ class Main:
         self.game = Game(self)
         self.executor = ThreadPoolExecutor(max_workers=1)
         self.request_in_progress = False
+        # self.request_manager = Request_Manager(self.request_maze_func)
 
         self.loadingMessage = "Loading maze"
         self.loadingMessageStep = 0
@@ -1165,6 +1167,30 @@ class Main:
             pygame.event.post(pygame.event.Event(MAZE_ERROR, {"error": str(e)}))
         finally:
             # remettre le flag à False (sécurisé même depuis le thread)
+            try:
+                self.request_in_progress = False
+            except Exception:
+                pass
+
+
+
+    def start_recording_request(self, maze_id, list_move):
+        if self.request_in_progress:
+            print("Une requête est déjà en cours.")
+            return
+        self.request_in_progress = True
+        # self.main.executor.submit(request_recorded_session, maze_id, list_move)
+        self.executor.submit(self._recording_request_worker, maze_id, list_move)
+
+    def _recording_request_worker(self, maze_id, list_move):
+        try:
+            result = request_recorded_session(maze_id, list_move)
+            print("Session enregistrée avec succès :", result)
+            pygame.event.post(pygame.event.Event(MAZE_RECORDING_DONE, {"result": result}))
+        except Exception as e:
+            print("Erreur lors de l'enregistrement de la session :", str(e))
+            pygame.event.post(pygame.event.Event(MAZE_RECORDING_ERROR, {"error": str(e)}))
+        finally:
             try:
                 self.request_in_progress = False
             except Exception:

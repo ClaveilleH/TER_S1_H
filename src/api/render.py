@@ -190,6 +190,8 @@ def receive_data():
     Accept JSON body (preferred) or query params as fallback.
     Returns helpful 400 JSON errors when params are missing/invalid.
     """
+    #! DEPRECATED ENDPOINT
+    return jsonify({"error": "This endpoint is deprecated. Please use /get_lab instead."}), 410
     # try JSON body first
     payload = request.get_json(silent=True)
 
@@ -273,8 +275,8 @@ def get_lab():
     Returns helpful 400 JSON errors when params are missing/invalid.
     """
     # try JSON body first
+    print(f"Lab requested at {time.strftime('%Y-%m-%d %H:%M:%S')}")
     payload = request.get_json(silent=True)
-
     if payload is not None:
         # use .get so missing keys return None
         tailleX     = payload.get("width")
@@ -326,7 +328,7 @@ def get_lab():
     if not valid:
         return jsonify({"error": msg}), 400
 
-    maze = get_lab(tailleX, tailleY, house_width, house_height, zone_width, zone_height, alignement, nb_zones)
+    maze = _get_lab(tailleX, tailleY, house_width, house_height, zone_width, zone_height, alignement, nb_zones)
     json_maze = convert_maze_to_json(maze)
 
     # Générer un ident unique et stocker dans MongoDB
@@ -334,14 +336,14 @@ def get_lab():
     from datetime import datetime
     import copy
     
-    ident = str(uuid4())
-    json_maze["ident"] = ident
+    # ident = str(uuid4())
+    # json_maze["ident"] = ident
     json_maze["rating"] = None
     
     # Enregistrer le labyrinthe dans MongoDB
     result = mazes_collection.insert_one(copy.deepcopy(json_maze))
     ident = str(result.inserted_id)  # Convertir l’ObjectId en string
-
+    print(f"Inserted maze with id {ident}")
     # on ajoute l'identifiant MongoDB au labyrinthe
     json_maze["ident"] = ident    
     
@@ -476,16 +478,16 @@ def record(maze_ident):
         return jsonify({"error": "Invalid maze ID format"}), 400
 
 
-    maze = mazes_collection.find_one({"ident": obj_id})
+    maze = mazes_collection.find_one({"_id": obj_id})
     if maze is None:
         return jsonify({"error": "Maze not found"}), 404
 
+    # on supprime les anciens enregistrements pour ce maze_ident
+    recorded_collection.delete_many({"maze_ident": obj_id})
    
     document = {
-   
-        "maze_ident": maze_ident,
+        "maze_ident": obj_id,
         "recorded": recorded_session,
-      
     }
 
     recorded_collection.insert_one(document)
