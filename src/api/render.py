@@ -494,6 +494,26 @@ def record(maze_ident):
     return jsonify({"message": "Recorded play added"})
 
 
+@app.route('/replay/<maze_ident>', methods=['GET'])
+def replay(maze_ident):
+    try:
+        obj_id = ObjectId(maze_ident)
+    except:
+        return jsonify({"error": "Invalid maze ID format"}), 400
+
+    maze = mazes_collection.find_one({"_id": obj_id})
+    if maze is None:
+        return jsonify({"error": "Maze not found"}), 404
+
+    recorded_session = recorded_collection.find_one({"maze_ident": obj_id})
+    if recorded_session is None:
+        return jsonify({"error": "No recorded session found for this maze"}), 404
+
+    return jsonify({
+        "maze_ident": maze_ident,
+        "recorded": recorded_session["recorded"]
+    })
+
 
 
 if __name__ == "__main__":

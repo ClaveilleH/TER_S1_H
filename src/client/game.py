@@ -28,6 +28,8 @@ MAZE_LIST_READY = pygame.USEREVENT + 3
 MAZE_BY_RATING_READY = pygame.USEREVENT + 4
 MAZE_RECORDING_DONE = pygame.USEREVENT + 5
 MAZE_RECORDING_ERROR = pygame.USEREVENT + 6
+MAZE_REPLAY_FETCH_DONE = pygame.USEREVENT + 7
+MAZE_REPLAY_FETCH_ERROR = pygame.USEREVENT + 8
 
 
 SPRITE_SIZE = 28 #33?
@@ -746,7 +748,7 @@ class Player(Entity):
         if self.direction != self.last_move :
             self.list_move.append((self.direction,self.elapsed_time))
             self.last_move = self.direction
-            print(self.list_move)
+            # print(self.list_move)
    
     
         
@@ -836,18 +838,20 @@ class Game:
 
     def replay_partie(self, filename="mouvements.json"):
         # Charger la liste des mouvements depuis le fichier JSON
-        try:
-            with open(filename, "r") as f:
-                mouvements = json.load(f)
-            print(f"Mouvements chargés depuis {filename} : {mouvements}")
-            # Ici tu peux ajouter le code pour rejouer les mouvements
-            # Par exemple, stocker dans self.player.list_move ou créer un replay
-            self.player.list_move = mouvements
-            self.record = True
-        except FileNotFoundError:
-            print(f"Le fichier {filename} n'existe pas.")
-        except json.JSONDecodeError:
-            print(f"Erreur : le fichier {filename} n'est pas un JSON valide.")
+        # try:
+        #     with open(filename, "r") as f:
+        #         mouvements = json.load(f)
+        #     print(f"Mouvements chargés depuis {filename} : {mouvements}")
+        #     self.player.list_move = mouvements
+        #     self.record = True
+        # except FileNotFoundError:
+        #     print(f"Le fichier {filename} n'existe pas.")
+        # except json.JSONDecodeError:
+        #     print(f"Erreur : le fichier {filename} n'est pas un JSON valide.")
+        maze_id = self.maze.get("ident")
+        if maze_id is None:
+            return
+        self.main.start_replay_request(maze_id)
 
 
 
@@ -968,8 +972,12 @@ class Game:
                 print("Player clicked!")
                 self.player.die()
                 return
-    
-    
+        
+        if event.type == MAZE_REPLAY_FETCH_DONE:
+            self.player.list_move = event.result
+            self.record = True
+            self.game.request_in_progress = False
+            
             
 
     def step(self):
@@ -979,7 +987,7 @@ class Game:
             # print("spawning player")
             self.player.spawn()
             
-        state = GameState.from_game(self)
+        GameState.from_game(self)
         # if self.player.spawned:
         #     self.player.step(dt)
         for entity in self.entities:
@@ -1167,6 +1175,28 @@ class Main:
             pygame.event.post(pygame.event.Event(MAZE_ERROR, {"error": str(e)}))
         finally:
             # remettre le flag à False (sécurisé même depuis le thread)
+            try:
+                self.request_in_progress = False
+            except Exception:
+                pass
+    
+    def start_replay_request(self, maze_id):
+        if self.request_in_progress:
+            print("Une requête est déjà en cours.")
+            return
+        self.request_in_progress = True
+        # self.main.executor.submit(request_recorded_session, maze_id, list_move)
+        self.executor.submit(self._replay_request_worker, maze_id)
+
+    def _replay_request_worker(self, maze_id):
+        try:
+            result = request_replay_session(maze_id)
+            print("Session de replay reçue avec succès :", result)
+            pygame.event.post(pygame.event.Event(MAZE_REPLAY_FETCH_DONE, {"result": result}))
+        except Exception as e:
+            print("Erreur lors de la récupération de la session de replay :", str(e))
+            pygame.event.post(pygame.event.Event(MAZE_REPLAY_FETCH_ERROR, {"error": str(e)}))
+        finally:
             try:
                 self.request_in_progress = False
             except Exception:

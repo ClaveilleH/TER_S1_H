@@ -1,7 +1,7 @@
 import requests
 import json
 URL = "https://pacmaze-S1-h.onrender.com/"
-# URL = "http://127.0.0.1:8080/"
+URL = "http://127.0.0.1:8080/"
 
 def convert_json_to_maze_dict(json_maze):
     maze = {"adjList": {}}
@@ -150,6 +150,19 @@ def request_recorded_session(maze_ident, recorded):
         return None
     
 
+def request_replay_session(maze_ident):
+    print(f"Requesting replay session for maze {maze_ident}...")
+    url = f"{URL}replay/{maze_ident}"
+    response = requests.get(url)
+    print(f"Response status code replay session: {response.status_code}")
+
+    if response.status_code == 200:
+        replay_data = response.json()
+        replay_moves = [tuple(move) for move in replay_data.get("recorded", [])]
+        return replay_moves
+    else:
+        print(f"Error fetching replay session: {response.status_code} {response.text}")
+        return None
 
 
 
