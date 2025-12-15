@@ -8,7 +8,7 @@ import json
 from .agents.gameState import GameState
 from .agents.baseGhost import BlinkyAgent, PinkyAgent, InkyAgent, ClydeAgent
 
-from request import request_recorded_session
+from .request import request_recorded_session
 
 try:
     import objects
@@ -806,11 +806,27 @@ class Game:
         self.ghost_doors = []
         self.ghost_doors = []
 
-    def save_moves(self, maze_id):
-        
-        # Sauvegarder la liste dans un fichier JSON
+
+    def save_moves(self):
+        if not self.maze:
+            print("Erreur: aucun maze chargé")
+            return
+
+        maze_id = self.maze.get("ident")
+
+        if maze_id is None:
+            print("Erreur: _id du maze manquant")
+            print("Contenu du maze:", self.maze)
+            return
+
         recorded = self.player.list_move
+
+        if not recorded:
+            print("Aucun mouvement à enregistrer")
+            return
+
         request_recorded_session(maze_id, recorded)
+
         #with open(filename, "w") as f:
         #    json.dump(self.player.list_move, f)
         #print(f"Mouvements sauvegardés dans {filename}")
@@ -916,9 +932,9 @@ class Game:
         self.buttons.append(btn_grade)
         btn_new_maze = objects.Button(self.main, og+ 20, 20, self.free_space_x / 2 - 40, 50, "New Maze", self.main.get_new_maze)
         self.buttons.append(btn_new_maze)
-        btn_record = objects.Button(self.main, og+ 20, 200, self.free_space_x / 2 - 40, 50, "Record play", self.save_moves)
+        btn_record = objects.Button(self.main, og+ 20, 180, self.free_space_x / 2 - 40, 50, "Record play", self.save_moves)
         self.buttons.append(btn_record)
-        btn_replay = objects.Button(self.main, og+ 20, 250, self.free_space_x / 2 - 40, 50, "Replay", self.replay_partie)
+        btn_replay = objects.Button(self.main, og+ 20, 260, self.free_space_x / 2 - 40, 50, "Replay", self.replay_partie)
         self.buttons.append(btn_replay)
 
     def event_handler(self, event):
