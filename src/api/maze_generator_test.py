@@ -78,11 +78,10 @@ def test_add_closed_area():
     print("test_add_closed_area passed")
 
 
-def test_create_closed_area_maze():
-    return
+def test_create_closed_area():
     maze = create_maze(10, 10, house_height=0, house_width=0, zone_height=0, zone_width=0, nb_zone=0, alignement='horizontal')
     original_adj_list = maze["adjList"].copy()
-    create_closed_area_maze(maze, num=2, zone_width=1, zone_height=1, alignement='horizontal', house_height=0, house_width=0)
+    create_closed_area(maze, num=2, zone_width=1, zone_height=1, alignement='horizontal', house_height=0, house_width=0)
     # Check that the closed areas have been added
     for cell, neighbors in original_adj_list.items():
         for neighbor in neighbors:

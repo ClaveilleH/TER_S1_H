@@ -3,13 +3,17 @@ import sys
 from pygame.locals import QUIT
 import json
 import requests
-
+from environnement import create_environment
+from game import open_door
+from game import game
+import time
+from  rater import main_juge
 
 SCREEN_WIDTH = 800
 SCREEN_HEIGHT = 600
 MARGIN = 20
 RESERVED_SPACE = 200
-
+direction="DOWN"
 FONT = None
 
 class Button:
@@ -28,7 +32,7 @@ class Button:
         mouse_pos = pygame.mouse.get_pos()
         color = self.hover_color if self.rect.collidepoint(mouse_pos) else self.base_color
         pygame.draw.rect(surface, color, self.rect, border_radius=8)
-        pygame.draw.rect(surface, (0,0,0), self.rect, 2, border_radius=8)
+        pygame.draw.rect(surface, (0,255,255), self.rect, 2, border_radius=8)
         text_surf = FONT.render(self.text, True, self.text_color)
         surface.blit(text_surf, text_surf.get_rect(center=self.rect.center))
 
@@ -57,7 +61,7 @@ class ToggleButton:
     def draw(self, surface):
         color = self.color_on if self.state else self.color_off
         pygame.draw.rect(surface, color, self.rect, border_radius=10)
-        pygame.draw.rect(surface, (0,0,0), self.rect, 2, border_radius=10)
+        pygame.draw.rect(surface, (255,255,255), self.rect, 2, border_radius=10)
 
         text = self.text_on if self.state else self.text_off
         text_surf = FONT.render(text, True, (255,255,255))
@@ -75,19 +79,31 @@ class InputBox:
         self.color = self.color_inactive
         self.func = func
         self.text = text
-        self.txt_surface = FONT.render(text, True, (0, 0, 0))
+        self.txt_surface = FONT.render(text, True, (255, 255, 255))
         self.active = False
 
     def handle_event(self, event):
+        global direction
         if event.type == pygame.MOUSEBUTTONDOWN:
             # Clique sur la zone ?
             if self.rect.collidepoint(event.pos):
                 self.active = not self.active
             else:
                 self.active = False
-            self.color = self.color_active if self.active else self.color_inactive
+                self.color = self.color_active if self.active else self.color_inactive
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_UP:
+                global direction
+                direction = "UP"
+            elif event.key == pygame.K_DOWN:
+                direction = "DOWN"
+            elif event.key == pygame.K_LEFT:
+                direction = "LEFT"
+            elif event.key == pygame.K_RIGHT:
+                direction = "RIGHT"
 
         if event.type == pygame.KEYDOWN and self.active:
+            
             if event.key == pygame.K_RETURN or event.key == pygame.K_KP_ENTER:
                 print("Texte saisi :", self.text)
                 self.active = False
@@ -97,9 +113,10 @@ class InputBox:
                     self.func(self.text)
             elif event.key == pygame.K_BACKSPACE:
                 self.text = self.text[:-1]
+   
             else:
                 self.text += event.unicode
-            self.txt_surface = FONT.render(self.text, True, (0, 0, 0))
+            self.txt_surface = FONT.render(self.text, True, (255, 255, 255))
 
     def update(self):
         # Ajuste largeur minimale selon le texte
@@ -129,7 +146,7 @@ def get_sample_maze_dict():
         
     }
 
-def draw_maze(screen: pygame.Surface, mazeDict: dict, tailleX: int, tailleY: int, margin:int=20, color:bool=False, color2:bool=False, text:bool=False):
+def draw_maze(environment,screen: pygame.Surface, mazeDict: dict, tailleX: int, tailleY: int, margin:int=20, color:bool=False, color2:bool=False, text:bool=False):
     cell_width = (SCREEN_WIDTH - margin*2 - RESERVED_SPACE) // tailleX
     cell_height = (SCREEN_HEIGHT - margin*2) // tailleY
     cell_size = min(cell_width, cell_height)
@@ -141,11 +158,33 @@ def draw_maze(screen: pygame.Surface, mazeDict: dict, tailleX: int, tailleY: int
     circle_width = 0
     color1 = (0, 0, 0)
     # print(f"tailleX: {tailleX}, tailleY: {tailleY}, cell_size: {cell_size}")
+    x_pacman,y_pacman= environment["Pacman"]["position"]
+    pellets=environment["Pac-dots"]
+    big_pellets=environment["Powerpellets"]
+    ghosts_pos=[]
+    for ghost in environment["Ghosts"]:
+        if ghost["status"]!="eaten":
+            ghosts_pos.append(ghost["position"])
     for i in range(tailleX):
         for j in range(tailleY):
             # cell = maze[i][j]
             x = margin + i * cell_size
             y = margin + j * cell_size
+            # DESSIN DU POINT JAUNE DANS LA CASE DEMANDÉE
+            if (i,j)in ghosts_pos:
+                    pygame.draw.circle(screen, (0, 255, 0),(x + cell_size // 2, y + cell_size // 2),cell_size // 8)
+
+            if (i, j) == (x_pacman, y_pacman):
+                if environment["Pacman"]["status"]=="powered":
+                                    pygame.draw.circle(screen, (255, 255, 0),(x + cell_size // 2, y + cell_size // 2),cell_size // 3)
+                else:
+                    
+                    pygame.draw.circle(screen, (255, 255, 0),(x + cell_size // 2, y + cell_size // 2),cell_size // 8)
+            elif (i,j) in pellets:
+                pygame.draw.circle(screen, (255, 255, 255),(x + cell_size // 2, y + cell_size // 2),cell_size // 16)
+            elif (i,j) in big_pellets:
+                pygame.draw.circle(screen, (255, 255, 255),(x + cell_size // 2, y + cell_size // 2),cell_size // 8)
+            
             if color:
                 # colors = ["blue", "yellow", "green", "orange", "red"]
                 count = len(maze.get((i, j), []))
@@ -160,7 +199,7 @@ def draw_maze(screen: pygame.Surface, mazeDict: dict, tailleX: int, tailleY: int
                     pygame.draw.rect(screen, (0, 255, 0), (x, y, cell_size, cell_size))
                 else:
                     pass
-            if color2:
+            if color2: 
                 closedSpaces = mazeDict.get("closedSpaces", [])
                 fusion = []
                 for sublist in closedSpaces:
@@ -207,21 +246,25 @@ class Game():
         pygame.display.set_caption("Maze Display")
         global FONT
         FONT = pygame.font.SysFont("Arial", 20)
-
+        self.grade=""
         self.tailleX, self.tailleY = tailleX, tailleY
         self.newSizeY = self.tailleY
         self.newSizeX = self.tailleX
         self.maze = {}
+        self.environment={}
         inputbox_width = 140
 
         self.textX = FONT.render("X:", True, (0, 0, 0))
         self.textY = FONT.render("Y:", True, (0, 0, 0))
+        self.textG =  FONT.render("G:", True, (0, 0, 0))
 
         self.btn_generer = Button(SCREEN_WIDTH - RESERVED_SPACE - 10, MARGIN, RESERVED_SPACE, 50, "NEW", self.new_maze)
         self.input_box_X = InputBox(SCREEN_WIDTH - RESERVED_SPACE + 50, MARGIN + 50 + 10, inputbox_width, 40, self.set_newSize_x, str(self.tailleX))
         self.input_box_Y = InputBox(SCREEN_WIDTH - RESERVED_SPACE + 50, MARGIN + 50 + 10 + 50, inputbox_width, 40, self.set_newSize_y, str(self.tailleY))
+        self.input_box_G = InputBox(SCREEN_WIDTH - RESERVED_SPACE + 50, MARGIN + 50 + 10 + 50+50, inputbox_width, 40, self.set_newGrade, "Grade:"+str(self.grade))
+
         self.toggle_btn_color = ToggleButton(SCREEN_WIDTH - RESERVED_SPACE - 10, SCREEN_HEIGHT - MARGIN - 40, 100, 40, "COLOR", "COLOR", initial_state=False)
-        self.toggle_btn_color2 = ToggleButton(SCREEN_WIDTH - RESERVED_SPACE + 95, SCREEN_HEIGHT - MARGIN - 40 - 50, 100, 40, "COLOR 2", "COLOR 2", initial_state=True)
+        self.toggle_btn_color2 = ToggleButton(SCREEN_WIDTH - RESERVED_SPACE + 95, SCREEN_HEIGHT - MARGIN - 40 - 50, 100, 40, "COLOR 2", "COLOR 2", initial_state=False)
         self.toggle_btn_pos = ToggleButton(SCREEN_WIDTH - RESERVED_SPACE - 10, SCREEN_HEIGHT - MARGIN - 40 - 50, 100, 40, "POS", "POS", initial_state=False)
         
         self.btn_save = Button(SCREEN_WIDTH - RESERVED_SPACE + 95, SCREEN_HEIGHT - MARGIN - 40, 100, 40, "Save", self.save_maze)
@@ -246,8 +289,20 @@ class Game():
 
     def set_newSize_y(self, y):
         self.set_newSize(self.tailleX, y)
+        
+    def set_newGrade(self,G):
+        try:
+            grade = int(G) 
+            if  0<int(G) and int(G) <=5:
+                print("Grade set to ",G)
+            else:
+                print("Erreur : la note doit être entre 0 et 5.")
+        except ValueError:
+            print("Erreur : la note doit être un entier.")
+        self.maze["Grade"] = G
 
     def new_maze(self):
+        global direction
         if self.gen_func:
             if (self.newSizeX, self.newSizeY) != (self.tailleX, self.tailleY):
                 self.tailleX, self.tailleY = self.newSizeX, self.newSizeY
@@ -257,6 +312,15 @@ class Game():
             # self.cells = convert_maze_to_cells(self.maze, self.tailleX, self.tailleY)
             # print("New maze generated.")
             # print(self.maze)
+            self.grade=main_juge(self.maze)
+            self.input_box_G.text =  "Grade:"+str(self.grade)
+            self.input_box_G.txt_surface = FONT.render(self.input_box_G.text, True, (255, 255, 255))
+
+            self.environment=create_environment(self.maze)
+            direction="DOWN"
+            open_door(self.maze)
+
+            
         else:
             print("No generation function provided.")
 
@@ -302,12 +366,14 @@ class Game():
                 self.run = False
             if event.key == pygame.K_SPACE:
                 self.new_maze()
+                
         
         self.btn_generer.handle_event(event)
         self.toggle_btn_color.handle_event(event)
         self.toggle_btn_pos.handle_event(event)
         self.input_box_X.handle_event(event)
         self.input_box_Y.handle_event(event)
+        self.input_box_G.handle_event(event)
         self.btn_save.handle_event(event)
         self.toggle_btn_color2.handle_event(event)
 
@@ -315,21 +381,25 @@ class Game():
         # if self.cells:
         if self.maze:
             # print("Drawing maze...")
-            draw_maze(self.screen, self.maze, self.tailleX, self.tailleY, color=self.toggle_btn_color.state, color2=self.toggle_btn_color2.state, text=self.toggle_btn_pos.state)
+            draw_maze(self.environment,self.screen, self.maze, self.tailleX, self.tailleY, color=self.toggle_btn_color.state, color2=self.toggle_btn_color2.state, text=self.toggle_btn_pos.state)
         
         self.btn_generer.draw(self.screen)
         self.toggle_btn_color.draw(self.screen)
         self.toggle_btn_pos.draw(self.screen)
         self.input_box_X.draw(self.screen)
         self.input_box_Y.draw(self.screen)
+        self.input_box_G.draw(self.screen)
         self.btn_save.draw(self.screen)
         self.screen.blit(self.textX, (SCREEN_WIDTH - RESERVED_SPACE - 10, MARGIN + 50 + 10 + 5 ))
         self.screen.blit(self.textY, (SCREEN_WIDTH - RESERVED_SPACE - 10, MARGIN + 50 + 10 + 5 + 50 ))
         self.toggle_btn_color2.draw(self.screen)
 
     def main_loop(self):
+        global direction
+        direction="DOWN"
         self.new_maze()
         # self.test_veracite()
+        
         while self.run:
             for event in pygame.event.get():
                 self.event_handler(event)
@@ -337,9 +407,10 @@ class Game():
             self.screen.fill((255, 255, 255))  # Fill the screen with white
 
             self.draw()
-
             pygame.display.flip()
             self.clock.tick(60)
+            time.sleep(0.4)
+
         pygame.quit()
 
 

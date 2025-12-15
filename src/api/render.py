@@ -1,5 +1,5 @@
 #! /usr/bin/env python3
-import maze_generator
+import src.client.maze_generator as maze_generator
 import sys
 import json
 from flask import Flask, jsonify, request
