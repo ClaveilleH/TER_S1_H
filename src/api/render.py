@@ -90,7 +90,7 @@ def check_parameters(tailleX,tailleY,house_height,house_width, zone_width, zone_
             house_height = int(house_height)
         except (ValueError,TypeError):
             return False, "House height must be an integer"
-        if not(3<= house_height <= tailleY -2) :
+        if not(1<= house_height <= tailleY -2) :
             return False, "House height must be between 3 and maze height - 2"
 
     if house_width :
@@ -98,7 +98,7 @@ def check_parameters(tailleX,tailleY,house_height,house_width, zone_width, zone_
             house_width = int(house_width)
         except (ValueError,TypeError) :
             return False, "House width must be an integer"
-        if not(1<= house_width <= tailleX-2) :
+        if not(3<= house_width <= tailleX-2) :
             return False, "House width must be between 1 and maze width - 2"
         if not ((tailleX%2== 0 and house_width%2== 0) or (tailleX%2==1 and house_width%2==1)):
             return False, "The maze and the ghost house need to be of the same parity"
