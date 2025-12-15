@@ -127,7 +127,13 @@ def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, 
         # link_cells(maze["adjList"],current_cell,neighbor)    
 
         maze["ghostHouse"]=closedSpace
-        maze["ghostDoors"].append(((left_x + 1,top_y),(left_x + 1 , top_y-1))) 
+
+        for i in range(width_area -1 - (1-impair)):
+            maze["ghostDoors"].append(((left_x + 1 + i,top_y),(left_x + 1 + i , top_y-1))) 
+        #maze["ghostDoors"].append(((left_x + 1,top_y),(left_x + 1 , top_y-1))) 
+        #print((left_x + 1,top_y),(left_x + 1 , top_y-1))
+       
+        
         # print("ghost door added at :",(left_x + 1,top_y),(left_x + 1 , top_y-1))
         # link_cells(maze["adjList"], (left_x + 1,top_y),(left_x + 1 , top_y-1))    
     else:
@@ -420,13 +426,13 @@ def create_parameters_by_default(tailleX,tailleY,house_width=None,house_height=N
         house_height = 1
 
     # Largeur de la ghost house
-    if house_width is None:
+    if house_width is None :
         if tailleX >= 10 and tailleX % 2 == 0:
             house_width = 4
         elif tailleX >= 9 and tailleX % 2 == 1:
             house_width = 3
         else:
-            house_width = 2
+            house_width = 4
 
     # Nombre de zones
     if nb_zones is None:
@@ -506,11 +512,14 @@ def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None
     :return: dictionnaire représentant le labyrinthe
     """    
     tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone = create_parameters_by_default(tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone)
-    impair = 0
+    global impair 
     if ( tailleX % 2 == 1 ) :
-        impair = 1
+         impair = 1
+    else :
+        impair = 0
+
     taillex_demi = tailleX//2 +1
-    maze = create_maze(taillex_demi, tailleY,house_width, house_height,zone_width,zone_height,alignement,nb_zone//2)
+    maze = create_maze(taillex_demi, tailleY, house_width, house_height,zone_width,zone_height,alignement,nb_zone//2)
     create_no_dead_ends_maze(maze)
 
     casse(maze)

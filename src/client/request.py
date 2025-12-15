@@ -83,22 +83,18 @@ def request_rate_maze(id, rating):
         print(f"Error rating maze: {response.status_code}")
         return None
     
-def request_recorded_session(maze_ident, recorded):
-    print(f"recorded session maze {maze_ident}...")
-    recorded_json = [list(move) for move in recorded]
-
-    url = f"https://pacmaze-S1-h.onrender.com/record/{maze_ident}"
-    data = {"recorded": recorded_json}
-
+def request_recorded_session(id, recorded):
+    print(f"recorded session maze {id}...")
+    url = f"https://pacmaze-S1-h.onrender.com/record/{id}"
+    data = recorded
     response = requests.post(url, json=data)
-    print(f"Response status code recorded session: {response.status_code}")
-
+    print(f"Response status code: {response.status_code}")
     if response.status_code == 200:
-        return response.json()
+        result = response.json()
+        return result
     else:
-        print(response.text) 
+        print(f"Error recorded maze: {response.status_code}")
         return None
-
 
 
 def request_get_maze_by_id(id):

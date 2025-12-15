@@ -90,8 +90,8 @@ def check_parameters(tailleX,tailleY,house_height,house_width, zone_width, zone_
             house_height = int(house_height)
         except (ValueError,TypeError):
             return False, "House height must be an integer"
-        if not(1<= house_height <= tailleY -2) :
-            return False, "House height must be between 1 and maze height - 2"
+        if not(3<= house_height <= tailleY -2) :
+            return False, "House height must be between 3 and maze height - 2"
 
     if house_width :
         try : 
