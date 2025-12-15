@@ -806,27 +806,14 @@ class Game:
         self.ghost_doors = []
         self.ghost_doors = []
 
-
     def save_moves(self):
-        if not self.maze:
-            print("Erreur: aucun maze chargé")
-            return
-
-        maze_id = self.maze.get("ident")
-
+        maze_id = self.maze.get("_id")
         if maze_id is None:
-            print("Erreur: _id du maze manquant")
-            print("Contenu du maze:", self.maze)
+            print("none")
             return
-
+        # Sauvegarder la liste dans un fichier JSON
         recorded = self.player.list_move
-
-        if not recorded:
-            print("Aucun mouvement à enregistrer")
-            return
-
         request_recorded_session(maze_id, recorded)
-
         #with open(filename, "w") as f:
         #    json.dump(self.player.list_move, f)
         #print(f"Mouvements sauvegardés dans {filename}")
