@@ -340,8 +340,9 @@ class Phantom(Entity):
             if self.time_since_last_choice >= self.action_interval :#and cell_rect.contains(self.rect):
                 # Choisir l'action de l'agent
                 state = self.game.get_game_state()
-
-                if self.alive :
+                if self.going_home_animation and self.get_pos_in_maze() in self.game.maze.get("ghostHouse", []):
+                    action=self.direction.upper()
+                elif self.alive :
                     action = self.agent.getAction(state,False)
                 else :
                     action = self.agent.getAction(state, True)
@@ -428,16 +429,19 @@ class Phantom(Entity):
 
         ghost_house = self.game.maze.get("ghostHouse", [])
 
-        if ghost_pos in ghost_house and not self.alive :
+        if self.going_home_animation and not self.alive:
+            for (cx, cy) in ghost_house:
+                cell_rect = self.game.get_cell_rect(cx, cy)
+                if cell_rect.contains(self.rect):
+                    self.going_home_animation = False
+                    self.animations = self.animationsPrincipales
+                    self.current_animation = self.animations[self.direction]
+                    self.activated = False
+                    self.spawnAnimation = False
+                    self.alive = True
+                    self.time_bf_start = 0.0
+                    break
 
-            #if is_rect_fully_in_cell(self.rect, cell_rect.x, cell_rect.y, self.game.cell_size):
-                self.going_home_animation = False
-                self.animations=self.animationsPrincipales
-                self.current_animation = self.animations[self.direction]
-                self.spawned = True
-                self.activated = False
-                self.alive = True
-                self.time_bf_start = 0.0
 
                 
 

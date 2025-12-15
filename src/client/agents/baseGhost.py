@@ -19,8 +19,9 @@ class BaseGhost:
         if home :
             maze_adjlist = state.maze_adjlist
             home_pos = state.ghost_house[0]
+            if ghost_pos == home_pos :
+                return legal[0]
             move = manatthan(ghost_pos,home_pos)
-
             return move
         else :
             pac_pos = state.pacman_pos  
@@ -53,7 +54,8 @@ class BlinkyAgent(BaseGhost): #rouge
             if home :
                 x,y = state.ghost_house[0]
                 home_pos = (x,y)
-                print(home_pos)
+                if ghost_pos == home_pos :
+                    return "UP"
                 move = manatthan(ghost_pos,home_pos)
             else :
                 move = a_star_next_move(maze_adjlist,ghost_pos,state.pacman_pos,manhattanDistance)
@@ -75,6 +77,8 @@ class InkyAgent(BaseGhost): #cyan
         if home :
                 x,y = state.ghost_house[1]
                 home_pos = (x,y)
+                if ghost_pos == home_pos :
+                    return "UP"
                 move = manatthan(ghost_pos,home_pos)
                 return move    
 
@@ -99,6 +103,8 @@ class ClydeAgent(BaseGhost): #orange
             maze_adjlist = state.maze_adjlist
             x,y = state.ghost_house[3]
             home_pos = (x,y)
+            if ghost_pos == home_pos :
+                return "UP"
             move = manatthan(ghost_pos,home_pos)
 
             return move
@@ -124,6 +130,8 @@ class PinkyAgent(BaseGhost): #rose
             x,y = state.ghost_house[2]
             home_pos = (x,y)
             print(home_pos)
+            if ghost_pos == home_pos :
+                return "UP"
             move = manatthan(ghost_pos,home_pos)
             return move
         else :
