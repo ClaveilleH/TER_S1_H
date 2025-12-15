@@ -1,0 +1,86 @@
+from collections import deque
+import heapq
+directionsInv = {
+        (0, -1) : "UP" ,
+        (0, 1) : "DOWN",
+        (-1, 0) : "LEFT",
+        (1, 0) : "RIGHT", 
+        }
+
+def manhattanDistance(x1, y1, x2, y2):
+    """Retourne la distance de Manhattan entre (x1, y1) et (x2, y2)."""
+    return abs(x1 - x2) + abs(y1 - y2)
+
+
+def bfs(maze_adjlist, start, end):
+    queue = deque([(start, [start])])
+    visited = set([start])
+    
+    while queue:
+        node, path = queue.popleft()
+    
+        if node == end:
+             return len(path) - 1, path 
+       
+        for neighbor in maze_adjlist.get(node, []):
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append((neighbor, path + [neighbor]))
+
+    return float('inf'), []
+
+
+def distanceScores(ghost_pos, pac_pos, legal, directions, distanceEval):
+    # calcul de la distance selon la distanceEval pour chaque action  
+        scores = []  
+        for action in legal:  
+            dx, dy = directions[action]  
+            next_pos = (ghost_pos[0] + dx, ghost_pos[1] + dy)  
+            dist = distanceEval(next_pos[0], next_pos[1], pac_pos[0], pac_pos[1])  
+            scores.append(dist)
+        return scores
+
+
+def distancePath(ghost_pos, pac_pos, legal, maze_adjlist, distanceEval):
+    # calcul meilleur chemin jusqu'à pac_pos 
+    dist, path = distanceEval(maze_adjlist,ghost_pos, pac_pos) 
+    if dist == float("inf") or len(path) < 2:
+        # mouvement par défaut
+        return legal[0]
+    
+    next_pos = path[1]
+
+    dx = next_pos[0] - ghost_pos[0]
+    dy = next_pos[1] - ghost_pos[1]
+
+    action = directionsInv.get((dx, dy))
+
+    if action in legal : 
+        return action
+    else : 
+        return legal[0] 
+
+def dijkstra(graph, start, end):
+    dist = {node: float('inf') for node in graph}
+    prev = {node: None for node in graph}
+    dist[start] = 0
+    heap = [(0, start)]
+    while heap:
+        current_dist, u = heapq.heappop(heap)
+        if current_dist > dist[u]:
+            continue  
+        for v in graph[u]:
+            new_dist = dist[u] + 1  
+            if new_dist < dist[v]:
+                dist[v] = new_dist
+                prev[v] = u
+                heapq.heappush(heap, (new_dist, v))
+    if dist[end] == float('inf'):
+        return None  
+    path = []
+    node = end
+    while node is not None:
+        path.append(node)
+        node = prev[node]
+    path.reverse()
+    return dist[end], path

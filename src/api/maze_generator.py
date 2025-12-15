@@ -125,8 +125,16 @@ def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, 
                 nx, ny = neighbor
                 if  (left_x <= nx < right_x and bottom_y > ny >= top_y): #si voisin a l interieur du circuit  on conecte 
                     link_cells(maze["adjList"],current_cell,neighbor)    
+    
+    
+    # on gere les portes d'entrée/sortie de la ghost house
     if is_ghost_house:
+        # link_cells(maze["adjList"],current_cell,neighbor)    
+
         maze["ghostHouse"]=closedSpace
+        maze["ghostDoors"].append(((left_x + 1,top_y),(left_x + 1 , top_y-1))) 
+        # print("ghost door added at :",(left_x + 1,top_y),(left_x + 1 , top_y-1))
+        # link_cells(maze["adjList"], (left_x + 1,top_y),(left_x + 1 , top_y-1))    
     else:
         maze["closedSpaces"].append(closedSpace)
 
@@ -144,7 +152,7 @@ def create_closed_area(maze: dict,house_width: int,house_height : int,zone_width
     :alignement : horyzontal ou vertical
     :num :nb de zones fermées
     """
-    assert num >=0 ,"ereur : le nombre de zones fermées ne peut être négtaif"
+    assert num >=0 ,"erreur : le nombre de zones fermées ne peut être négtaif"
     if num==0:
         return
     width = maze["width"]
@@ -219,6 +227,7 @@ def init_maze(width: int, height: int,house_width: int, house_height: int,zone_w
         "adjList": {},
         "closedSpaces": [],
         "ghostHouse": [],
+        "ghostDoors": [],
         "Grade": None,
         "houseHeight": house_height,
         "houseWidth":house_width,
@@ -430,6 +439,7 @@ def miroir(mazeDict: dict, fullWidth: int, impair: bool) -> dict:
         maze[key] = list(set(maze[key]))
     miroir_list_de_list(mazeDict["closedSpaces"],impair,width)
     miroir_list(mazeDict["ghostHouse"],impair,width)
+    miroir_list_de_list(mazeDict["ghostDoors"],impair,width)
     mazeDict["adjList"] = maze
     mazeDict["width"] = fullWidth
     if not impair:
@@ -567,4 +577,5 @@ if __name__ == "__main__":
     tailleX = 31
     tailleY = 28
     maze = create_pacman_maze(tailleX, tailleY)
-    afficher_maze(maze)
+    # maze = create_pellets(maze)
+    # afficher_maze(maze)
