@@ -26,7 +26,7 @@ def main():
     width = 19
     height = 16
     house_width = 5
-    house_height = 3
+    house_height = 1
     game.Main(_request, tailleX=width, tailleY=height, house_width=house_width, house_height=house_height).main_loop()
 
 if __name__ == "__main__":
