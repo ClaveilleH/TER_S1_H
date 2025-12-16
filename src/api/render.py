@@ -91,14 +91,14 @@ def check_parameters(tailleX,tailleY,house_height,house_width, zone_width, zone_
         except (ValueError,TypeError):
             return False, "House height must be an integer"
         if not(1<= house_height <= tailleY -2) :
-            return False, "House height must be between 1 and maze height - 2"
+            return False, "House height must be between 3 and maze height - 2"
 
     if house_width :
         try : 
             house_width = int(house_width)
         except (ValueError,TypeError) :
             return False, "House width must be an integer"
-        if not(1<= house_width <= tailleX-2) :
+        if not(3<= house_width <= tailleX-2) :
             return False, "House width must be between 1 and maze width - 2"
         if not ((tailleX%2== 0 and house_width%2== 0) or (tailleX%2==1 and house_width%2==1)):
             return False, "The maze and the ghost house need to be of the same parity"
@@ -190,6 +190,8 @@ def receive_data():
     Accept JSON body (preferred) or query params as fallback.
     Returns helpful 400 JSON errors when params are missing/invalid.
     """
+    #! DEPRECATED ENDPOINT
+    return jsonify({"error": "This endpoint is deprecated. Please use /get_lab instead."}), 410
     # try JSON body first
     payload = request.get_json(silent=True)
 
@@ -273,8 +275,8 @@ def get_lab():
     Returns helpful 400 JSON errors when params are missing/invalid.
     """
     # try JSON body first
+    print(f"Lab requested at {time.strftime('%Y-%m-%d %H:%M:%S')}")
     payload = request.get_json(silent=True)
-
     if payload is not None:
         # use .get so missing keys return None
         tailleX     = payload.get("width")
@@ -326,7 +328,7 @@ def get_lab():
     if not valid:
         return jsonify({"error": msg}), 400
 
-    maze = get_lab(tailleX, tailleY, house_width, house_height, zone_width, zone_height, alignement, nb_zones)
+    maze = _get_lab(tailleX, tailleY, house_width, house_height, zone_width, zone_height, alignement, nb_zones)
     json_maze = convert_maze_to_json(maze)
 
     # Générer un ident unique et stocker dans MongoDB
@@ -334,14 +336,14 @@ def get_lab():
     from datetime import datetime
     import copy
     
-    ident = str(uuid4())
-    json_maze["ident"] = ident
+    # ident = str(uuid4())
+    # json_maze["ident"] = ident
     json_maze["rating"] = None
     
     # Enregistrer le labyrinthe dans MongoDB
     result = mazes_collection.insert_one(copy.deepcopy(json_maze))
     ident = str(result.inserted_id)  # Convertir l’ObjectId en string
-
+    print(f"Inserted maze with id {ident}")
     # on ajoute l'identifiant MongoDB au labyrinthe
     json_maze["ident"] = ident    
     
@@ -463,23 +465,55 @@ def rate(id):
     return jsonify({"message": "Rating updated"})
 
 
-@app.route('/record/<id>', methods=['POST'])
-def record(id):
+@app.route('/record/<maze_ident>', methods=['POST'])
+def record(maze_ident):
     data = request.get_json()
     recorded_session = data.get("recorded")
-    if recorded_session is None :
+    if recorded_session is None:
         return jsonify({"error": "The record of the session does not exist"}), 400
-
+    
     try:
-        obj_id = ObjectId(id)
+        obj_id = ObjectId(maze_ident)
     except:
-        return jsonify({"error": "Invalid ID format"}), 400
+        return jsonify({"error": "Invalid maze ID format"}), 400
 
-    data[obj_id] = recorded_session
 
-    recorded_collection.insert_one(data)
+    maze = mazes_collection.find_one({"_id": obj_id})
+    if maze is None:
+        return jsonify({"error": "Maze not found"}), 404
 
+    # on supprime les anciens enregistrements pour ce maze_ident
+    recorded_collection.delete_many({"maze_ident": obj_id})
+   
+    document = {
+        "maze_ident": obj_id,
+        "recorded": recorded_session,
+    }
+
+    recorded_collection.insert_one(document)
     return jsonify({"message": "Recorded play added"})
+
+
+@app.route('/replay/<maze_ident>', methods=['GET'])
+def replay(maze_ident):
+    try:
+        obj_id = ObjectId(maze_ident)
+    except:
+        return jsonify({"error": "Invalid maze ID format"}), 400
+
+    maze = mazes_collection.find_one({"_id": obj_id})
+    if maze is None:
+        return jsonify({"error": "Maze not found"}), 404
+
+    recorded_session = recorded_collection.find_one({"maze_ident": obj_id})
+    if recorded_session is None:
+        return jsonify({"error": "No recorded session found for this maze"}), 404
+
+    return jsonify({
+        "maze_ident": maze_ident,
+        "recorded": recorded_session["recorded"]
+    })
+
 
 
 if __name__ == "__main__":

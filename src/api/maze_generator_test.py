@@ -12,7 +12,7 @@ from ..validator import check_maze
 
 
 def test_supp_liste_vide():
-    maze = init_maze(4, 4, house_height=0, house_width=0, zone_height=0, zone_width=0, nb_zone=0, alignement='horizontal')
+    maze = init_maze(4, 4, house_height=0, house_width=0, zone_height=0, zone_width=0, nb_zone=0, impair=0, alignement='horizontal')
     maze["adjList"][(2, 0)] = []
     maze["adjList"][(3, 3)] = [(3, 2)]
     suppListeVide(maze["adjList"])
@@ -23,7 +23,7 @@ def test_supp_liste_vide():
 
 
 def test_link_cells():
-    maze = init_maze(4, 4, house_height=0, house_width=0, zone_height=0, zone_width=0, nb_zone=0, alignement='horizontal')
+    maze = init_maze(4, 4, house_height=0, house_width=0, zone_height=0, zone_width=0, nb_zone=0, impair=0, alignement='horizontal')
     link_cells(maze["adjList"], (0, 0), (0, 1))
     assert (0, 0) in maze["adjList"]
     assert (0, 1) in maze["adjList"]
@@ -33,7 +33,7 @@ def test_link_cells():
 
 
 def test_create_wall():
-    maze = init_maze(4, 4, house_height=0, house_width=0, zone_height=0, zone_width=0, nb_zone=0, alignement='horizontal')
+    maze = init_maze(4, 4, house_height=0, house_width=0, zone_height=0, zone_width=0, nb_zone=0, impair=0, alignement='horizontal')
     link_cells(maze["adjList"], (0, 0), (0, 1))
     create_wall(maze["adjList"], (0, 0), (0, 1))
     assert (0, 0) in maze["adjList"]
@@ -44,7 +44,7 @@ def test_create_wall():
 
 
 def test_remove_dead_end():
-    maze = init_maze(4, 4, house_height=0, house_width=0, zone_height=0, zone_width=0, nb_zone=0, alignement='horizontal')
+    maze = init_maze(4, 4, house_height=0, house_width=0, zone_height=0, zone_width=0, nb_zone=0, impair=0, alignement='horizontal')
     link_cells(maze["adjList"], (0, 0), (0, 1))
     link_cells(maze["adjList"], (0, 1), (0, 2))
     link_cells(maze["adjList"], (0, 2), (1, 2))
@@ -56,7 +56,7 @@ def test_remove_dead_end():
     print("test_remove_dead_end passed")
 
 def test_create_no_dead_ends_maze():
-    maze = create_maze(4, 4, house_height=0, house_width=0, zone_height=0, zone_width=0, nb_zone=0, alignement='horizontal')
+    maze = create_maze(4, 4, house_height=0, house_width=0, zone_height=0, zone_width=0, nb_zone=0, impair=0, alignement='horizontal')
     create_no_dead_ends_maze(maze)
     for cell, neighbors in maze["adjList"].items():
         assert len(neighbors) != 1  # No dead ends
@@ -64,9 +64,9 @@ def test_create_no_dead_ends_maze():
 
 
 def test_add_closed_area():
-    maze = create_maze(6, 6, house_height=0, house_width=0, zone_height=0, zone_width=0, nb_zone=0, alignement='horizontal')
+    maze = create_maze(6, 6, house_height=0, house_width=0, zone_height=0, zone_width=0, nb_zone=0, impair=0, alignement='horizontal')
     original_adj_list = maze["adjList"].copy()
-    add_closed_area(maze, 2, 2, 2, 2)
+    add_closed_area(maze, 2, 2, 2, 2, impair=0)
     # Check that the closed area has been added
     for x in range(2, 4):
         for y in range(2, 4):
@@ -92,8 +92,8 @@ def test_create_closed_area_maze():
 
 
 def test_create_ghost_house_maze():
-    maze = create_maze(10, 10, house_height=0, house_width=0, zone_height=0, zone_width=0, nb_zone=0, alignement='horizontal')
-    create_ghost_house(maze, house_width=3, house_height=3)
+    maze = create_maze(10, 10, house_height=0, house_width=0, zone_height=0, zone_width=0, nb_zone=0, impair=0, alignement='horizontal')
+    create_ghost_house(maze, house_width=3, house_height=3, impair=0)
     assert "ghostHouse" in maze
     print(maze["ghostHouse"])
     # assert len(maze["ghostHouse"]) == 9  # 3x3 ghost house

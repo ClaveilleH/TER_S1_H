@@ -1,7 +1,7 @@
-
-
 import requests
 import json
+URL = "https://pacmaze-S1-h.onrender.com/"
+URL = "http://127.0.0.1:8080/"
 
 def convert_json_to_maze_dict(json_maze):
     maze = {"adjList": {}}
@@ -27,7 +27,7 @@ def convert_json_to_maze_dict(json_maze):
 def request_maze_from_server(width, height, house_width=None, house_height=None, zone_width=None, zone_height=None, alignement=None, nb_zones=None):
     print(f"Requesting maze of size {width}x{height} from server...")
     print (f"house_width: {house_width}, house_height: {house_height}")
-    url = f"https://pacmaze-S1-h.onrender.com/data"
+    url = f"{URL}get_lab"
     # url = f"http://127.0.0.1:8080/data"
     
     # https://pacmaze-S1-h.onrender.com/?width=15&height=15
@@ -57,7 +57,7 @@ def request_maze_from_server(width, height, house_width=None, house_height=None,
     
 def request_maze_list_from_server():
     print("Requesting maze list from server...")
-    url = f"https://pacmaze-S1-h.onrender.com/get_lab_list"
+    url = f"{URL}get_lab_list"
     response = requests.get(url)
     print(f"Response status code: {response.status_code}")
     if response.status_code == 200:
@@ -70,7 +70,7 @@ def request_maze_list_from_server():
 
 def request_rate_maze(id, rating):
     print(f"Rating maze {id} with rating {rating}...")
-    url = f"https://pacmaze-S1-h.onrender.com/rate/{id}"
+    url = f"{URL}rate/{id}"
     data = {
         "rating": rating
     }
@@ -99,7 +99,7 @@ def request_recorded_session(id, recorded):
 
 def request_get_maze_by_id(id):
     print(f"Requesting maze with id {id} from server...")
-    url = f"https://pacmaze-S1-h.onrender.com/get_lab/{id}"
+    url = f"{URL}get_lab/{id}"
     response = requests.get(url)
     print(f"Response status code: {response.status_code}")
     if response.status_code == 200:
@@ -113,14 +113,14 @@ def request_get_maze_by_id(id):
 def request_get_mazes_by_rating(rating, from_=0, limit=9):
     """
     Liste de {'id': ..., 'rating': ..., 'name': ...}
-    url = f"https://pacmaze-S1-h.onrender.com/get_by_rating/{rating}?from={from_}&limit={limit}"
+    url = f"{URL}get_by_rating/{rating}?from={from_}&limit={limit}"
     """
     if limit is not None:
         print(f"Requesting {from_} up to {limit} mazes with rating {rating} from server...")
-        url = f"https://pacmaze-S1-h.onrender.com/get_by_rating/{rating}?from={from_}&limit={limit}"
+        url = f"{URL}get_by_rating/{rating}?from={from_}&limit={limit}"
     else:
         print(f"Requesting all mazes with rating {rating} from server...")
-        url = f"https://pacmaze-S1-h.onrender.com/get_all_by_rating/{rating}"
+        url = f"{URL}get_all_by_rating/{rating}"
     response = requests.get(url)
     print(f"Response status code: {response.status_code}")
     if response.status_code == 200:
@@ -131,21 +131,41 @@ def request_get_mazes_by_rating(rating, from_=0, limit=9):
     else:
         print(f"Error fetching mazes by rating: {response.status_code}")
         return None
-    
-def request_rate_maze(id, rating):
-    print(f"Rating maze {id} with rating {rating}...")
-    url = f"https://pacmaze-S1-h.onrender.com/rate/{id}"
-    data = {
-        "rating": rating
-    }
+
+# ============== ENREGISTREMENT DE SESSIONS ==============
+def request_recorded_session(maze_ident, recorded):
+    print(f"recorded session maze {maze_ident}...")
+    recorded_json = [list(move) for move in recorded]
+
+    url = f"{URL}record/{maze_ident}"
+    data = {"recorded": recorded_json}
+
     response = requests.post(url, json=data)
-    print(f"Response status code: {response.status_code}")
+    print(f"Response status code recorded session: {response.status_code}")
+
     if response.status_code == 200:
-        result = response.json()
-        return result
+        return response.json()
     else:
-        print(f"Error rating maze: {response.status_code}")
+        print(f"Error recording session: {response.status_code} {response.text}")
         return None
+    
+
+def request_replay_session(maze_ident):
+    print(f"Requesting replay session for maze {maze_ident}...")
+    url = f"{URL}replay/{maze_ident}"
+    response = requests.get(url)
+    print(f"Response status code replay session: {response.status_code}")
+
+    if response.status_code == 200:
+        replay_data = response.json()
+        replay_moves = [tuple(move) for move in replay_data.get("recorded", [])]
+        return replay_moves
+    else:
+        print(f"Error fetching replay session: {response.status_code} {response.text}")
+        return None
+
+
+
 # @app.route('/get_lab/<id>', methods=['GET'])
 # @app.route('/get_lab_list', methods=['GET'])
 # @app.route('/get_all_by_rating/<rating>', methods=['GET'])
