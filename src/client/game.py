@@ -171,6 +171,7 @@ class Entity:
         self.speed = 0
         self.spawned = False
         self.rect = None
+
     def spawn(self):
         self.spawned = True
 
@@ -527,7 +528,7 @@ class Player(Entity):
             "up": Animation(anim_up_frames, fps=fps, loop=True),
             "down": Animation(anim_down_frames, fps=fps, loop=True),
         }
-        anim = game.frames[3:15] + [game.frames[15]]*2
+        anim = game.frames[3:14]
         self.dying_animation = Animation(anim, fps=10, loop=False)
         self.in_death_animation = False
         
@@ -569,6 +570,10 @@ class Player(Entity):
 
     def die(self):
         #print("Player died!")
+        if not self.spawned:
+            return
+        if self.current_animation == self.dying_animation:
+            return
         self.spawned = False
         self.current_animation = self.dying_animation
         self.current_animation.reset()
@@ -578,6 +583,8 @@ class Player(Entity):
 
     def draw(self, screen):
         if not self.spawned and not self.current_animation == self.dying_animation:
+            return
+        if self.game.game_over and self.current_animation.finished:
             return
         dt = self.game.clock.get_time() / 1000.0  # convert to seconds
         # self.current_animation.update(dt)
@@ -996,7 +1003,7 @@ class Game:
     def step(self):
         # print("game step")
         dt = self.clock.get_time() / 1000.0  # convert to seconds
-        if not self.player.spawned and not self.maze is None:
+        if not self.player.spawned and not self.maze is None and not self.game_over:
             # print("spawning player")
             self.player.spawn()
             
@@ -1066,7 +1073,7 @@ class Game:
                 phantom = Phantom(self, color=ghost_colors[i], x=x, y=y)
                 # IA create a corresponding ghost agent (index starts at 1)
                 phantom.agent.index = i + 1
-                # self.entities.append(phantom)
+                self.entities.append(phantom)
                 self.ghost_agents.append(phantom.agent)
                 i += 1
 
