@@ -100,12 +100,15 @@ def a_star(listAdj,start,end,heuristique):
     x,y = start 
     dist[start] = 0
     visited=set()
+    node=None
     Q =[(0,0,x,y)] #heuristique, distance,x, y 
     prev={} #pour reconstruire le chemin 
     while Q:
         heuristique_to_en,dist_from_start,x,y=heapq.heappop(Q)
         visited.add((x,y))
         if (x,y)==end:
+            node = end
+
             break
         voisins=listAdj[(x,y)]
         for (vx,vy) in voisins:
@@ -116,14 +119,14 @@ def a_star(listAdj,start,end,heuristique):
                     vheuristiqiue= dist_from_start+1 +heuristique(vx,vy,end[0],end[1])
                     heapq.heappush(Q,(vheuristiqiue,dist_from_start+1,vx,vy))
     path = []
-    node = end
-    while node !=start:
-            path.append(node)
-            node = prev[node]
-    path.append(start)
-    path.reverse()
-    return dist[end], path
-    return None
+    if node:
+        while node !=start:
+                path.append(node)
+                node = prev[node]
+        path.append(start)
+        path.reverse()
+        return dist[end], path
+    return 0,[]
 
 def a_star_next_move(listAdj,start,end,heuristique):
     dist, path = a_star(listAdj,start,end,heuristique)

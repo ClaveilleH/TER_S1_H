@@ -4,7 +4,7 @@ import inspect
 import _asyncio as _asyncio_internal
 import os
 import json
-
+from .agents.utils import manhattanDistance, a_star_next_move
 from .agents.gameState import GameState
 from .agents.baseGhost import BlinkyAgent, PinkyAgent, InkyAgent, ClydeAgent
 
@@ -469,6 +469,7 @@ class Phantom(Entity):
             elif self.alive : 
                 self.game.alive = False
                 self.game.player.die()
+                
                 #pygame.quit() #un peu excessif?
 
 
@@ -652,7 +653,46 @@ class Player(Entity):
 
         margin = WALL_WIDTH  # pixels of tolerance
         
-        
+        if self.game.player_ai:
+            target=None
+            if self.powerPellet:
+                min=float("inf")
+                ghosts=[]
+                for ent in self.game.entities:
+                    if isinstance(ent, Phantom) and ent.spawned and ent.alive:
+                        ghosts.append(ent)
+                for ghost in ghosts:
+                    ghost_pos = ghost.get_pos_in_maze()
+                    dist = manhattanDistance(player_pos[0],player_pos[1], ghost_pos[0],ghost_pos[1])
+                    if dist < min :
+                        min = dist
+                        target = ghost_pos
+            else:
+                powerpellets_cells=[]
+                lefttop = self.game.maze_drawer.matrix.get_cell(0, 0)
+                righttop= self.game.maze_drawer.matrix.get_cell(0, self.game.maze_drawer.matrix.cols -1)
+                leftbottom = self.game.maze_drawer.matrix.get_cell(self.game.maze_drawer.matrix.rows -1, 0)
+                rightbottom= self.game.maze_drawer.matrix.get_cell(self.game.maze_drawer.matrix.rows -1, self.game.maze_drawer.matrix.cols -1)
+                corners = [lefttop, righttop, leftbottom, rightbottom]
+                min=float("inf")
+                for cell in corners:
+                    if cell and cell.big_pellet:
+                        powerpellets_cells.append(cell)
+                for powerpellet in powerpellets_cells:
+                    pellet_pos = (powerpellet.posX, powerpellet.posY)
+                    dist = manhattanDistance(player_pos[0],player_pos[1], pellet_pos[0],pellet_pos[1])
+                    if dist < min :
+                        min=dist
+                        target = pellet_pos
+
+            if target:
+                    move=a_star_next_move(self.game.maze["adjList"], player_pos, target, manhattanDistance)
+                    if move:
+                        self.direction = move.lower()
+            
+            else    :
+                self.direction="right"
+
         # Déplacement horizontal : forcer l'alignement vertical au centre
         if self.direction == "right":
             # Centrer le joueur verticalement
@@ -777,10 +817,11 @@ class Game:
         self.text = False
         self.color = False
         self.color2 = True
+        self.player_ai = False
         self.wall_color = (0, 0, 255)
         self.FONT = pygame.font.SysFont("freesansbold.ttf", 32)
         self.FONT = pygame.font.SysFont("freesansbold.ttf", 32)
-
+        
         self.buttons = []
         self.create_buttons()
 
@@ -795,7 +836,6 @@ class Game:
         #self.score = 0
         #self.score = objects.Score(self, 20, 20)
 
-        self.score = 0        
         self.score = objects.Score(self, 20, 20)
 
         self.alive = True
@@ -938,13 +978,16 @@ class Game:
         def toggle_color():
             self.color = not self.color
 
+        
         def toggle_color2():
             self.color2 = not self.color2
         origine_partie_gauche = self.free_space_x / 2 + self.grilleRect.width
         og = origine_partie_gauche
         self.btn_color = objects.ToggleButton(self.main, og, self.screen.get_height() - 80, 100, 50, 'COLOR', "COLOR", initial_state=False)
         self.buttons.append(self.btn_color)
-        self.btn_color2 = objects.ToggleButton(self.main, og + 120, self.screen.get_height() - 80, 100, 50, 'COLOR2', "COLOR2", initial_state=True)
+        self.btn_player_ai = objects.ToggleButton(self.main, og, self.screen.get_height() - 250, 100, 50, 'AI', "player", initial_state=False)
+        self.buttons.append(self.btn_player_ai)
+        self.btn_color2 = objects.ToggleButton(self.main, og + 150, self.screen.get_height() - 80, 100, 50, 'COLOR2', "COLOR2", initial_state=True)
         self.buttons.append(self.btn_color2)
         self.btn =objects.Button(self.main, og , self.screen.get_height() - 150, 50, 50, '1',lambda: self.setgrade(1))
         self.buttons.append(self.btn)
@@ -958,6 +1001,8 @@ class Game:
         self.buttons.append(self.btn)
         btn_new_maze = objects.Button(self.main, og+ 20, 20, self.free_space_x / 2 - 40, 50, "New Maze", self.main.get_new_maze)
         self.buttons.append(btn_new_maze)
+        btn_new_game= objects.Button(self.main, og+ 20, 80, self.free_space_x / 2 - 40, 50, "New Game", self.update_maze)
+        self.buttons.append(btn_new_game)
         # btn_record = objects.Button(self.main, og+ 20, 180, self.free_space_x / 2 - 40, 50, "Record play", self.save_moves)
         self.btn =objects.Button(self.main, 20   , self.screen.get_height() - 500, 100, 50, 'home',lambda: print("gohome"))
         self.buttons.append(self.btn)
@@ -976,7 +1021,11 @@ class Game:
         if event.type == pygame.KEYUP:
             if event.key in self.keys_pressed:
                 self.keys_pressed.remove(event.key)
-        
+        if    self.btn_player_ai.state:
+            self.player_ai = True
+        else :
+            self.player_ai = False
+
         if event.type == pygame.MOUSEBUTTONDOWN:
             mouse_x, mouse_y = event.pos
             # vérifier si un fantôme a été cliqué
@@ -1025,7 +1074,7 @@ class Game:
         
         self.score.draw(self.screen)
         if self.game_over:
-            print("Game Over ")
+            # print("Game Over ")
             self.screen.blit(self.gameover_image,(250,0))
         
         # self.player.draw(self.screen)
@@ -1055,7 +1104,10 @@ class Game:
         #self.player= Player(self)
         self.last_direction_pressed = None
         self.entities=[self.player]
+        self.game_over=False
         self.player.powerPellet=0
+        self.player_ai=False
+        self.score=objects.Score(self, 20, 20)
         if ghostHouse:
             for i, pos in enumerate(ghostHouse):
                 if i >= len(ghost_colors):
