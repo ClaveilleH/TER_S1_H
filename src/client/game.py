@@ -8,7 +8,7 @@ from .agents.utils import manhattanDistance, a_star_next_move,a_star
 from .agents.gameState import GameState
 from .agents.baseGhost import BlinkyAgent, PinkyAgent, InkyAgent, ClydeAgent
 import random
-from .request import request_recorded_session, request_replay_session
+from .request import request_recorded_session, request_replay_session, request_rate_maze
 
 try:
     import objects
@@ -30,6 +30,8 @@ MAZE_RECORDING_DONE = pygame.USEREVENT + 5
 MAZE_RECORDING_ERROR = pygame.USEREVENT + 6
 MAZE_REPLAY_FETCH_DONE = pygame.USEREVENT + 7
 MAZE_REPLAY_FETCH_ERROR = pygame.USEREVENT + 8
+MAZE_RATING_DONE = pygame.USEREVENT + 9
+MAZE_RATING_ERROR = pygame.USEREVENT + 10
 
 
 SPRITE_SIZE = 28 #33?
@@ -1298,8 +1300,6 @@ class Main:
             except Exception:
                 pass
 
-
-
     def start_recording_request(self, maze_id, list_move):
         if self.request_in_progress:
             print("Une requête est déjà en cours.")
@@ -1321,6 +1321,29 @@ class Main:
                 self.request_in_progress = False
             except Exception:
                 pass
+
+    def start_rate_request(self, ident, rating):
+        if self.request_in_progress:
+            print("Une requête est déjà en cours.")
+            return
+        self.request_in_progress = True
+        self.executor.submit(self._rate_request_worker, ident, rating)
+
+    def _rate_request_worker(self, ident, rating):
+        try:
+            result = request_rate_maze(ident, rating)
+            print("Note envoyée avec succès :", result)
+            pygame.event.post(pygame.event.Event(MAZE_RATING_DONE, {"result": result}))
+        except Exception as e:
+            print("Erreur lors de l'envoi de la note :", str(e))
+            pygame.event.post(pygame.event.Event(MAZE_RATING_ERROR, {"error": str(e)}))
+        finally:
+            try:
+                self.request_in_progress = False
+            except Exception:
+                pass
+
+
 
     def get_new_maze(self):
         # remplace l'ancien comportement bloquant : lance en background
