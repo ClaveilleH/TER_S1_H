@@ -630,16 +630,15 @@ class Player(Entity):
         if cell_rect.contains(self.rect):
             # Le joueur est entièrement dans la cellule, on peut changer de direction
             if self.game.record :
+                print(self.list_move)
                 if len(self.list_move) < 1 :
                     self.direction = "up"
                 if self.list_move[0][1] < self.elapsed_time:
                     self.list_move.pop(0)
-                self.direction = self.list_move[0][0]
+                self.direction = self.list_move[0][0] # acces au premier element aprés un pop --> peut poser pb
                 self.elapsed_time += dt
 
 
-                
-            
             else : 
                 if self.game.last_direction_pressed == pygame.K_RIGHT and right_pos in neighbors:
                     self.direction = "right"
@@ -990,6 +989,7 @@ class Game:
             self.player.list_move = event.result
             self.record = True
             self.main.request_in_progress = False
+            print(self.player.list_move)
             
             
 
