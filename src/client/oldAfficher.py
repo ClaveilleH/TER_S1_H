@@ -173,9 +173,12 @@ def draw_maze(screen: pygame.Surface, mazeDict: dict, tailleX: int, tailleY: int
                 if (i, j) in mazeDict.get("ghostHouse", []):
                     pygame.draw.rect(screen, (200, 150, 200), (x, y, cell_size, cell_size))
                 
-                for cell in mazeDict.get("couloirCells", []):
+                for cell in mazeDict.get("couloir", []):
                     if (i, j) == cell:
                         pygame.draw.rect(screen, (150, 200, 250), (x, y, cell_size, cell_size))
+
+                if (i, j) == mazeDict.get("wrapCell1", (-1, -1)) or (i, j) == mazeDict.get("wrapCell2", (-1, -1)):
+                    pygame.draw.rect(screen, (0, 0, 0), (x, y, cell_size, cell_size))
 
             if text:
                 txt = f"({i},{j})"
@@ -348,7 +351,7 @@ def gen(width, height):
     from src.api import maze_generator
 
     # from src.api.maze_generator import create_pacman_maze
-    maze = maze_generator.create_pacman_maze(width, height, house_height=1, house_width=4, zone_height=0, zone_width=0, nb_zone=0, alignement='horizontal')
+    maze = maze_generator.create_pacman_maze(width, height, house_height=1, house_width=4)
     return maze
 
 if __name__ == "__main__":

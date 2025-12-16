@@ -11,6 +11,7 @@ CORNER_SPACING = 10
 LINE_COLOR = (20, 20, 155)
 INNER_LINE_COLOR = (100, 20, 25)
 DOOR_COLOR = (200, 200, 200)
+BACKGROUND_COLOR = (50, 50, 50)
 
 
 class Cell:
@@ -26,6 +27,7 @@ class Cell:
         closedSpaces = maze.get("closedSpaces", [])
         ghostHouse = maze.get("ghostHouse", [])
         ghostDoors = maze.get("ghostDoors", [])
+        couloir = maze.get("couloir", [])
         self.pellet = True
         self.big_pellet = False
         self.door = False
@@ -38,6 +40,7 @@ class Cell:
         self.outer_corners = {"top-left": None, "top-right": None, "bottom-right": None, "bottom-left": None}
 
         self.is_closed_space = (posX, posY) in [cell for sublist in closedSpaces for cell in sublist]
+        self.is_wrap_cell = (posX, posY) == maze.get("wrapCell1", (-1, -1)) or (posX, posY) == maze.get("wrapCell2", (-1, -1))
         if self.is_closed_space:
             self.walls = {"top": False, "right": False, "bottom": False, "left": False}
             return
@@ -53,6 +56,11 @@ class Cell:
         if (self.posX-1, self.posY) in connections:  # Connexion à gauche
             self.walls["left"] = False
 
+        if self.is_wrap_cell:
+            # enlever les murs gauche et droite
+            self.walls["left"] = False
+            self.walls["right"] = False
+        
         # print(f"Cell ({self.posX}, {self.posY}) walls: {self.walls}")
 
         # Déterminer les coins intérieurs en fonction des murs
@@ -435,8 +443,8 @@ class MazeDrawer:
                 pygame.draw.line(self.screen, DOOR_COLOR,
                                  (door_x, door_y),
                                  (door_x + self.cell_size - 2 , door_y), 3)
-
-
+        
+        
         if not self.is_initialized():
             self.init_matrix()
         self.matrix.draw(self.screen)
@@ -484,3 +492,25 @@ class MazeDrawer:
         draw_arc_between_points(self.screen, LINE_COLOR,
                                 (self.grilleRect.x + CORNER_SPACING + 1, self.grilleRect.y + self.grilleRect.height + SPACING + 1),
                                 (self.grilleRect.x - SPACING + 1, self.grilleRect.y + self.grilleRect.height - CORNER_SPACING + 1), 10, 2, clockwise=True)
+        
+        if self.game.maze["wrapCell1"] is not None and self.game.maze["wrapCell2"] is not None:
+            cell1 = self.game.maze["wrapCell1"]
+            cell2 = self.game.maze["wrapCell2"]
+            # dessine une ligne noire sur les bords gauche et droite
+            # gauche
+            x1 = cell1[0] * self.cell_size + self.grilleRect.x
+            y1 = cell1[1] * self.cell_size + self.grilleRect.y
+            pygame.draw.line(self.screen, BACKGROUND_COLOR,
+                             (x1 - 3, y1 - 2),
+                             (x1 - 3, y1 + self.cell_size), 2)
+            # droite
+            x2 = cell2[0] * self.cell_size + self.grilleRect.x
+            y2 = cell2[1] * self.cell_size + self.grilleRect.y
+            pygame.draw.line(self.screen, BACKGROUND_COLOR,
+                             (x2 + self.cell_size + 3, y2),
+                             (x2 + self.cell_size + 3, y2 + self.cell_size), 2)
+
+            # dessine les arrondis aux coins du couloir
+            draw_arc_between_points(self.screen, (200 , 0 , 0),
+                                    (x1 + CORNER_SPACING, y1 -3), 
+                                    (x1 - 3, y1 - 2),10, 2, clockwise=True)

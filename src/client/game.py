@@ -1255,7 +1255,7 @@ class Main:
 
 
     def draw(self):
-       
+        
         if self.currentMenu:
             self.currentMenu.draw(self.screen)
         elif self.game.maze:
@@ -1282,7 +1282,7 @@ class Main:
     def main_loop(self):
         self.run = True
         self.get_new_maze()
-        self.currentMenu = MainMenu(self, self.switch_to_game)
+        # self.currentMenu = MainMenu(self, self.switch_to_game)
         while self.run:
             
             # tick first so clock.get_time() returns a proper delta inside draw/step

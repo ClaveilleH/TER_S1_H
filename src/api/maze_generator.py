@@ -88,7 +88,8 @@ def get_neighbors(maze: dict,cell: tuple) -> list:
     height=maze["height"]
     closedSpaces=maze["closedSpaces"]
     ghosthouse=maze["ghostHouse"]
-    inaccessible=[c for zone in closedSpaces for c in zone]+ghosthouse #ensemble des cellules innacessibles 
+    couloirCells=maze["couloir"]
+    inaccessible=[c for zone in closedSpaces for c in zone]+ghosthouse+couloirCells #ensemble des cellules innacessibles 
     x,y = cell
     neighbors = [(x+1, y), (x-1, y), (x, y+1), (x, y-1)] #voisins de cell
     valid_neighbors= [(nx,ny) for (nx,ny) in neighbors if 0 <= nx < width and 0 <= ny < height ] #voisins de cell dans la grille
@@ -225,6 +226,9 @@ def init_maze(width: int, height: int,house_width: int, house_height: int,zone_w
         "ghostHouse": [],
         "ghostDoors": [],
         "Grade": None,
+        "couloir": [(0, height // 2), (1, height // 2)],
+        "wrapCell1": (0, height // 2),
+        "wrapCell2": None
     }
     maze["adjList"] = listeAdjacence(height, width)
     create_closed_area(maze,house_width,house_height,zone_width,zone_height,alignement, nb_zone, impair)
@@ -280,7 +284,6 @@ def create_maze(width: int, height: int,house_width, house_height,zone_width,zon
     """
     res = init_maze(width,height,house_width, house_height,zone_width,zone_height,alignement,nb_zone, impair)
     stack = [(0, 0)]
-    res["couloirCells"] = [(0, height // 2), (1, height // 2)]  # cellules du couloir de tp
     visited = {(0, 0),              #point de depart de l'algo
                (0, height // 2), (1, height // 2)}    # cellule du couloir de tp
     cell_precedente = (0,0)
@@ -288,18 +291,6 @@ def create_maze(width: int, height: int,house_width, house_height,zone_width,zon
         current_cell= stack[-1]  
         neighbors = get_neighbors(res, current_cell)
         unvisited_neighbors = [(nx, ny) for (nx, ny) in neighbors if (nx, ny) not in visited ]  # creer conexion avec un voisin pas encore parcouru 
-        # on enleve le voisin concerné si la cellule fait partie d'un mur du couloir de tp
-        for cellsMur in res.get("murCouloir", []):
-            # print("cellsMur :", cellsMur)
-            if current_cell in cellsMur:
-                print("current_cell dans mur couloir tp :", current_cell)
-                other_cell = cellsMur[1] if cellsMur[0] == current_cell else cellsMur[0]
-                if other_cell in unvisited_neighbors:
-                    unvisited_neighbors.remove(other_cell)
-                    print("Removed other_cell from unvisited_neighbors:", other_cell)
-                else:
-                    print(unvisited_neighbors, "does not contain", other_cell)
-
         if unvisited_neighbors:
             # new_cell = random.choice(unvisited_neighbors)
             new_cell = random_choice(current_cell, cell_precedente, unvisited_neighbors)
@@ -431,8 +422,10 @@ def miroir(mazeDict: dict, fullWidth: int, impair: bool) -> dict:
     miroir_list_de_list(mazeDict["closedSpaces"],impair,width)
     miroir_list(mazeDict["ghostHouse"],impair,width)
     miroir_list_de_list(mazeDict["ghostDoors"],impair,width)
+    miroir_list(mazeDict["couloir"],impair,width)
     mazeDict["adjList"] = maze
     mazeDict["width"] = fullWidth
+    mazeDict["wrapCell2"] = (fullWidth -1, mazeDict["height"] // 2)
    
 
 def create_parameters_by_default(tailleX,tailleY,house_width=None,house_height=None,zone_width=None,zone_height=None,alignement="horizontal",nb_zones=None):
@@ -498,7 +491,7 @@ def casse(maze: dict) -> None:
     # nb_a_casser = le 
     for _ in range(nb_a_casser):
         cell = random.choice(list(maze["adjList"].keys()))
-        if cell in maze["ghostHouse"]:
+        if cell in maze["ghostHouse"] or cell in maze["couloir"]:
             continue
         if cell in [c for zone in maze["closedSpaces"] for c in zone]:
             continue
@@ -535,9 +528,10 @@ def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None
     maze = create_maze(taillex_demi, tailleY, house_width,
                         house_height,zone_width,zone_height,
                         alignement,nb_zone//2, impair)
-    # link_cells(maze["adjList"], maze["couloirCells"][0], maze["couloirCells"][1])  # on relie les deux cellules du couloir de tp
-    # link_cells(maze["adjList"], maze["couloirCells"][1], (maze["couloirCells"][1][0]+1, maze["couloirCells"][1][1]))  # on relie la cellule du couloir de tp au reste du labyrinthe
     create_no_dead_ends_maze(maze)
+    link_cells(maze["adjList"], maze["couloir"][0], maze["couloir"][1])  # on relie les deux cellules du couloir de tp
+    link_cells(maze["adjList"], maze["couloir"][1], (maze["couloir"][1][0]+1, maze["couloir"][1][1]))  # on relie la cellule du couloir de tp au reste du labyrinthe
+
 
     casse(maze)
     miroir(maze, tailleX, impair)
@@ -545,6 +539,7 @@ def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None
         print("on regenere un labyrinthe plus pertinent ...")
         return create_pacman_maze(tailleX, tailleY ,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
     assert check_maze(maze, tailleX, tailleY), "Generated maze is not valid."
+    check_maze(maze, tailleX, tailleY)
     assert maze.get("ghostDoors", None) is not None, "ghostDoors is None in generated maze."
     assert maze.get("ghostDoors", None) != [], "ghostDoors is empty in generated maze."
     print("maze generated")
