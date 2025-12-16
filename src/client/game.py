@@ -1051,8 +1051,8 @@ class Game:
                 self.player.die()
                 return
     
-        if self.nb_of_pellet and self.nb_of_pellet==0:
-            self.player.win()
+ #       if self.nb_of_pellet and self.nb_of_pellet==0:
+  #          self.player.win()
         if event.type == MAZE_REPLAY_FETCH_DONE:
             self.player.list_move = event.result
             self.record = True
