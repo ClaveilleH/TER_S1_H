@@ -8,7 +8,7 @@ from .agents.utils import manhattanDistance, a_star_next_move,a_star
 from .agents.gameState import GameState
 from .agents.baseGhost import BlinkyAgent, PinkyAgent, InkyAgent, ClydeAgent
 import random
-from .request import request_recorded_session
+from .request import request_recorded_session, request_replay_session
 
 try:
     import objects
@@ -1146,7 +1146,7 @@ class Game:
                 phantom = Phantom(self, color=ghost_colors[i], x=x, y=y)
                 # IA create a corresponding ghost agent (index starts at 1)
                 phantom.agent.index = i + 1
-                # self.entities.append(phantom) # decommenter pour voir les fantomes
+                self.entities.append(phantom) # decommenter pour voir les fantomes
                 self.ghost_agents.append(phantom.agent)
                 i += 1
 
@@ -1355,7 +1355,7 @@ class Main:
     def main_loop(self):
         self.run = True
         self.get_new_maze()
-        # self.currentMenu = MainMenu(self, self.switch_to_game)
+        self.currentMenu = MainMenu(self, self.switch_to_game)
         while self.run:
             
             # tick first so clock.get_time() returns a proper delta inside draw/step
