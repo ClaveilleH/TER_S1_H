@@ -275,7 +275,8 @@ class Phantom(Entity):
         if self.time_bf_start < self.waiting_time :
             self.time_bf_start += dt
             return
-        
+        if self.game.victoire:
+            return 
         if not self.activated :
             self.activate()
         
@@ -451,7 +452,7 @@ class Phantom(Entity):
 
 
                 
-
+        
 
         if  self.game.player.powerPellet and not(self.going_home_animation):
             self.animations = self.danger
@@ -576,7 +577,9 @@ class Player(Entity):
         self.game.game_over=True
         
 
-
+    def win(self):
+        self.spawned=False
+        self.game.victoire= True
     def draw(self, screen):
         if not self.spawned and not self.current_animation == self.dying_animation:
             return
@@ -810,7 +813,10 @@ class Player(Entity):
 
 class Game:
     def  __init__(self, main):
+        self.maze = None
+        self.player_ai=False 
         self.game_over=False
+        self.victoire=  False
         self.main = main
         self.timer=0
         self.settings = main.settings
@@ -829,7 +835,6 @@ class Game:
         self.wall_color = (0, 0, 255)
         self.FONT = pygame.font.SysFont("freesansbold.ttf", 32)
         self.FONT = pygame.font.SysFont("freesansbold.ttf", 32)
-        
         self.buttons = []
         self.create_buttons()
 
@@ -839,7 +844,6 @@ class Game:
         self.dir_key_list = [pygame.K_RIGHT, pygame.K_LEFT, pygame.K_UP, pygame.K_DOWN]
         # use the single clock owned by Main to avoid multiple clocks
         self.clock = main.clock
-        self.maze = None
         # self.pellets = []
         #self.score = 0
         #self.score = objects.Score(self, 20, 20)
@@ -855,11 +859,15 @@ class Game:
         try:
             sheet = load_image(SPTRITE_SHEET_PATH)
             gameover_image = pygame.image.load("src/client/assets/game_over.png").convert_alpha()
-            width= gameover_image.get_width()*2
-            height= gameover_image.get_height()*2
-            
-            self.gameover_image = pygame.transform.scale( gameover_image, (width, height))
+            victoire_image= pygame.image.load("src/client/assets/bravo.png")
+            widthgo= gameover_image.get_width()*2
+            heightgo= gameover_image.get_height()*2
+            widthv= victoire_image.get_width()
+            heightv=victoire_image.get_height()
+            self.gameover_image = pygame.transform.scale( gameover_image, (widthgo, heightgo))
+            self.victoire_image= pygame.transform.scale(victoire_image,(widthv,heightv))
         except Exception as e:
+            
             #print("Erreur: impossible de charger", SPTRITE_SHEET_PATH, e)
             pygame.quit()
             exit(1)
@@ -997,22 +1005,22 @@ class Game:
         self.buttons.append(self.btn_player_ai)
         self.btn_color2 = objects.ToggleButton(self.main, og + 150, self.screen.get_height() - 80, 100, 50, 'COLOR2', "COLOR2", initial_state=True)
         self.buttons.append(self.btn_color2)
-        self.btn =objects.Button(self.main, og , self.screen.get_height() - 150, 50, 50, '1',lambda: self.setgrade(1))
+        self.btn =objects.Button(self.main, 20 , self.screen.get_height() - 340, 50, 50, '1',lambda: self.setgrade(1))
         self.buttons.append(self.btn)
-        self.btn =objects.Button(self.main, og+60 , self.screen.get_height() - 150, 50, 50, '2', lambda : self.setgrade(2))
+        self.btn =objects.Button(self.main, 20, self.screen.get_height() - 280, 50, 50, '2', lambda : self.setgrade(2))
         self.buttons.append(self.btn)
-        self.btn =objects.Button(self.main, og+120 , self.screen.get_height() - 150, 50, 50, '3', lambda: self.setgrade(3))
+        self.btn =objects.Button(self.main, 20 , self.screen.get_height() - 220, 50, 50, '3', lambda: self.setgrade(3))
         self.buttons.append(self.btn)
-        self.btn =objects.Button(self.main, og+180    , self.screen.get_height() - 150, 50, 50, '4',lambda: self.setgrade(4 ))
+        self.btn =objects.Button(self.main,20    , self.screen.get_height() - 160, 50, 50, '4',lambda: self.setgrade(4 ))
         self.buttons.append(self.btn)
-        self.btn =objects.Button(self.main, og+240    , self.screen.get_height() - 150, 50, 50, '5',lambda: self.setgrade(5))
+        self.btn =objects.Button(self.main, 20    , self.screen.get_height() - 100, 50, 50, '5',lambda: self.setgrade(5))
         self.buttons.append(self.btn)
         btn_new_maze = objects.Button(self.main, og+ 20, 20, self.free_space_x / 2 - 40, 50, "New Maze", self.main.get_new_maze)
         self.buttons.append(btn_new_maze)
         btn_new_game= objects.Button(self.main, og+ 20, 80, self.free_space_x / 2 - 40, 50, "New Game", self.update_maze)
         self.buttons.append(btn_new_game)
         # btn_record = objects.Button(self.main, og+ 20, 180, self.free_space_x / 2 - 40, 50, "Record play", self.save_moves)
-        self.btn =objects.Button(self.main, 20   , self.screen.get_height() - 500, 100, 50, 'home',lambda: print("gohome"))
+        self.btn =objects.Button(self.main, 20   , 50, 100, 50, 'Home', lambda: self.main.return_to_main_menu())
         self.buttons.append(self.btn)
         btn_record = objects.Button(self.main, og+ 20, 200, self.free_space_x / 2 - 40, 50, "Record play", self.save_moves)
         self.buttons.append(btn_record)
@@ -1042,7 +1050,9 @@ class Game:
                 print("Player clicked!")
                 self.player.die()
                 return
-        
+    
+        if self.nb_of_pellet and self.nb_of_pellet==0:
+            self.player.win()
         if event.type == MAZE_REPLAY_FETCH_DONE:
             self.player.list_move = event.result
             self.record = True
@@ -1084,7 +1094,8 @@ class Game:
         if self.game_over:
             # print("Game Over ")
             self.screen.blit(self.gameover_image,(250,0))
-        
+        if self.victoire:
+            self.screen.blit(self.victoire_image,(135,0))
         # self.player.draw(self.screen)
 
     def get_cell_coords(self, cellPosX, cellPosY):
@@ -1113,9 +1124,14 @@ class Game:
         self.last_direction_pressed = None
         self.entities=[self.player]
         self.game_over=False
+        self.victoire=True
         self.player.powerPellet=0
+        closedSpaces = self.maze.get("closedSpaces", [])
+        ghostHouse = self.maze.get("ghostHouse", [])
         self.player_ai=False 
         self.score=objects.Score(self, 20, 20)
+        
+
         if ghostHouse:
             for i, pos in enumerate(ghostHouse):
                 if i >= len(ghost_colors):
