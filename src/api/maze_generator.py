@@ -202,18 +202,6 @@ def create_ghost_house(maze: dict, house_width: int , house_height: int, impair:
     top_y =  maze["height"] // 2 - house_height // 2
     add_closed_area(maze , house_width//2+1,house_height, left_x, top_y,impair, is_ghost_house=1)
 
-def create_couloir_tp(maze: dict) -> None:
-    """
-    Ajouter les couloirs de téléportation au labyrinthe en modifiant la liste d'adjacence.
-    Modifications : le dictionnaire est modifié en place.
-    ----------
-    :maze: le labyrinthe
-    """
-    height= maze["height"]
-    width= maze["width"]
-    left_cell = (0, height // 2)
-    right_cell = (width - 1, height // 2)
-    link_cells(maze["adjList"], left_cell, right_cell)
 
 def init_maze(width: int, height: int,house_width: int, house_height: int,zone_width: int,zone_height: int,alignement: str,nb_zone: int, impair: int) -> dict:
     """
@@ -241,7 +229,6 @@ def init_maze(width: int, height: int,house_width: int, house_height: int,zone_w
     maze["adjList"] = listeAdjacence(height, width)
     create_closed_area(maze,house_width,house_height,zone_width,zone_height,alignement, nb_zone, impair)
     create_ghost_house(maze,house_width,house_height, impair)
-    create_couloir_tp(maze)
     return maze
 
 
@@ -293,12 +280,26 @@ def create_maze(width: int, height: int,house_width, house_height,zone_width,zon
     """
     res = init_maze(width,height,house_width, house_height,zone_width,zone_height,alignement,nb_zone, impair)
     stack = [(0, 0)]
-    visited = {(0, 0)}
+    res["couloirCells"] = [(0, height // 2), (1, height // 2)]  # cellules du couloir de tp
+    visited = {(0, 0),              #point de depart de l'algo
+               (0, height // 2), (1, height // 2)}    # cellule du couloir de tp
     cell_precedente = (0,0)
     while stack:
         current_cell= stack[-1]  
         neighbors = get_neighbors(res, current_cell)
         unvisited_neighbors = [(nx, ny) for (nx, ny) in neighbors if (nx, ny) not in visited ]  # creer conexion avec un voisin pas encore parcouru 
+        # on enleve le voisin concerné si la cellule fait partie d'un mur du couloir de tp
+        for cellsMur in res.get("murCouloir", []):
+            # print("cellsMur :", cellsMur)
+            if current_cell in cellsMur:
+                print("current_cell dans mur couloir tp :", current_cell)
+                other_cell = cellsMur[1] if cellsMur[0] == current_cell else cellsMur[0]
+                if other_cell in unvisited_neighbors:
+                    unvisited_neighbors.remove(other_cell)
+                    print("Removed other_cell from unvisited_neighbors:", other_cell)
+                else:
+                    print(unvisited_neighbors, "does not contain", other_cell)
+
         if unvisited_neighbors:
             # new_cell = random.choice(unvisited_neighbors)
             new_cell = random_choice(current_cell, cell_precedente, unvisited_neighbors)
@@ -534,7 +535,8 @@ def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None
     maze = create_maze(taillex_demi, tailleY, house_width,
                         house_height,zone_width,zone_height,
                         alignement,nb_zone//2, impair)
-    
+    # link_cells(maze["adjList"], maze["couloirCells"][0], maze["couloirCells"][1])  # on relie les deux cellules du couloir de tp
+    # link_cells(maze["adjList"], maze["couloirCells"][1], (maze["couloirCells"][1][0]+1, maze["couloirCells"][1][1]))  # on relie la cellule du couloir de tp au reste du labyrinthe
     create_no_dead_ends_maze(maze)
 
     casse(maze)
@@ -542,7 +544,7 @@ def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None
     if  quality(maze)==1 and False:
         print("on regenere un labyrinthe plus pertinent ...")
         return create_pacman_maze(tailleX, tailleY ,house_width,house_height,zone_width,zone_height,alignement,nb_zone) 
-    # assert check_maze(maze, tailleX, tailleY), "Generated maze is not valid."
+    assert check_maze(maze, tailleX, tailleY), "Generated maze is not valid."
     assert maze.get("ghostDoors", None) is not None, "ghostDoors is None in generated maze."
     assert maze.get("ghostDoors", None) != [], "ghostDoors is empty in generated maze."
     print("maze generated")
