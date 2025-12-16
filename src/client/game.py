@@ -264,13 +264,14 @@ class Phantom(Entity):
   
 
     def step(self, dt):
+      
         """
         Calcule la prochaine position du fantôme.
         Aligné sur la cellule, mouvement similaire au joueur.
         """
         #if self.activated:
         #    return
-
+       
         if self.time_bf_start < self.waiting_time :
             self.time_bf_start += dt
             return
@@ -346,8 +347,9 @@ class Phantom(Entity):
             if self.time_since_last_choice >= self.action_interval :#and cell_rect.contains(self.rect):
                 # Choisir l'action de l'agent
                 state = self.game.get_game_state()
-
-                if self.alive :
+                if self.going_home_animation and self.get_pos_in_maze() in self.game.maze.get("ghostHouse", []):
+                    action=self.direction.upper()
+                elif self.alive :
                     action = self.agent.getAction(state,False)
                 else :
                     action = self.agent.getAction(state, True)
@@ -429,19 +431,24 @@ class Phantom(Entity):
         
         
         # on verifie si collision avec pacman
-        pac_pos = self.game.player.get_pos_in_maze()
+       
         ghost_pos = self.get_pos_in_maze()
 
         ghost_house = self.game.maze.get("ghostHouse", [])
 
-        if ghost_pos in ghost_house and not self.alive :
-            self.going_home_animation = False
-            self.animations=self.animationsPrincipales
-            self.current_animation = self.animations[self.direction]
-            self.spawned = True
-            self.activated = False
-            self.alive = True
-            self.time_bf_start = 0.0
+        if self.going_home_animation and not self.alive:
+            for (cx, cy) in ghost_house:
+                cell_rect = self.game.get_cell_rect(cx, cy)
+                if cell_rect.contains(self.rect):
+                    self.going_home_animation = False
+                    self.animations = self.animationsPrincipales
+                    self.current_animation = self.animations[self.direction]
+                    self.activated = False
+                    self.spawnAnimation = False
+                    self.alive = True
+                    self.time_bf_start = 0.0
+                    break
+
 
                 
 
@@ -450,7 +457,7 @@ class Phantom(Entity):
             self.animations = self.danger
         elif not(self.going_home_animation):
             self.animations = self.animationsPrincipales
-
+        pac_pos = self.game.player.get_pos_in_maze()
         if pac_pos == ghost_pos :
             if  self.game.player.powerPellet and self.alive:
                 #self.activated = False
@@ -565,6 +572,7 @@ class Player(Entity):
         self.spawned = False
         self.current_animation = self.dying_animation
         self.current_animation.reset()
+        self.game.game_over=True
         
 
 
@@ -602,8 +610,7 @@ class Player(Entity):
         """
         if not self.spawned:
             return
-        if not self.spawned:
-            return
+        
         dx = 0
         dy = 0
         player_pos = self.get_pos_in_maze()
@@ -755,6 +762,7 @@ class Player(Entity):
 
 class Game:
     def  __init__(self, main):
+        self.game_over=False
         self.main = main
         self.timer=0
         self.settings = main.settings
@@ -798,6 +806,11 @@ class Game:
 
         try:
             sheet = load_image(SPTRITE_SHEET_PATH)
+            gameover_image = pygame.image.load("src/client/assets/game_over.png").convert_alpha()
+            width= gameover_image.get_width()*2
+            height= gameover_image.get_height()*2
+            
+            self.gameover_image = pygame.transform.scale( gameover_image, (width, height))
         except Exception as e:
             #print("Erreur: impossible de charger", SPTRITE_SHEET_PATH, e)
             pygame.quit()
@@ -1011,6 +1024,9 @@ class Game:
             entity.draw(self.screen)
         
         self.score.draw(self.screen)
+        if self.game_over:
+            print("Game Over ")
+            self.screen.blit(self.gameover_image,(250,0))
         
         # self.player.draw(self.screen)
 
@@ -1232,6 +1248,7 @@ class Main:
 
 
     def draw(self):
+       
         if self.currentMenu:
             self.currentMenu.draw(self.screen)
         elif self.game.maze:
@@ -1260,6 +1277,7 @@ class Main:
         self.get_new_maze()
         self.currentMenu = MainMenu(self, self.switch_to_game)
         while self.run:
+            
             # tick first so clock.get_time() returns a proper delta inside draw/step
             self.clock.tick(60)
 
