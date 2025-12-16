@@ -6,7 +6,7 @@ import os
 import json
 from .agents.utils import manhattanDistance, a_star_next_move
 from .agents.gameState import GameState
-from .agents.baseGhost import BlinkyAgent, PinkyAgent, InkyAgent, ClydeAgent
+from .agents.baseAgent import BlinkyAgent, PinkyAgent, InkyAgent, ClydeAgent, PacmanAgent
 
 from .request import request_recorded_session
 
@@ -654,8 +654,13 @@ class Player(Entity):
         margin = WALL_WIDTH  # pixels of tolerance
         
         if self.game.player_ai:
+            
+            state = self.game.get_game_state()
+            self.agent = PacmanAgent(self)
             target=None
+            """
             if self.powerPellet:
+
                 min=float("inf")
                 ghosts=[]
                 for ent in self.game.entities:
@@ -684,14 +689,23 @@ class Player(Entity):
                     if dist < min :
                         min=dist
                         target = pellet_pos
-
+            
             if target:
+                    
                     move=a_star_next_move(self.game.maze["adjList"], player_pos, target, manhattanDistance)
                     if move:
                         self.direction = move.lower()
             
             else    :
                 self.direction="right"
+            """
+            if self.powerPellet:
+                action = self.agent.getAction(state,True)
+            else :
+                action = self.agent.getAction(state,False)
+            if action is None :
+                action = "right"
+            self.direction = action.lower()
 
         # Déplacement horizontal : forcer l'alignement vertical au centre
         if self.direction == "right":
@@ -934,13 +948,17 @@ class Game:
         # maze adjlist attendu par GameState : dict {(x,y): [ (nx,ny), ...]}
         ghost_house = self.maze.get("ghostHouse", [])
         maze_adj = self.maze.get("adjList", {})
+        tailleX = self.tailleX 
+        tailleY = self.tailleY 
 
         return GameState(
             pacman_pos=pacman_cell,
             ghost_positions=ghost_cells,
             maze_adjlist=maze_adj,
             score=self.score,
-            ghost_house= ghost_house
+            ghost_house= ghost_house,
+            tailleX = tailleX,
+            tailleY = tailleY
         )
     
     def calculate_cell_size(self):
