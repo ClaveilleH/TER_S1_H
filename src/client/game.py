@@ -4,10 +4,10 @@ import inspect
 import _asyncio as _asyncio_internal
 import os
 import json
-from .agents.utils import manhattanDistance, a_star_next_move
+from .agents.utils import manhattanDistance, a_star_next_move,a_star
 from .agents.gameState import GameState
 from .agents.baseGhost import BlinkyAgent, PinkyAgent, InkyAgent, ClydeAgent
-
+import random
 from .request import request_recorded_session
 
 try:
@@ -655,12 +655,13 @@ class Player(Entity):
         
         if self.game.player_ai:
             target=None
-            if self.powerPellet:
-                min=float("inf")
-                ghosts=[]
-                for ent in self.game.entities:
+            ghosts=[]
+            for ent in self.game.entities:
                     if isinstance(ent, Phantom) and ent.spawned and ent.alive:
                         ghosts.append(ent)
+            if self.powerPellet:
+                min=float("inf")
+                
                 for ghost in ghosts:
                     ghost_pos = ghost.get_pos_in_maze()
                     dist = manhattanDistance(player_pos[0],player_pos[1], ghost_pos[0],ghost_pos[1])
@@ -678,12 +679,19 @@ class Player(Entity):
                 for cell in corners:
                     if cell and cell.big_pellet:
                         powerpellets_cells.append(cell)
+                   
                 for powerpellet in powerpellets_cells:
                     pellet_pos = (powerpellet.posX, powerpellet.posY)
                     dist = manhattanDistance(player_pos[0],player_pos[1], pellet_pos[0],pellet_pos[1])
-                    if dist < min :
-                        min=dist
-                        target = pellet_pos
+                    if dist < 5 :
+                        dist, path = a_star(self.game.maze["adjList"],player_pos,(powerpellet.posX,powerpellet.posY),manhattanDistance)
+                        
+                        for ghost in ghosts:
+                            ghost_pos = ghost.get_pos_in_maze()
+                            if not ghost_pos in path :
+                               
+                                target = pellet_pos
+                                break
 
             if target:
                     move=a_star_next_move(self.game.maze["adjList"], player_pos, target, manhattanDistance)
@@ -691,7 +699,7 @@ class Player(Entity):
                         self.direction = move.lower()
             
             else    :
-                self.direction="right"
+                self.direction="down"
 
         # Déplacement horizontal : forcer l'alignement vertical au centre
         if self.direction == "right":
@@ -1106,7 +1114,7 @@ class Game:
         self.entities=[self.player]
         self.game_over=False
         self.player.powerPellet=0
-        self.player_ai=False
+        self.player_ai=False 
         self.score=objects.Score(self, 20, 20)
         if ghostHouse:
             for i, pos in enumerate(ghostHouse):
