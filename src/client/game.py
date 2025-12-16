@@ -1073,7 +1073,7 @@ class Game:
                 phantom = Phantom(self, color=ghost_colors[i], x=x, y=y)
                 # IA create a corresponding ghost agent (index starts at 1)
                 phantom.agent.index = i + 1
-                self.entities.append(phantom)
+                # self.entities.append(phantom) # decommenter pour voir les fantomes
                 self.ghost_agents.append(phantom.agent)
                 i += 1
 
