@@ -1124,7 +1124,7 @@ class Game:
         self.last_direction_pressed = None
         self.entities=[self.player]
         self.game_over=False
-        self.victoire=True
+        self.victoire=False
         self.player.powerPellet=0
         closedSpaces = self.maze.get("closedSpaces", [])
         ghostHouse = self.maze.get("ghostHouse", [])
