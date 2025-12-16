@@ -8,7 +8,7 @@ import json
 from .agents.gameState import GameState
 from .agents.baseGhost import BlinkyAgent, PinkyAgent, InkyAgent, ClydeAgent
 
-from .request import request_recorded_session
+from .request import request_recorded_session, request_replay_session
 
 try:
     import objects
@@ -976,7 +976,7 @@ class Game:
         if event.type == MAZE_REPLAY_FETCH_DONE:
             self.player.list_move = event.result
             self.record = True
-            self.game.request_in_progress = False
+            self.main.request_in_progress = False
             
             
 
@@ -1050,7 +1050,7 @@ class Game:
                 phantom = Phantom(self, color=ghost_colors[i], x=x, y=y)
                 # IA create a corresponding ghost agent (index starts at 1)
                 phantom.agent.index = i + 1
-                self.entities.append(phantom)
+                # self.entities.append(phantom)
                 self.ghost_agents.append(phantom.agent)
                 i += 1
 
