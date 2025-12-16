@@ -171,6 +171,7 @@ class Entity:
         self.speed = 0
         self.spawned = False
         self.rect = None
+
     def spawn(self):
         self.spawned = True
 
@@ -528,7 +529,7 @@ class Player(Entity):
             "up": Animation(anim_up_frames, fps=fps, loop=True),
             "down": Animation(anim_down_frames, fps=fps, loop=True),
         }
-        anim = game.frames[3:15] + [game.frames[15]]*2
+        anim = game.frames[3:14]
         self.dying_animation = Animation(anim, fps=10, loop=False)
         self.in_death_animation = False
         
@@ -570,6 +571,10 @@ class Player(Entity):
 
     def die(self):
         #print("Player died!")
+        if not self.spawned:
+            return
+        if self.current_animation == self.dying_animation:
+            return
         self.spawned = False
         self.current_animation = self.dying_animation
         self.current_animation.reset()
@@ -579,6 +584,8 @@ class Player(Entity):
 
     def draw(self, screen):
         if not self.spawned and not self.current_animation == self.dying_animation:
+            return
+        if self.game.game_over and self.current_animation.finished:
             return
         dt = self.game.clock.get_time() / 1000.0  # convert to seconds
         # self.current_animation.update(dt)
@@ -630,17 +637,29 @@ class Player(Entity):
         
         if cell_rect.contains(self.rect):
             # Le joueur est entièrement dans la cellule, on peut changer de direction
+            
+            if self.game.maze.get("wrapCell1") and self.game.maze.get("wrapCell2"):
+                wrap1 = self.game.maze["wrapCell1"]
+                wrap2 = self.game.maze["wrapCell2"]
+                if player_pos == wrap1 and self.direction == "left":
+                    self.x = self.game.grilleRect.x + (wrap2[0] * self.game.cell_size) + self.game.cell_size // 2
+                    self.rect.x = self.x - self.radius
+                    player_pos = self.get_pos_in_maze()
+                elif player_pos == wrap2 and self.direction == "right":
+                    self.x = self.game.grilleRect.x + (wrap1[0] * self.game.cell_size) + self.game.cell_size // 2
+                    self.rect.x = self.x - self.radius
+                    player_pos = self.get_pos_in_maze()
+
             if self.game.record :
+                print(self.list_move)
                 if len(self.list_move) < 1 :
                     self.direction = "up"
                 if self.list_move[0][1] < self.elapsed_time:
                     self.list_move.pop(0)
-                self.direction = self.list_move[0][0]
+                self.direction = self.list_move[0][0] # acces au premier element aprés un pop --> peut poser pb
                 self.elapsed_time += dt
 
 
-                
-            
             else : 
                 if self.game.last_direction_pressed == pygame.K_RIGHT and right_pos in neighbors:
                     self.direction = "right"
@@ -1046,14 +1065,15 @@ class Game:
         if event.type == MAZE_REPLAY_FETCH_DONE:
             self.player.list_move = event.result
             self.record = True
-            self.game.request_in_progress = False
+            self.main.request_in_progress = False
+            print(self.player.list_move)
             
             
 
     def step(self):
         # print("game step")
         dt = self.clock.get_time() / 1000.0  # convert to seconds
-        if not self.player.spawned and not self.maze is None:
+        if not self.player.spawned and not self.maze is None and not self.game_over:
             # print("spawning player")
             self.player.spawn()
             
@@ -1126,7 +1146,7 @@ class Game:
                 phantom = Phantom(self, color=ghost_colors[i], x=x, y=y)
                 # IA create a corresponding ghost agent (index starts at 1)
                 phantom.agent.index = i + 1
-                self.entities.append(phantom)
+                # self.entities.append(phantom) # decommenter pour voir les fantomes
                 self.ghost_agents.append(phantom.agent)
                 i += 1
 
@@ -1308,7 +1328,7 @@ class Main:
 
 
     def draw(self):
-       
+        
         if self.currentMenu:
             self.currentMenu.draw(self.screen)
         elif self.game.maze:
@@ -1335,7 +1355,7 @@ class Main:
     def main_loop(self):
         self.run = True
         self.get_new_maze()
-        self.currentMenu = MainMenu(self, self.switch_to_game)
+        # self.currentMenu = MainMenu(self, self.switch_to_game)
         while self.run:
             
             # tick first so clock.get_time() returns a proper delta inside draw/step
