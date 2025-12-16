@@ -94,6 +94,9 @@ class Cell:
                                 "bottom-left": self.walls["bottom"] and self.walls["left"]}
                 break
         
+        if self.pellet:
+            self.matrix.nb_pellets += 1
+        
 
 
 
@@ -353,6 +356,7 @@ class Matrix:
         self.offset_y = drawer.grilleRect.y
         self.offset_x = drawer.grilleRect.x
         self.grid = []
+        self.nb_pellets = 0
 
     def init_grid(self):
         for posY in range(self.rows):

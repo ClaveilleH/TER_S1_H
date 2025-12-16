@@ -811,6 +811,7 @@ class Player(Entity):
                             self.size=1.3
 
                     cell.pellet = False
+                    cell.matrix.nb_pellets -= 1
                     cell.big_pellet = False
                     cell.pellet_rect = None
                     #self.game.score+=10
