@@ -228,7 +228,7 @@ def init_maze(width: int, height: int,house_width: int, house_height: int,zone_w
         "Grade": None,
         "couloir": [(0, height // 2), (1, height // 2)],
         "wrapCell1": (0, height // 2),
-        "wrapCell2": None
+        "wragitpCell2": None
     }
     maze["adjList"] = listeAdjacence(height, width)
     create_closed_area(maze,house_width,house_height,zone_width,zone_height,alignement, nb_zone, impair)

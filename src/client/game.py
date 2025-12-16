@@ -636,6 +636,19 @@ class Player(Entity):
         
         if cell_rect.contains(self.rect):
             # Le joueur est entièrement dans la cellule, on peut changer de direction
+            
+            if self.game.maze.get("wrapCell1") and self.game.maze.get("wrapCell2"):
+                wrap1 = self.game.maze["wrapCell1"]
+                wrap2 = self.game.maze["wrapCell2"]
+                if player_pos == wrap1 and self.direction == "left":
+                    self.x = self.game.grilleRect.x + (wrap2[0] * self.game.cell_size) + self.game.cell_size // 2
+                    self.rect.x = self.x - self.radius
+                    player_pos = self.get_pos_in_maze()
+                elif player_pos == wrap2 and self.direction == "right":
+                    self.x = self.game.grilleRect.x + (wrap1[0] * self.game.cell_size) + self.game.cell_size // 2
+                    self.rect.x = self.x - self.radius
+                    player_pos = self.get_pos_in_maze()
+
             if self.game.record :
                 print(self.list_move)
                 if len(self.list_move) < 1 :
