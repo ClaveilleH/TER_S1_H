@@ -124,9 +124,10 @@ def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, 
     
     # on gere les portes d'entrée/sortie de la ghost house
     if is_ghost_house:
+        print("Adding ghost house doors...")
         # link_cells(maze["adjList"],current_cell,neighbor)    
 
-        maze["ghostHouse"]=closedSpace
+        maze["ghostHouse"] = closedSpace
 
         for i in range(width_area -1 - (1-impair)):
             maze["ghostDoors"].append(((left_x + 1 + i,top_y),(left_x + 1 + i , top_y-1))) 
@@ -199,7 +200,7 @@ def create_ghost_house(maze: dict, house_width: int , house_height: int, impair:
     """
     left_x = maze["width"] - house_width//2 -1
     top_y =  maze["height"] // 2 - house_height // 2
-    add_closed_area(maze , house_width//2+1,house_height, left_x, top_y,1, impair)
+    add_closed_area(maze , house_width//2+1,house_height, left_x, top_y,impair, is_ghost_house=1)
 
 
 def init_maze(width: int, height: int,house_width: int, house_height: int,zone_width: int,zone_height: int,alignement: str,nb_zone: int, impair: int) -> dict:
@@ -512,9 +513,15 @@ def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None
     :return: dictionnaire représentant le labyrinthe
     """    
     impair = tailleX % 2
-    tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone = create_parameters_by_default(tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone)
+
+    tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone = create_parameters_by_default(
+        tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone)
+    
     taillex_demi = tailleX//2 +1
-    maze = create_maze(taillex_demi, tailleY, house_width, house_height,zone_width,zone_height,alignement,nb_zone//2, impair)
+    maze = create_maze(taillex_demi, tailleY, house_width,
+                        house_height,zone_width,zone_height,
+                        alignement,nb_zone//2, impair)
+    
     create_no_dead_ends_maze(maze)
 
     casse(maze)
