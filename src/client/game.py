@@ -4,11 +4,12 @@ import inspect
 import _asyncio as _asyncio_internal
 import os
 import json
-from .agents.utils import manhattanDistance, a_star_next_move
+from .agents.utils import manhattanDistance, a_star_next_move,a_star
 from .agents.gameState import GameState
+import random
+from .request import request_recorded_session, request_replay_session, request_rate_maze
 from .agents.baseAgent import BlinkyAgent, PinkyAgent, InkyAgent, ClydeAgent, PacmanAgent
 
-from .request import request_recorded_session
 
 try:
     import objects
@@ -30,6 +31,8 @@ MAZE_RECORDING_DONE = pygame.USEREVENT + 5
 MAZE_RECORDING_ERROR = pygame.USEREVENT + 6
 MAZE_REPLAY_FETCH_DONE = pygame.USEREVENT + 7
 MAZE_REPLAY_FETCH_ERROR = pygame.USEREVENT + 8
+MAZE_RATING_DONE = pygame.USEREVENT + 9
+MAZE_RATING_ERROR = pygame.USEREVENT + 10
 
 
 SPRITE_SIZE = 28 #33?
@@ -171,6 +174,7 @@ class Entity:
         self.speed = 0
         self.spawned = False
         self.rect = None
+
     def spawn(self):
         self.spawned = True
 
@@ -528,7 +532,7 @@ class Player(Entity):
             "up": Animation(anim_up_frames, fps=fps, loop=True),
             "down": Animation(anim_down_frames, fps=fps, loop=True),
         }
-        anim = game.frames[3:15] + [game.frames[15]]*2
+        anim = game.frames[3:14]
         self.dying_animation = Animation(anim, fps=10, loop=False)
         self.in_death_animation = False
         
@@ -570,6 +574,10 @@ class Player(Entity):
 
     def die(self):
         #print("Player died!")
+        if not self.spawned:
+            return
+        if self.current_animation == self.dying_animation:
+            return
         self.spawned = False
         self.current_animation = self.dying_animation
         self.current_animation.reset()
@@ -579,6 +587,8 @@ class Player(Entity):
 
     def draw(self, screen):
         if not self.spawned and not self.current_animation == self.dying_animation:
+            return
+        if self.game.game_over and self.current_animation.finished:
             return
         dt = self.game.clock.get_time() / 1000.0  # convert to seconds
         # self.current_animation.update(dt)
@@ -630,17 +640,29 @@ class Player(Entity):
         
         if cell_rect.contains(self.rect):
             # Le joueur est entièrement dans la cellule, on peut changer de direction
+            
+            if self.game.maze.get("wrapCell1") and self.game.maze.get("wrapCell2"):
+                wrap1 = self.game.maze["wrapCell1"]
+                wrap2 = self.game.maze["wrapCell2"]
+                if player_pos == wrap1 and self.direction == "left":
+                    self.x = self.game.grilleRect.x + (wrap2[0] * self.game.cell_size) + self.game.cell_size // 2
+                    self.rect.x = self.x - self.radius
+                    player_pos = self.get_pos_in_maze()
+                elif player_pos == wrap2 and self.direction == "right":
+                    self.x = self.game.grilleRect.x + (wrap1[0] * self.game.cell_size) + self.game.cell_size // 2
+                    self.rect.x = self.x - self.radius
+                    player_pos = self.get_pos_in_maze()
+
             if self.game.record :
+                print(self.list_move)
                 if len(self.list_move) < 1 :
                     self.direction = "up"
                 if self.list_move[0][1] < self.elapsed_time:
                     self.list_move.pop(0)
-                self.direction = self.list_move[0][0]
+                self.direction = self.list_move[0][0] # acces au premier element aprés un pop --> peut poser pb
                 self.elapsed_time += dt
 
 
-                
-            
             else : 
                 if self.game.last_direction_pressed == pygame.K_RIGHT and right_pos in neighbors:
                     self.direction = "right"
@@ -666,6 +688,9 @@ class Player(Entity):
                 for ent in self.game.entities:
                     if isinstance(ent, Phantom) and ent.spawned and ent.alive:
                         ghosts.append(ent)
+            if self.powerPellet:
+                min=float("inf")
+                
                 for ghost in ghosts:
                     ghost_pos = ghost.get_pos_in_maze()
                     dist = manhattanDistance(player_pos[0],player_pos[1], ghost_pos[0],ghost_pos[1])
@@ -683,6 +708,7 @@ class Player(Entity):
                 for cell in corners:
                     if cell and cell.big_pellet:
                         powerpellets_cells.append(cell)
+                   
                 for powerpellet in powerpellets_cells:
                     pellet_pos = (powerpellet.posX, powerpellet.posY)
                     dist = manhattanDistance(player_pos[0],player_pos[1], pellet_pos[0],pellet_pos[1])
@@ -796,6 +822,7 @@ class Player(Entity):
                             self.size=1.3
 
                     cell.pellet = False
+                    cell.matrix.nb_pellets -= 1
                     cell.big_pellet = False
                     cell.pellet_rect = None
                     #self.game.score+=10
@@ -1056,14 +1083,15 @@ class Game:
         if event.type == MAZE_REPLAY_FETCH_DONE:
             self.player.list_move = event.result
             self.record = True
-            self.game.request_in_progress = False
+            self.main.request_in_progress = False
+            print(self.player.list_move)
             
             
 
     def step(self):
         # print("game step")
         dt = self.clock.get_time() / 1000.0  # convert to seconds
-        if not self.player.spawned and not self.maze is None:
+        if not self.player.spawned and not self.maze is None and not self.game_over:
             # print("spawning player")
             self.player.spawn()
             
@@ -1124,7 +1152,7 @@ class Game:
         self.entities=[self.player]
         self.game_over=False
         self.player.powerPellet=0
-        self.player_ai=False
+        self.player_ai=False 
         self.score=objects.Score(self, 20, 20)
         if ghostHouse:
             for i, pos in enumerate(ghostHouse):
@@ -1136,7 +1164,7 @@ class Game:
                 phantom = Phantom(self, color=ghost_colors[i], x=x, y=y)
                 # IA create a corresponding ghost agent (index starts at 1)
                 phantom.agent.index = i + 1
-                self.entities.append(phantom)
+                self.entities.append(phantom) # decommenter pour voir les fantomes
                 self.ghost_agents.append(phantom.agent)
                 i += 1
 
@@ -1288,8 +1316,6 @@ class Main:
             except Exception:
                 pass
 
-
-
     def start_recording_request(self, maze_id, list_move):
         if self.request_in_progress:
             print("Une requête est déjà en cours.")
@@ -1312,13 +1338,36 @@ class Main:
             except Exception:
                 pass
 
+    def start_rate_request(self, ident, rating):
+        if self.request_in_progress:
+            print("Une requête est déjà en cours.")
+            return
+        self.request_in_progress = True
+        self.executor.submit(self._rate_request_worker, ident, rating)
+
+    def _rate_request_worker(self, ident, rating):
+        try:
+            result = request_rate_maze(ident, rating)
+            print("Note envoyée avec succès :", result)
+            pygame.event.post(pygame.event.Event(MAZE_RATING_DONE, {"result": result}))
+        except Exception as e:
+            print("Erreur lors de l'envoi de la note :", str(e))
+            pygame.event.post(pygame.event.Event(MAZE_RATING_ERROR, {"error": str(e)}))
+        finally:
+            try:
+                self.request_in_progress = False
+            except Exception:
+                pass
+
+
+
     def get_new_maze(self):
         # remplace l'ancien comportement bloquant : lance en background
         self.start_maze_request()
 
 
     def draw(self):
-       
+        
         if self.currentMenu:
             self.currentMenu.draw(self.screen)
         elif self.game.maze:
