@@ -178,3 +178,10 @@ def heuristiquePowerPellets(graph, pac_pos, X, Y) :
         if dist < min :
             min=dist
             target = corner
+
+
+def decisionMinMax (e, J, pmax, legal) :
+    #Decide the best move of J in position e
+    value = []
+    for move in legal:
+        pass
