@@ -1,4 +1,4 @@
-from .utils import distanceScores, manhattanDistance, distancePath, bfs, dijkstra,manatthan,no_pacman_pos,a_star_next_move, decisionMinMax, decisionAlphaBeta
+from .utils import distanceScores, manhattanDistance, distancePath, bfs, dijkstra,manatthan,no_pacman_pos,a_star_next_move, decisionMinMax, decisionAlphaBeta,a_star
 import random
 
 class BaseAgent:
