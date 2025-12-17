@@ -162,6 +162,7 @@ def create_closed_area(maze: dict,house_width: int,house_height : int,zone_width
     height = maze["height"]
     margin = 2  # Pour éviter d'être collé aux bords + eviter dead end 
     if alignement == "horizontal": 
+        print("horyzontale")
         max_zone_width = (width - (num + 1) * margin) // num # taille max pour garantir un espacement suffisant entre chaque zone et le contour 
         max_zone_height=( height-house_height)//2-(margin*2) #taille max pour garantir un espacement suffiant avezc la ghosthouse et le contour du maze
         assert 2<=zone_width and zone_width<=max_zone_width,"erreur: zone width"
@@ -176,6 +177,7 @@ def create_closed_area(maze: dict,house_width: int,house_height : int,zone_width
             x = spacing + i * (zone_width + spacing)
             add_closed_area(maze, zone_width, zone_height, x, y, impair)
     else:  # vertical
+        print("vertical")
         max_zone_height = (height - (num + 1) * margin) // num
         max_zone_width=width-house_width//2 - (margin*2)
         assert 2<=zone_height and zone_height<=max_zone_height, "erreur: zone_heigth"

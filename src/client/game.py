@@ -689,68 +689,62 @@ class Player(Entity):
         # avancer le timer
         self.time_since_last_choice += dt
         if self.game.player_ai:
-            
+            cell_rect = self.game.get_cell_rect(player_pos[0], player_pos[1])
             state = self.game.get_game_state()
             self.agent = PacmanAgent(self)
-            target=None
+            if  cell_rect.contains(self.rect):
+                action = self.agent.getAction(state, self.powerPellet)
+                if action:
+                    self.direction = action.lower()
 
-            # Quand on peut choisir une nouvelle action
-            if self.time_since_last_choice >= self.action_interval :
-                """
-                if self.powerPellet:
-
-                    min=float("inf")
-                    ghosts=[]
-                    for ent in self.game.entities:
-                        if isinstance(ent, Phantom) and ent.spawned and ent.alive:
-                            ghosts.append(ent)
-                if self.powerPellet:
-                    min=float("inf")
-                    
-                    for ghost in ghosts:
-                        ghost_pos = ghost.get_pos_in_maze()
-                        dist = manhattanDistance(player_pos[0],player_pos[1], ghost_pos[0],ghost_pos[1])
-                        if dist < min :
-                            min = dist
-                            target = ghost_pos
-                else:
-                    powerpellets_cells=[]
-                    lefttop = self.game.maze_drawer.matrix.get_cell(0, 0)
-                    righttop= self.game.maze_drawer.matrix.get_cell(0, self.game.maze_drawer.matrix.cols -1)
-                    leftbottom = self.game.maze_drawer.matrix.get_cell(self.game.maze_drawer.matrix.rows -1, 0)
-                    rightbottom= self.game.maze_drawer.matrix.get_cell(self.game.maze_drawer.matrix.rows -1, self.game.maze_drawer.matrix.cols -1)
-                    corners = [lefttop, righttop, leftbottom, rightbottom]
-                    min=float("inf")
-                    for cell in corners:
-                        if cell and cell.big_pellet:
-                            powerpellets_cells.append(cell)
-                    
-                    for powerpellet in powerpellets_cells:
-                        pellet_pos = (powerpellet.posX, powerpellet.posY)
-                        dist = manhattanDistance(player_pos[0],player_pos[1], pellet_pos[0],pellet_pos[1])
-                        if dist < min :
-                            min=dist
-                            target = pellet_pos
-                
-                if target:
                         
-                        move=a_star_next_move(self.game.maze["adjList"], player_pos, target, manhattanDistance)
-                        if move:
-                            self.direction = move.lower()
-                
-                else    :
-                    self.direction="right"
-                """
-                if self.powerPellet:
-                    action = self.agent.getAction(state,True)
-                else :
-                    action = self.agent.getAction(state,False)
-                if action is None :
-                    action = "right"
-                
-                self.direction = action.lower()
-                self.time_since_last_choice = 0.0
+                        
+            """
+            if self.powerPellet:
 
+                min=float("inf")
+                ghosts=[]
+                for ent in self.game.entities:
+                    if isinstance(ent, Phantom) and ent.spawned and ent.alive:
+                        ghosts.append(ent)
+            if self.powerPellet:
+                min=float("inf")
+                
+                for ghost in ghosts:
+                    ghost_pos = ghost.get_pos_in_maze()
+                    dist = manhattanDistance(player_pos[0],player_pos[1], ghost_pos[0],ghost_pos[1])
+                    if dist < min :
+                        min = dist
+                        target = ghost_pos
+            else:
+                powerpellets_cells=[]
+                lefttop = self.game.maze_drawer.matrix.get_cell(0, 0)
+                righttop= self.game.maze_drawer.matrix.get_cell(0, self.game.maze_drawer.matrix.cols -1)
+                leftbottom = self.game.maze_drawer.matrix.get_cell(self.game.maze_drawer.matrix.rows -1, 0)
+                rightbottom= self.game.maze_drawer.matrix.get_cell(self.game.maze_drawer.matrix.rows -1, self.game.maze_drawer.matrix.cols -1)
+                corners = [lefttop, righttop, leftbottom, rightbottom]
+                min=float("inf")
+                for cell in corners:
+                    if cell and cell.big_pellet:
+                        powerpellets_cells.append(cell)
+                   
+                for powerpellet in powerpellets_cells:
+                    pellet_pos = (powerpellet.posX, powerpellet.posY)
+                    dist = manhattanDistance(player_pos[0],player_pos[1], pellet_pos[0],pellet_pos[1])
+                    if dist < min :
+                        min=dist
+                        target = pellet_pos
+            
+            if target:
+                    
+                    move=a_star_next_move(self.game.maze["adjList"], player_pos, target, manhattanDistance)
+                    if move:
+                        self.direction = move.lower()
+            
+            else    :
+                self.direction="right"
+            """
+            
 
         # Déplacement horizontal : forcer l'alignement vertical au centre
         if self.direction == "right":
@@ -849,6 +843,8 @@ class Player(Entity):
                     #self.game.score+=10
                     #self.game.score.add(10)
                     #print(self.game.score)
+        if    cell.matrix.nb_pellets ==0:
+                  self.win()
 
     def enregistrer(self, dt) :
         self.elapsed_time += dt

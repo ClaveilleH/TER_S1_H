@@ -155,7 +155,8 @@ class PinkyAgent(BaseAgent): #rose
 class PacmanAgent(BaseAgent): #pacman
     def __init__(self, index):
         super().__init__(0, maximize=False)
-    
+        self.current_dir="DOWN"
+
     #sucharge
     def chooseMove(self, state, legal, powered):
         pac_pos = state.pacman_pos 
@@ -176,8 +177,8 @@ class PacmanAgent(BaseAgent): #pacman
         else :
             min=float("inf")
             for ghost_pos in ghosts_pos :
-                dist = manhattanDistance(pac_pos[0],pac_pos[1], ghost_pos[0],ghost_pos[1])
-                if dist < min :
+                dist , path = a_star(maze_adjlist,pac_pos, ghost_pos,manhattanDistance)
+                if dist < min  and not[ghost for ghost in ghosts_pos if ghosts_pos in path] :
                     min = dist
                     target = ghost_pos
 
