@@ -13,6 +13,7 @@ class BaseAgent:
         self.index = index
         self.maximize = maximize  # True = fuir, False = chasser
         self.distanceEval = distanceEval
+
     def chooseMove(self, state, legal, home):
         # surcharge dans les sous-classes fantômes
         ghost_pos = state.ghost_positions[self.index-1] 
@@ -57,10 +58,9 @@ class BlinkyAgent(BaseAgent): #rouge
                 move = manatthan(ghost_pos,home_pos)
             else :
                 move = a_star_next_move(maze_adjlist,ghost_pos,state.pacman_pos,manhattanDistance)
-            if move  :
-                return move
-            else:
-                return legal[0]
+            
+            return move if move else random.choice(legal)
+
 
 
 class InkyAgent(BaseAgent): #cyan
@@ -82,7 +82,6 @@ class InkyAgent(BaseAgent): #cyan
         else :
             pac_pos = state.pacman_pos 
             blinky_pos = state.ghost_positions[0]
-            
             
             move = no_pacman_pos(self,ghost_pos, pac_pos,maze_adjlist,legal,self.current_dir)
             self.current_dir=move
@@ -121,8 +120,9 @@ class PinkyAgent(BaseAgent): #rose
     def chooseMove(self, state, legal, home): 
         avance = 4 #prévoit position pacman 4 coups dans le futur
         ghost_pos = state.ghost_positions[self.index-1]
+        maze_adjlist = state.maze_adjlist
+
         if home :
-            maze_adjlist = state.maze_adjlist
             x,y = state.ghost_house[2]
             home_pos = (x,y)
             print(home_pos)
@@ -134,11 +134,12 @@ class PinkyAgent(BaseAgent): #rose
             pac_pos = state.pacman_pos 
             #prévoit la future position du pacman
             futurPacPos = [(pac_pos[0]+avance,pac_pos[1]),(pac_pos[0],pac_pos[1]+avance),(pac_pos[0]-avance,pac_pos[1]),(pac_pos[0],pac_pos[1]-avance)]
+            pac_pos_futur = pac_pos
             for elem in futurPacPos :
                 if elem in state.maze_adjlist :
                     pac_pos_futur = elem
-            state.pacman_pos = pac_pos_futur
-            return super().chooseMove(state, legal, False)
+            move = distancePath(ghost_pos, pac_pos_futur, legal, maze_adjlist, bfs)
+            return move
 
         
 class PacmanAgent(BaseAgent): #pacman
@@ -146,41 +147,56 @@ class PacmanAgent(BaseAgent): #pacman
         super().__init__(0, maximize=False)
     
     #sucharge
-    def chooseMove(self, state, legal, vie):
+    def chooseMove(self, state, legal, powered):
         pac_pos = state.pacman_pos 
         maze_adjlist = state.maze_adjlist
         ghosts_pos = state.ghost_positions
        
-        if vie :
+        if powered :
             min=float("inf")
             for ghost_pos in ghosts_pos :
                 dist = manhattanDistance(pac_pos[0],pac_pos[1], ghost_pos[0],ghost_pos[1])
                 if dist < min :
                     min = dist
                     target = ghost_pos
+            move = a_star_next_move(maze_adjlist, pac_pos, target, manhattanDistance)
+
         else :
-            max=-float("inf")
-            X = state.tailleX
-            Y = state.tailleY
-            lefttop = (0, 0)
-            righttop= (0, Y-1)
-            leftbottom = (X-1, 0)
-            rightbottom= (X-1, Y-1)
-            corners = [lefttop, righttop, leftbottom, rightbottom]
             min=float("inf")
-            for corner in corners :
-                dist = manhattanDistance(pac_pos[0],pac_pos[1], corner[0],corner[1])
+            for ghost_pos in ghosts_pos :
+                dist = manhattanDistance(pac_pos[0],pac_pos[1], ghost_pos[0],ghost_pos[1])
                 if dist < min :
-                    min=dist
-                    if pac_pos != corner :
-                        target = corner
+                    min = dist
+                    target = ghost_pos
 
+            if min <= 10 :
+                scores = distanceScores(pac_pos, target, legal, self.directions, manhattanDistance)
+                print(scores)
+                best_val = max(scores)
+                best_actions = [legal[i] for i, score in enumerate(scores) if score == best_val]
+                move = random.choice(best_actions)
             
+            else :
+                X = state.tailleX
+                Y = state.tailleY
+                lefttop = (0, 0)
+                righttop= (0, Y-1)
+                leftbottom = (X-1, 0)
+                rightbottom= (X-1, Y-1)
+                corners = [lefttop, righttop, leftbottom, rightbottom]
+                min=float("inf")
+                for corner in corners :
+                    dist = manhattanDistance(pac_pos[0],pac_pos[1], corner[0],corner[1])
+                    if dist < min :
+                        min=dist
+                        if pac_pos != corner :
+                            target = corner
+    
+            
+                move = a_star_next_move(maze_adjlist, pac_pos, target, manhattanDistance)
 
-        move = a_star_next_move(maze_adjlist, pac_pos, target, manhattanDistance)
+        return move if move else random.choice(legal)
 
-        print(move)
-        return move 
 
         
    

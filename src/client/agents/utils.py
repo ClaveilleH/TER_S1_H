@@ -180,8 +180,62 @@ def heuristiquePowerPellets(graph, pac_pos, X, Y) :
             target = corner
 
 
-def decisionMinMax (e, J, pmax, legal) :
-    #Decide the best move of J in position e
-    value = []
-    for move in legal:
-        pass
+
+def minMaxValue(pos, opp_pos, depth, isMax, maze_adjlist, heuristic):
+
+    if depth == 0:
+        return heuristic(pos, opp_pos)
+
+    if isMax: 
+        best = -float("inf")
+        for next_pos in maze_adjlist.get(pos, []):
+            val = minMaxValue(next_pos, opp_pos, depth - 1,False, maze_adjlist, heuristic)
+            best = max(best, val)
+        return best
+
+    else:  
+        best = float("inf")
+        for next_pos in maze_adjlist.get(opp_pos, []):
+            val = minMaxValue(pos, next_pos, depth - 1,True, maze_adjlist, heuristic)
+            best = min(best, val)
+        return best
+
+
+def decisionMinMax(pos, opp_pos, depth, isMax, maze_adjlist, heuristic):
+
+    directions = {
+        (1, 0): "RIGHT",
+        (-1, 0): "LEFT",
+        (0, -1): "UP",
+        (0, 1): "DOWN"
+    }
+
+    bestAction = None
+
+    if isMax:
+        bestValue = -float("inf")
+        for next_pos in maze_adjlist.get(pos, []):
+            value = minMaxValue(
+                next_pos, opp_pos, depth - 1,
+                False, maze_adjlist, heuristic
+            )
+            if value > bestValue:
+                bestValue = value
+                dx = next_pos[0] - pos[0]
+                dy = next_pos[1] - pos[1]
+                bestAction = directions[(dx, dy)]
+        return bestAction
+
+    else:
+        bestValue = float("inf")
+        for next_pos in maze_adjlist.get(pos, []):
+            value = minMaxValue(
+                opp_pos, next_pos, depth - 1,
+                True, maze_adjlist, heuristic
+            )
+            if value < bestValue:
+                bestValue = value
+                dx = next_pos[0] - pos[0]
+                dy = next_pos[1] - pos[1]
+                bestAction = directions[(dx, dy)]
+        return bestAction

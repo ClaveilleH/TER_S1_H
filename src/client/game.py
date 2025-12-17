@@ -207,19 +207,19 @@ class Phantom(Entity):
         if color == "red":
             self.agent = BlinkyAgent(self)
             anim = [game.frames[56:58], game.frames[58:60], game.frames[60:62], game.frames[62:64]]
-            self.waiting_time = 180.0
+            self.waiting_time = 1.0
         elif color == "pink":
             self.agent = PinkyAgent(self)
             anim = [game.frames[70:72], game.frames[72:74], game.frames[74:76], game.frames[76:78]]
-            self.waiting_time = 180.0
+            self.waiting_time = 3.0
         elif color == "blue":
             self.agent = InkyAgent(self)
             anim = [game.frames[84:86], game.frames[86:88], game.frames[88:90], game.frames[90:92]]
-            self.waiting_time = 180.0
+            self.waiting_time = 5.0
         else:  # orange
             self.agent = ClydeAgent(self)
             anim = [game.frames[98:100], game.frames[100:102], game.frames[102:104], game.frames[104:106]]
-            self.waiting_time = 180.0
+            self.waiting_time = 2.0
         
         self.animationsPrincipales = {
                 "right": Animation(anim[0], fps=fps, loop=True),
@@ -542,6 +542,8 @@ class Player(Entity):
         self.replay_moves = []
         self.last_move = None
         self.elapsed_time = 0.0  # secondes depuis le début du jeu
+        self.time_since_last_choice = 0.0
+        self.action_interval = 0.3
 
   
 
@@ -659,7 +661,6 @@ class Player(Entity):
                     self.direction = "up"
                     self.game.replay = False
                     self.game.btn_replay.state = False
-                    print("fin du replay")
                     self.elapsed_time = 0.0
                     return
 
@@ -682,64 +683,71 @@ class Player(Entity):
                     self.direction = "down"
 
         margin = WALL_WIDTH  # pixels of tolerance
-        
+        # avancer le timer
+        self.time_since_last_choice += dt
         if self.game.player_ai:
             
             state = self.game.get_game_state()
             self.agent = PacmanAgent(self)
             target=None
-            """
-            if self.powerPellet:
 
-                min=float("inf")
-                ghosts=[]
-                for ent in self.game.entities:
-                    if isinstance(ent, Phantom) and ent.spawned and ent.alive:
-                        ghosts.append(ent)
-            if self.powerPellet:
-                min=float("inf")
-                
-                for ghost in ghosts:
-                    ghost_pos = ghost.get_pos_in_maze()
-                    dist = manhattanDistance(player_pos[0],player_pos[1], ghost_pos[0],ghost_pos[1])
-                    if dist < min :
-                        min = dist
-                        target = ghost_pos
-            else:
-                powerpellets_cells=[]
-                lefttop = self.game.maze_drawer.matrix.get_cell(0, 0)
-                righttop= self.game.maze_drawer.matrix.get_cell(0, self.game.maze_drawer.matrix.cols -1)
-                leftbottom = self.game.maze_drawer.matrix.get_cell(self.game.maze_drawer.matrix.rows -1, 0)
-                rightbottom= self.game.maze_drawer.matrix.get_cell(self.game.maze_drawer.matrix.rows -1, self.game.maze_drawer.matrix.cols -1)
-                corners = [lefttop, righttop, leftbottom, rightbottom]
-                min=float("inf")
-                for cell in corners:
-                    if cell and cell.big_pellet:
-                        powerpellets_cells.append(cell)
-                   
-                for powerpellet in powerpellets_cells:
-                    pellet_pos = (powerpellet.posX, powerpellet.posY)
-                    dist = manhattanDistance(player_pos[0],player_pos[1], pellet_pos[0],pellet_pos[1])
-                    if dist < min :
-                        min=dist
-                        target = pellet_pos
-            
-            if target:
+            # Quand on peut choisir une nouvelle action
+            if self.time_since_last_choice >= self.action_interval :
+                """
+                if self.powerPellet:
+
+                    min=float("inf")
+                    ghosts=[]
+                    for ent in self.game.entities:
+                        if isinstance(ent, Phantom) and ent.spawned and ent.alive:
+                            ghosts.append(ent)
+                if self.powerPellet:
+                    min=float("inf")
                     
-                    move=a_star_next_move(self.game.maze["adjList"], player_pos, target, manhattanDistance)
-                    if move:
-                        self.direction = move.lower()
-            
-            else    :
-                self.direction="right"
-            """
-            if self.powerPellet:
-                action = self.agent.getAction(state,True)
-            else :
-                action = self.agent.getAction(state,False)
-            if action is None :
-                action = "right"
-            self.direction = action.lower()
+                    for ghost in ghosts:
+                        ghost_pos = ghost.get_pos_in_maze()
+                        dist = manhattanDistance(player_pos[0],player_pos[1], ghost_pos[0],ghost_pos[1])
+                        if dist < min :
+                            min = dist
+                            target = ghost_pos
+                else:
+                    powerpellets_cells=[]
+                    lefttop = self.game.maze_drawer.matrix.get_cell(0, 0)
+                    righttop= self.game.maze_drawer.matrix.get_cell(0, self.game.maze_drawer.matrix.cols -1)
+                    leftbottom = self.game.maze_drawer.matrix.get_cell(self.game.maze_drawer.matrix.rows -1, 0)
+                    rightbottom= self.game.maze_drawer.matrix.get_cell(self.game.maze_drawer.matrix.rows -1, self.game.maze_drawer.matrix.cols -1)
+                    corners = [lefttop, righttop, leftbottom, rightbottom]
+                    min=float("inf")
+                    for cell in corners:
+                        if cell and cell.big_pellet:
+                            powerpellets_cells.append(cell)
+                    
+                    for powerpellet in powerpellets_cells:
+                        pellet_pos = (powerpellet.posX, powerpellet.posY)
+                        dist = manhattanDistance(player_pos[0],player_pos[1], pellet_pos[0],pellet_pos[1])
+                        if dist < min :
+                            min=dist
+                            target = pellet_pos
+                
+                if target:
+                        
+                        move=a_star_next_move(self.game.maze["adjList"], player_pos, target, manhattanDistance)
+                        if move:
+                            self.direction = move.lower()
+                
+                else    :
+                    self.direction="right"
+                """
+                if self.powerPellet:
+                    action = self.agent.getAction(state,True)
+                else :
+                    action = self.agent.getAction(state,False)
+                if action is None :
+                    action = "right"
+                
+                self.direction = action.lower()
+                self.time_since_last_choice = 0.0
+
 
         # Déplacement horizontal : forcer l'alignement vertical au centre
         if self.direction == "right":
@@ -928,7 +936,6 @@ class Game:
         print("grade:" ,self.grade)
 
     def save_moves(self, filename="mouvements.json"):
-        print(self.player.list_move)
         maze_id = self.maze.get("ident")
         print(maze_id)
         if maze_id is None:
@@ -1099,17 +1106,18 @@ class Game:
             #print("fin replay")
             self.replay = False
 
-        if self.btn_record.state and self.btn_replay.state :
+        if self.btn_record.state and self.btn_replay.state : #on enregistre pas en même temps qu'un replay
             self.btn_record.state = False
 
         if self.btn_record.state and not self.record:
-            print("début record")
+            #print("début record")
             self.record = True
 
         elif not self.btn_record.state and self.record:
-            print("fin record")
+            #print("fin record")
             self.save_moves()
             self.record = False
+        
         
 
 
