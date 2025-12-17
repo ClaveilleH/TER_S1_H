@@ -1,4 +1,4 @@
-from .utils import distanceScores, manhattanDistance, distancePath, bfs, dijkstra,manatthan,no_pacman_pos,a_star_next_move, decisionMinMax
+from .utils import distanceScores, manhattanDistance, distancePath, bfs, dijkstra,manatthan,no_pacman_pos,a_star_next_move, decisionMinMax, decisionAlphaBeta
 import random
 
 class BaseAgent:
@@ -148,7 +148,7 @@ class PinkyAgent(BaseAgent): #rose
             #    if elem in state.maze_adjlist :
             #        pac_pos_futur = elem
             #move = distancePath(ghost_pos, pac_pos_futur, legal, maze_adjlist, bfs)
-            move = decisionMinMax(ghost_pos, pac_pos, 5, True, maze_adjlist)
+            move = decisionAlphaBeta(ghost_pos, pac_pos, 10, True, maze_adjlist)
             return move
 
         

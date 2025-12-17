@@ -195,18 +195,12 @@ def heuristiquePowerPellets(pac_pos, X, Y) :
             min=dist
             target = corner
 
-def heuristic_score(pos,opp_pos, maze_adjlist) :
+def heuristic_score(pos,opp_pos) :
     score = manhattanDistance(pos[0], pos[1],opp_pos[0],opp_pos[1]) * 3
     return score
 
-def minMaxValue(pos, opp_pos, depth, isMax, maze_adjlist):
-    directions = {
-        (1, 0): "RIGHT",
-        (-1, 0): "LEFT",
-        (0, -1): "UP",
-        (0, 1): "DOWN"
-    }
 
+def minMaxValue(pos, opp_pos, depth, isMax, maze_adjlist):
     if depth == 0:
         return heuristic_score(pos,opp_pos) #exemple manhattan
     #on verra après pour les winning losing position 
@@ -237,7 +231,6 @@ def decisionMinMax(pos, opp_pos, depth, isMax, maze_adjlist):
     }
 
     bestAction = None
-
     if isMax:
         bestValue = -float("inf")
         moves = getLegalActions2(pos, maze_adjlist)
@@ -257,6 +250,61 @@ def decisionMinMax(pos, opp_pos, depth, isMax, maze_adjlist):
             value = minMaxValue(opp_pos, next_pos, depth - 1,True, maze_adjlist)
             if value < bestValue:
                 bestValue = value
+                dx = next_pos[0] - opp_pos[0]
+                dy = next_pos[1] - opp_pos[1]
+                bestAction = directions[(dx, dy)]
+        return bestAction
+
+
+def alphaBetaValue(pos, opp_pos, alpha, beta, depth, isMax, maze_adjlist):
+    if depth == 0:
+        return heuristic_score(pos,opp_pos) #exemple manhattan
+    #on verra après pour les winning losing position 
+   
+    if isMax: 
+        moves = getLegalActions2(pos, maze_adjlist)
+        for next_pos in moves :
+            alpha = alphaBetaValue(next_pos, opp_pos, alpha, beta, depth - 1,False, maze_adjlist)
+            if alpha >= beta : return alpha #beta cut
+        return alpha 
+
+    else:  
+        moves = getLegalActions2(opp_pos, maze_adjlist)
+        for next_pos in moves :
+            beta = alphaBetaValue(pos, next_pos,alpha, beta, depth - 1,True, maze_adjlist)
+            if beta <= alpha : return beta #alpha cut    
+        return beta
+
+
+def decisionAlphaBeta(pos, opp_pos, depth, isMax, maze_adjlist):
+    #decide the best move to play for player in the position pos
+    directions = {
+        (1, 0): "RIGHT",
+        (-1, 0): "LEFT",
+        (0, -1): "UP",
+        (0, 1): "DOWN"
+    }
+
+    bestAction = None
+    if isMax:
+        alpha = -float("inf")
+        moves = getLegalActions2(pos, maze_adjlist)
+        for next_pos in moves :
+            value = alphaBetaValue(next_pos, opp_pos, alpha, float("inf"), depth - 1,False, maze_adjlist)
+            if value > alpha:
+                alpha = value
+                dx = next_pos[0] - pos[0]
+                dy = next_pos[1] - pos[1]
+                bestAction = directions[(dx, dy)]
+        return bestAction
+
+    else:
+        beta = float("inf")
+        moves = getLegalActions2(opp_pos, maze_adjlist)
+        for next_pos in moves :
+            value = alphaBetaValue(opp_pos, next_pos, -float("inf"), beta, depth - 1,True, maze_adjlist)
+            if value < beta:
+                beta = value
                 dx = next_pos[0] - opp_pos[0]
                 dy = next_pos[1] - opp_pos[1]
                 bestAction = directions[(dx, dy)]
