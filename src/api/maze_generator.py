@@ -572,6 +572,6 @@ def afficher_maze(maze: dict) -> None:
 if __name__ == "__main__":
     tailleX = 31
     tailleY = 28
-    maze = create_pacman_maze(tailleX, tailleY)
+    maze = create_pacman_maze(tailleX, tailleY,alignement="vertical")
     # maze = create_pellets(maze)
     # afficher_maze(maze)
