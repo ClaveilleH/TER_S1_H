@@ -77,9 +77,9 @@ def no_pacman_pos(self,ghost_pos, pac_pos,maze_adjlist,legal,current_dir="UP"):
     if ghost_pos[0]==pac_pos[0] or ghost_pos[1]==pac_pos[1]:
        dist, path = bfs(maze_adjlist,ghost_pos, pac_pos) 
        if dist == manhattanDistance(ghost_pos[0], ghost_pos[1], pac_pos[0], pac_pos[1]) :#on le voit :
-              print("vu")
+              #print("vu")
               self.pac_pos=pac_pos
-              print(self.pac_pos)
+              #print(self.pac_pos)
               if pac_pos[0]>ghost_pos[0]:
                   return "RIGHT"
               elif pac_pos[0]<ghost_pos[0]:   
@@ -165,7 +165,7 @@ def dijkstra(graph, start, end):
     path.reverse()
     return dist[end], path
 
-def heuristiquePowerPellets(graph, pac_pos, X, Y) :
+def heuristiquePowerPellets(pac_pos, X, Y) :
     powerpellets_cells=[]
     lefttop = (0, 0)
     righttop= (0, Y-1)
@@ -184,8 +184,8 @@ def heuristiquePowerPellets(graph, pac_pos, X, Y) :
 def minMaxValue(pos, opp_pos, depth, isMax, maze_adjlist, heuristic):
 
     if depth == 0:
-        return heuristic(pos, opp_pos)
-
+        return heuristic(pos,opp_pos) #exemple manhattan
+    #on verra après pour les winning losing position 
     if isMax: 
         best = -float("inf")
         for next_pos in maze_adjlist.get(pos, []):

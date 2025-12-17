@@ -985,12 +985,13 @@ class Game:
         # ghost cells (dans l'ordre des Phantom créés dans self.entities)
         ghost_cells = []
         phantoms = []
+        alive_phantoms = []
         for ent in self.entities:
             if isinstance(ent, Phantom):
                 ghost_cells.append(ent.get_pos_in_maze())
                 phantoms.append(ent)
+                alive_phantoms.append(ent.alive)
                 
-
 
         # maze adjlist attendu par GameState : dict {(x,y): [ (nx,ny), ...]}
         ghost_house = self.maze.get("ghostHouse", [])
@@ -1005,7 +1006,8 @@ class Game:
             score=self.score,
             ghost_house= ghost_house,
             tailleX = tailleX,
-            tailleY = tailleY
+            tailleY = tailleY,
+            alive_phantoms = alive_phantoms
         )
     
     def calculate_cell_size(self):
