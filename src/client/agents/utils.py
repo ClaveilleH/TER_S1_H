@@ -8,6 +8,22 @@ directionsInv = {
         (1, 0) : "RIGHT", 
         }
 
+
+def getLegalActions2(pos, maze_adjlist):  
+    x = pos[0]
+    y = pos[1]
+    possibility = {
+        (x + 1, y): "RIGHT",
+        (x - 1, y): "LEFT",
+        (x, y - 1): "UP",
+        (x,y + 1): "DOWN"
+    }
+
+    neighbors = maze_adjlist.get(pos, [])
+    poss = [x for x in neighbors  if x in possibility]
+    return poss
+ 
+
 def manhattanDistance(x1, y1, x2, y2):
     """Retourne la distance de Manhattan entre (x1, y1) et (x2, y2)."""
     return abs(x1 - x2) + abs(y1 - y2)
@@ -179,29 +195,39 @@ def heuristiquePowerPellets(pac_pos, X, Y) :
             min=dist
             target = corner
 
+def heuristic_score(pos,opp_pos, maze_adjlist) :
+    score = manhattanDistance(pos[0], pos[1],opp_pos[0],opp_pos[1]) * 3
+    return score
 
-
-def minMaxValue(pos, opp_pos, depth, isMax, maze_adjlist, heuristic):
+def minMaxValue(pos, opp_pos, depth, isMax, maze_adjlist):
+    directions = {
+        (1, 0): "RIGHT",
+        (-1, 0): "LEFT",
+        (0, -1): "UP",
+        (0, 1): "DOWN"
+    }
 
     if depth == 0:
-        return heuristic(pos,opp_pos) #exemple manhattan
+        return heuristic_score(pos,opp_pos) #exemple manhattan
     #on verra après pour les winning losing position 
     if isMax: 
         best = -float("inf")
-        for next_pos in maze_adjlist.get(pos, []):
-            val = minMaxValue(next_pos, opp_pos, depth - 1,False, maze_adjlist, heuristic)
+        moves = getLegalActions2(pos, maze_adjlist)
+        for next_pos in moves :
+            val = minMaxValue(next_pos, opp_pos, depth - 1,False, maze_adjlist)
             best = max(best, val)
         return best
 
     else:  
         best = float("inf")
-        for next_pos in maze_adjlist.get(opp_pos, []):
-            val = minMaxValue(pos, next_pos, depth - 1,True, maze_adjlist, heuristic)
+        moves = getLegalActions2(opp_pos, maze_adjlist)
+        for next_pos in moves :
+            val = minMaxValue(pos, next_pos, depth - 1,True, maze_adjlist)
             best = min(best, val)
         return best
 
 
-def decisionMinMax(pos, opp_pos, depth, isMax, maze_adjlist, heuristic):
+def decisionMinMax(pos, opp_pos, depth, isMax, maze_adjlist):
 
     directions = {
         (1, 0): "RIGHT",
@@ -214,11 +240,9 @@ def decisionMinMax(pos, opp_pos, depth, isMax, maze_adjlist, heuristic):
 
     if isMax:
         bestValue = -float("inf")
-        for next_pos in maze_adjlist.get(pos, []):
-            value = minMaxValue(
-                next_pos, opp_pos, depth - 1,
-                False, maze_adjlist, heuristic
-            )
+        moves = getLegalActions2(pos, maze_adjlist)
+        for next_pos in moves :
+            value = minMaxValue(next_pos, opp_pos, depth - 1,False, maze_adjlist)
             if value > bestValue:
                 bestValue = value
                 dx = next_pos[0] - pos[0]
@@ -228,14 +252,12 @@ def decisionMinMax(pos, opp_pos, depth, isMax, maze_adjlist, heuristic):
 
     else:
         bestValue = float("inf")
-        for next_pos in maze_adjlist.get(pos, []):
-            value = minMaxValue(
-                opp_pos, next_pos, depth - 1,
-                True, maze_adjlist, heuristic
-            )
+        moves = getLegalActions2(opp_pos, maze_adjlist)
+        for next_pos in moves :
+            value = minMaxValue(opp_pos, next_pos, depth - 1,True, maze_adjlist)
             if value < bestValue:
                 bestValue = value
-                dx = next_pos[0] - pos[0]
-                dy = next_pos[1] - pos[1]
+                dx = next_pos[0] - opp_pos[0]
+                dy = next_pos[1] - opp_pos[1]
                 bestAction = directions[(dx, dy)]
         return bestAction

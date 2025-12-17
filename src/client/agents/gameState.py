@@ -46,7 +46,7 @@ class GameState:
             }
 
             neighbors = self.maze_adjlist.get(pac_pos, [])
-            #rint(f"neighbors = {neighbors}")
+            #print(f"neighbors = {neighbors}")
 
             poss = [possibility[x] for x in neighbors  if x in possibility]
 

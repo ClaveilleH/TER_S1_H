@@ -1,4 +1,4 @@
-from .utils import distanceScores, manhattanDistance, distancePath, bfs, dijkstra,manatthan,no_pacman_pos,a_star_next_move
+from .utils import distanceScores, manhattanDistance, distancePath, bfs, dijkstra,manatthan,no_pacman_pos,a_star_next_move, decisionMinMax
 import random
 
 class BaseAgent:
@@ -78,12 +78,11 @@ class InkyAgent(BaseAgent): #cyan
         ghost_pos = state.ghost_positions[self.index-1]
         maze_adjlist = state.maze_adjlist
         if home :
+            x,y = state.ghost_house[1]
+            home_pos = (x,y)
                 
-                x,y = state.ghost_house[1]
-                home_pos = (x,y)
-                
-                move = manatthan(ghost_pos,home_pos)
-                return move    
+            move = manatthan(ghost_pos,home_pos)
+            return move    
 
         else :
             
@@ -104,7 +103,6 @@ class ClydeAgent(BaseAgent): #orange
         ghost_pos = state.ghost_positions[self.index-1]
         
         if home :
-            state.ghost_alive[self.index-1] = False
             maze_adjlist = state.maze_adjlist
             x,y = state.ghost_house[3]
             home_pos = (x,y)
@@ -144,12 +142,13 @@ class PinkyAgent(BaseAgent): #rose
         else :
             pac_pos = state.pacman_pos 
             #prévoit la future position du pacman
-            futurPacPos = [(pac_pos[0]+avance,pac_pos[1]),(pac_pos[0],pac_pos[1]+avance),(pac_pos[0]-avance,pac_pos[1]),(pac_pos[0],pac_pos[1]-avance)]
-            pac_pos_futur = pac_pos
-            for elem in futurPacPos :
-                if elem in state.maze_adjlist :
-                    pac_pos_futur = elem
-            move = distancePath(ghost_pos, pac_pos_futur, legal, maze_adjlist, bfs)
+            #futurPacPos = [(pac_pos[0]+avance,pac_pos[1]),(pac_pos[0],pac_pos[1]+avance),(pac_pos[0]-avance,pac_pos[1]),(pac_pos[0],pac_pos[1]-avance)]
+            #pac_pos_futur = pac_pos
+            #for elem in futurPacPos :
+            #    if elem in state.maze_adjlist :
+            #        pac_pos_futur = elem
+            #move = distancePath(ghost_pos, pac_pos_futur, legal, maze_adjlist, bfs)
+            move = decisionMinMax(ghost_pos, pac_pos, 5, True, maze_adjlist)
             return move
 
         
@@ -207,6 +206,7 @@ class PacmanAgent(BaseAgent): #pacman
     
             
                 move = a_star_next_move(maze_adjlist, pac_pos, target, manhattanDistance)
+                
 
         return move if move else random.choice(legal)
 

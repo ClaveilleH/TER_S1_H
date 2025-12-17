@@ -932,8 +932,12 @@ class Game:
 
 
     def setgrade(self,x):
+        if self.main.request_in_progress:
+            return
+        if self.grade==x:
+            return
         self.grade=x
-        print("grade:" ,self.grade)
+        self.main.start_rate_request(self.maze.get("ident"),x)
 
     def save_moves(self, filename="mouvements.json"):
         maze_id = self.maze.get("ident")
