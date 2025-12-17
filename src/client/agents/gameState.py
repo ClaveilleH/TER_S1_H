@@ -1,5 +1,6 @@
 class GameState:
-    def __init__(self, pacman_pos=None, ghost_positions=None, maze_adjlist=None, pellets=None, score=None, ghost_house = None, tailleX = None, tailleY = None, alive_phantoms = None):
+    def __init__(self, pacman_pos=None, ghost_positions=None, maze_adjlist=None, score=None, ghost_house = None, tailleX = None, tailleY = None, alive_phantoms = None):
+        
         self.pacman_pos = pacman_pos or (0,0)
         self.ghost_positions = ghost_positions or []
         self.maze_adjlist = maze_adjlist or {}

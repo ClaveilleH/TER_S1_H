@@ -207,7 +207,7 @@ class Phantom(Entity):
         if color == "red":
             self.agent = BlinkyAgent(self)
             anim = [game.frames[56:58], game.frames[58:60], game.frames[60:62], game.frames[62:64]]
-            self.waiting_time = 1.0
+            self.waiting_time = 5.0
         elif color == "pink":
             self.agent = PinkyAgent(self)
             anim = [game.frames[70:72], game.frames[72:74], game.frames[74:76], game.frames[76:78]]
@@ -852,7 +852,7 @@ class Player(Entity):
             self.list_move.append((self.direction,self.elapsed_time))
             self.last_move = self.direction
             #print(self.list_move)
-   
+
     
         
 
@@ -1122,6 +1122,7 @@ class Game:
         if self.btn_record.state and not self.record:
             #print("début record")
             self.record = True
+            
 
         elif not self.btn_record.state and self.record:
             #print("fin record")
