@@ -455,7 +455,7 @@ def create_parameters_by_default(tailleX,tailleY,house_width=None,house_height=N
             max_zone = max(2, int(tailleX / 4 - 2))
             nb_zones = random.randint(2, max_zone)
 
-            margin = 2
+            margin = 3
             num = max(1, (nb_zones // 2))
             # Si alignement horizontal
             if alignement == "horizontal":
