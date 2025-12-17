@@ -336,6 +336,8 @@ def create_no_dead_ends_maze(maze: dict) -> None:
     """
     dead_ends = [cell for cell, liste_adj in (maze["adjList"]).items() if  is_dead_end(liste_adj)] # cellules sans issues
     for cell in dead_ends: # on casse un mur au hasard
+        if cell in maze["couloir"]:
+            continue
         remove_dead_end(maze, cell)
         
   
