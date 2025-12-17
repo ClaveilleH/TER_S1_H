@@ -962,7 +962,7 @@ class Game:
         #     print(f"Le fichier {filename} n'existe pas.")
         # except json.JSONDecodeError:
         #     print(f"Erreur : le fichier {filename} n'est pas un JSON valide.")
-        self.player.replay_moves = self.player.list_move
+        #self.player.replay_moves = self.player.list_move
         #print(self.player.replay_moves)
         self.player.elapsed_time = 0.0
         maze_id = self.maze.get("ident")
@@ -1130,9 +1130,9 @@ class Game:
         if event.type == pygame.MOUSEBUTTONDOWN:
             mouse_x, mouse_y = event.pos
             # vérifier si un fantôme a été cliqué
-            print("mouse clicked at", mouse_x, mouse_y)
+            #print("mouse clicked at", mouse_x, mouse_y)
             if self.player.spawned and self.player.rect.collidepoint(mouse_x, mouse_y):
-                print("Player clicked!")
+                #print("Player clicked!")
                 self.player.die()
                 return
         
@@ -1140,8 +1140,6 @@ class Game:
             self.player.replay_moves = event.result
             self.replay = True
             self.main.request_in_progress = False
-            print("list move")
-            print(self.player.list_move)
             
             
 
@@ -1352,12 +1350,10 @@ class Main:
                 pass
     
     def start_replay_request(self, maze_id):
-        print("ici")
         if self.request_in_progress:
             print("Une requête est déjà en cours.")
             return
         self.request_in_progress = True
-        print("ok")
         # self.main.executor.submit(request_recorded_session, maze_id, list_move)
         self.executor.submit(self._replay_request_worker, maze_id)
 
@@ -1365,9 +1361,7 @@ class Main:
         try:
             result = request_replay_session(maze_id)
             print("Session de replay reçue avec succès :", result)
-            print(result)
             self.game.replay = True
-            print(self.game.replay)
             pygame.event.post(pygame.event.Event(MAZE_REPLAY_FETCH_DONE, {"result": result}))
         except Exception as e:
             print("Erreur lors de la récupération de la session de replay :", str(e))
