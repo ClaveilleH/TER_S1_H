@@ -1,5 +1,5 @@
 class GameState:
-    def __init__(self, pacman_pos=None, ghost_positions=None, maze_adjlist=None, pellets=None, score=None, ghost_house = None, tailleX = None, tailleY = None):
+    def __init__(self, pacman_pos=None, ghost_positions=None, maze_adjlist=None, pellets=None, score=None, ghost_house = None, tailleX = None, tailleY = None, alive_phantoms = None):
         self.pacman_pos = pacman_pos or (0,0)
         self.ghost_positions = ghost_positions or []
         self.maze_adjlist = maze_adjlist or {}
@@ -7,6 +7,8 @@ class GameState:
         self.score = score or 0
         self.tailleX = tailleX or 0
         self.tailleY = tailleY or 0
+        self.alive_phantoms = alive_phantoms
+
 
 
     @classmethod
@@ -21,7 +23,8 @@ class GameState:
         ghost_house= game.maze.get("ghostHouse", [])
         tailleX = game.tailleX
         tailleY = game.tailleY
-        state = cls(pacman_pos, ghost_positions, maze_adjlist, score, ghost_house, tailleX, tailleY)
+        alive_phantoms = [ghost.alive for ghost in game.entities if isinstance(ghost, Phantom)]
+        state = cls(pacman_pos, ghost_positions, maze_adjlist, score, ghost_house, tailleX, tailleY, alive_phantoms)
 
         return state
     
@@ -34,30 +37,42 @@ class GameState:
             return []
 
         if agent_index == 0:
-            print("Pacman → pas d'actions gérées")
-            return []
+            pac_pos =  self.pacman_pos
+            possibility = {
+            (pac_pos[0] + 1, pac_pos[1]): "RIGHT",
+            (pac_pos[0] - 1, pac_pos[1]): "LEFT",
+            (pac_pos[0], pac_pos[1] - 1): "UP",
+            (pac_pos[0], pac_pos[1] + 1): "DOWN"
+            }
 
-        ghost_idx = agent_index - 1
-        if ghost_idx >= len(self.ghost_positions):
-            print(f"Fantôme {ghost_idx} pas encore créé")
-            return []
+            neighbors = self.maze_adjlist.get(pac_pos, [])
+            #print(f"neighbors = {neighbors}")
 
-        ghost_pos = self.ghost_positions[ghost_idx]
-        #print(f"ghost_pos = {ghost_pos}")
-        
-        possibility = {
-            (ghost_pos[0] + 1, ghost_pos[1]): "RIGHT",
-            (ghost_pos[0] - 1, ghost_pos[1]): "LEFT",
-            (ghost_pos[0], ghost_pos[1] - 1): "UP",
-            (ghost_pos[0], ghost_pos[1] + 1): "DOWN"
-        }
+            poss = [possibility[x] for x in neighbors  if x in possibility]
 
-        neighbors = self.maze_adjlist.get(ghost_pos, [])
-        #print(f"neighbors = {neighbors}")
+        else :  
 
-        poss = [possibility[x] for x in neighbors  if x in possibility]
-                 #and ( ghost_pos in ghost_house or x not in ghost_house)]
-        #print(f"poss = {poss}")
+            ghost_idx = agent_index - 1
+            if ghost_idx >= len(self.ghost_positions):
+                print(f"Fantôme {ghost_idx} pas encore créé")
+                return []
+
+            ghost_pos = self.ghost_positions[ghost_idx]
+            #print(f"ghost_pos = {ghost_pos}")
+            
+            possibility = {
+                (ghost_pos[0] + 1, ghost_pos[1]): "RIGHT",
+                (ghost_pos[0] - 1, ghost_pos[1]): "LEFT",
+                (ghost_pos[0], ghost_pos[1] - 1): "UP",
+                (ghost_pos[0], ghost_pos[1] + 1): "DOWN"
+            }
+
+            neighbors = self.maze_adjlist.get(ghost_pos, [])
+            #print(f"neighbors = {neighbors}")
+
+            poss = [possibility[x] for x in neighbors  if x in possibility]
+                    #and ( ghost_pos in ghost_house or x not in ghost_house)]
+            #print(f"poss = {poss}")
 
         return poss
 
