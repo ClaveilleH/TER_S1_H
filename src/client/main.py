@@ -19,6 +19,8 @@ def _request(width, height, house_width=None, house_height=None):
     zone_height = None
     alignement = None
     nb_zones = None
+    zone_width=2
+    zone_height=2
     return request_maze_from_server(width, height, house_width, house_height, zone_width, zone_height, alignement, nb_zones)
 
 

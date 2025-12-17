@@ -1491,11 +1491,7 @@ if __name__ == "__main__":
     from src.api import maze_generator
     def temp_func(tailleX, tailleY, house_width=None, house_height=None):
         return maze_generator.create_pacman_maze(tailleX, tailleY, house_width, house_height)
-<<<<<<< HEAD
-    main = Main(temp_func, tailleX=19, tailleY=16).main_loop()
-=======
-    main = Main(temp_func, tailleX=19, tailleY=16, house_height=5, house_width=1).main_loop()
->>>>>>> dev
+    main = Main(temp_func, tailleX=19, tailleY=16,house_height=1,house_width=5).main_loop()
     # main = Main(temp_func, tailleX=5, tailleY=7).main_loop()
     # import main
     # main.main()
