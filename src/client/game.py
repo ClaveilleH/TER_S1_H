@@ -1061,11 +1061,7 @@ class Game:
         btn_new_game= objects.Button(self.main, og+ 20, 80, self.free_space_x / 2 - 40, 50, "New Game", self.update_maze)
         self.buttons.append(btn_new_game)
         # btn_record = objects.Button(self.main, og+ 20, 180, self.free_space_x / 2 - 40, 50, "Record play", self.save_moves)
-<<<<<<< HEAD
         self.btn =objects.Button(self.main, 20   , 50, 100, 50, 'Home', lambda: self.main.return_to_main_menu())
-=======
-        self.btn =objects.Button(self.main, 20   , self.screen.get_height() - 500, 100, 50, 'home',lambda: self.main.return_to_main_menu())
->>>>>>> dev
         self.buttons.append(self.btn)
         btn_record = objects.Button(self.main, og+ 20, 200, self.free_space_x / 2 - 40, 50, "Record play", self.save_moves)
         self.buttons.append(btn_record)
