@@ -452,8 +452,10 @@ def rate(id):
         return jsonify({"error": "Rating must be an integer between 1 and 5"}), 400
 
     try:
+        id = str(id)
         obj_id = ObjectId(id)
-    except:
+    except Exception as e:
+        print(f"Error converting id to ObjectId: {e}")
         return jsonify({"error": "Invalid ID format"}), 400
 
     maze = mazes_collection.find_one({"_id": obj_id})
