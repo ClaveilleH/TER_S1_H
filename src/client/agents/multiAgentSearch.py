@@ -1,4 +1,4 @@
-from .baseGhost import *
+from .baseAgent import *
 import random
 
 def manhattanDistance(x1, y1, x2, y2):

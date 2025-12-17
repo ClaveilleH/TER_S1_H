@@ -93,7 +93,8 @@ def get_neighbors(maze: dict,cell: tuple) -> list:
     height=maze["height"]
     closedSpaces=maze["closedSpaces"]
     ghosthouse=maze["ghostHouse"]
-    inaccessible=[c for zone in closedSpaces for c in zone]+ghosthouse #ensemble des cellules innacessibles 
+    couloirCells=maze["couloir"]
+    inaccessible=[c for zone in closedSpaces for c in zone]+ghosthouse+couloirCells #ensemble des cellules innacessibles 
     x,y = cell
     neighbors = [(x+1, y), (x-1, y), (x, y+1), (x, y-1)] #voisins de cell
     valid_neighbors= [(nx,ny) for (nx,ny) in neighbors if 0 <= nx < width and 0 <= ny < height ] #voisins de cell dans la grille
@@ -101,7 +102,7 @@ def get_neighbors(maze: dict,cell: tuple) -> list:
     return accesibles_neighbors
 
 
-def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, top_y: int, is_ghost_house=0) -> None:
+def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, top_y: int, impair:int, is_ghost_house:int=0) -> None:
     """
     Ajouter un circuit fermé au labyrinthe .
     Modifications : le dictionnaire est modifié en place.
@@ -129,17 +130,24 @@ def add_closed_area(maze: dict, width_area: int, height_area: int, left_x: int, 
     
     # on gere les portes d'entrée/sortie de la ghost house
     if is_ghost_house:
+        print("Adding ghost house doors...")
         # link_cells(maze["adjList"],current_cell,neighbor)    
 
-        maze["ghostHouse"]=closedSpace
-        maze["ghostDoors"].append(((left_x + 1,top_y),(left_x + 1 , top_y-1))) 
+        maze["ghostHouse"] = closedSpace
+
+        for i in range(width_area -1 - (1-impair)):
+            maze["ghostDoors"].append(((left_x + 1 + i,top_y),(left_x + 1 + i , top_y-1))) 
+        #maze["ghostDoors"].append(((left_x + 1,top_y),(left_x + 1 , top_y-1))) 
+        #print((left_x + 1,top_y),(left_x + 1 , top_y-1))
+       
+        
         # print("ghost door added at :",(left_x + 1,top_y),(left_x + 1 , top_y-1))
         # link_cells(maze["adjList"], (left_x + 1,top_y),(left_x + 1 , top_y-1))    
     else:
         maze["closedSpaces"].append(closedSpace)
 
          
-def create_closed_area(maze: dict,house_width: int,house_height : int,zone_width: int,zone_height: int,alignement:str, num:int):
+def create_closed_area(maze: dict,house_width: int,house_height : int,zone_width: int,zone_height: int,alignement:str, num:int, impair:int) -> None:
     """
     Ajouter des zones fermees alignées  au labyrinthes .
     Modifications : le dictionnaire est modifié en place.
@@ -171,7 +179,7 @@ def create_closed_area(maze: dict,house_width: int,house_height : int,zone_width
         y = random.choice([i for i in range(2,midy-(house_height//2)-2)]+[j for j in range(midy+(house_height//2)+2,height-zone_height-2)])
         for i in range(num):
             x = spacing + i * (zone_width + spacing)
-            add_closed_area(maze, zone_width, zone_height, x, y)
+            add_closed_area(maze, zone_width, zone_height, x, y, impair)
     else:  # vertical
         max_zone_height = (height - (num + 1) * margin) // num
         max_zone_width=width-house_width//2 - (margin*2)
@@ -184,10 +192,10 @@ def create_closed_area(maze: dict,house_width: int,house_height : int,zone_width
         x = random.choice([i for i in range(2,width-(house_width//2+1)-zone_width-2)])
         for i in range(num):
             y = spacing + i * (zone_height + spacing)
-            add_closed_area(maze, zone_width, zone_height, x, y)
+            add_closed_area(maze, zone_width, zone_height, x, y, impair)
 
             
-def create_ghost_house(maze: dict, house_width: int , house_height: int ) -> None:
+def create_ghost_house(maze: dict, house_width: int , house_height: int, impair:int ) -> None:
     """
     Ajouter la maison des fantômes au labyrinthe en modifiant la liste d'adjacence.
     Modifications : le dictionnaire est modifié en place.
@@ -196,18 +204,12 @@ def create_ghost_house(maze: dict, house_width: int , house_height: int ) -> Non
     :house_width: largeur de la ghostHouse
     :house_height: hauteur de la ghostHouse
     """
-    width= maze["width"]
-    height= maze["height"]
-    if width%2==0:
-        impair = 0
-    else : 
-        impair = 1 
-    left_x = width - house_width//2 - impair
-    top_y =  height// 2 - house_height // 2
-    add_closed_area(maze , house_width//2+impair,house_height, left_x, top_y,1)
+    left_x = maze["width"] - house_width//2 -1
+    top_y =  maze["height"] // 2 - house_height // 2
+    add_closed_area(maze , house_width//2+1,house_height, left_x, top_y,impair, is_ghost_house=1)
 
 
-def init_maze(width: int, height: int,house_width: int, house_height: int,zone_width: int,zone_height: int,alignement: str,nb_zone: int) -> dict:
+def init_maze(width: int, height: int,house_width: int, house_height: int,zone_width: int,zone_height: int,alignement: str,nb_zone: int, impair: int) -> dict:
     """
     Initialise un labyrinthe vide avec des murs partout.
     ----------
@@ -229,17 +231,13 @@ def init_maze(width: int, height: int,house_width: int, house_height: int,zone_w
         "ghostHouse": [],
         "ghostDoors": [],
         "Grade": None,
-        "houseHeight": house_height,
-        "houseWidth":house_width,
-        "zoneEight":zone_height,
-        "zoneWidth":zone_width,
-        "alignement": alignement,
-        "nbZone":nb_zone
-        
+        "couloir": [(0, height // 2), (1, height // 2)],
+        "wrapCell1": (0, height // 2),
+        "wragitpCell2": None
     }
     maze["adjList"] = listeAdjacence(height, width)
-    create_closed_area(maze,house_width,house_height,zone_width,zone_height,alignement, nb_zone)
-    create_ghost_house(maze,house_width,house_height)
+    create_closed_area(maze,house_width,house_height,zone_width,zone_height,alignement, nb_zone, impair)
+    create_ghost_house(maze,house_width,house_height, impair)
     return maze
 
 
@@ -275,7 +273,7 @@ def random_choice(cell: tuple, cell_precedente: tuple, liste: list) -> tuple:
     return random.choices(liste, weights=weights)[0]
 
 
-def create_maze(width: int, height: int,house_width, house_height,zone_width,zone_height,alignement,nb_zone) -> dict:
+def create_maze(width: int, height: int,house_width, house_height,zone_width,zone_height,alignement,nb_zone, impair) -> dict:
     """
     Génère un labyrinthe parfait (sans boucles ni impasses) en utilisant l'algorithme de backtracking dans une grille qui contient des zones inaccessibles.
     ----------
@@ -289,9 +287,10 @@ def create_maze(width: int, height: int,house_width, house_height,zone_width,zon
     :nb_zone: nbde zones fermées
     :return: dictionnaire représentant le labyrinthe
     """
-    res = init_maze(width,height,house_width, house_height,zone_width,zone_height,alignement,nb_zone)
+    res = init_maze(width,height,house_width, house_height,zone_width,zone_height,alignement,nb_zone, impair)
     stack = [(0, 0)]
-    visited = {(0, 0)}
+    visited = {(0, 0),              #point de depart de l'algo
+               (0, height // 2), (1, height // 2)}    # cellule du couloir de tp
     cell_precedente = (0,0)
     while stack:
         current_cell= stack[-1]  
@@ -342,6 +341,8 @@ def create_no_dead_ends_maze(maze: dict) -> None:
     """
     dead_ends = [cell for cell, liste_adj in (maze["adjList"]).items() if  is_dead_end(liste_adj)] # cellules sans issues
     for cell in dead_ends: # on casse un mur au hasard
+        if cell in maze["couloir"]:
+            continue
         remove_dead_end(maze, cell)
         
   
@@ -440,11 +441,10 @@ def miroir(mazeDict: dict, fullWidth: int, impair: bool) -> dict:
     miroir_list_de_list(mazeDict["closedSpaces"],impair,width)
     miroir_list(mazeDict["ghostHouse"],impair,width)
     miroir_list_de_list(mazeDict["ghostDoors"],impair,width)
+    miroir_list(mazeDict["couloir"],impair,width)
     mazeDict["adjList"] = maze
     mazeDict["width"] = fullWidth
-    if not impair:
-            cut_midlle_wall(mazeDict)
-
+    mazeDict["wrapCell2"] = (fullWidth -1, mazeDict["height"] // 2)
    
 
 def create_parameters_by_default(tailleX,tailleY,house_width=None,house_height=None,zone_width=None,zone_height=None,alignement="horizontal",nb_zones=None):
@@ -453,13 +453,13 @@ def create_parameters_by_default(tailleX,tailleY,house_width=None,house_height=N
         house_height = 1
 
     # Largeur de la ghost house
-    if house_width is None:
+    if house_width is None :
         if tailleX >= 10 and tailleX % 2 == 0:
             house_width = 4
         elif tailleX >= 9 and tailleX % 2 == 1:
             house_width = 3
         else:
-            house_width = 2
+            house_width = 4
 
     # Nombre de zones
     if nb_zones is None:
@@ -509,7 +509,7 @@ def casse(maze: dict) -> None:
     # nb_a_casser = le 
     for _ in range(nb_a_casser):
         cell = random.choice(list(maze["adjList"].keys()))
-        if cell in maze["ghostHouse"]:
+        if cell in maze["ghostHouse"] or cell in maze["couloir"]:
             continue
         if cell in [c for zone in maze["closedSpaces"] for c in zone]:
             continue
@@ -537,16 +537,20 @@ def create_pacman_maze(tailleX=31, tailleY=28,house_width=None,house_height=None
     :nb_zone: nbde zones fermées
     :return: dictionnaire représentant le labyrinthe
     """    
-    tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone = create_parameters_by_default(tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone)
-    impair = 0
-    if ( tailleX % 2 == 1 ) :
-        impair = 1
-        taillex_demi=tailleX//2+1
-    else:
-        impair=0
-        taillex_demi = tailleX//2 
-    maze = create_maze(taillex_demi, tailleY,house_width, house_height,zone_width,zone_height,alignement,nb_zone//2)
+    impair = tailleX % 2
+
+    tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone = create_parameters_by_default(
+        tailleX, tailleY,house_width,house_height,zone_width,zone_height,alignement,nb_zone)
+    
+    taillex_demi = tailleX//2 +1
+    maze = create_maze(taillex_demi, tailleY, house_width,
+                        house_height,zone_width,zone_height,
+                        alignement,nb_zone//2, impair)
     create_no_dead_ends_maze(maze)
+    link_cells(maze["adjList"], maze["couloir"][0], maze["couloir"][1])  # on relie les deux cellules du couloir de tp
+    link_cells(maze["adjList"], maze["couloir"][1], (maze["couloir"][1][0]+1, maze["couloir"][1][1]))  # on relie la cellule du couloir de tp au reste du labyrinthe
+
+
     casse(maze)
     miroir(maze, tailleX, impair)
     check_maze(maze, tailleX, tailleY)
