@@ -1,4 +1,4 @@
-from .utils import distanceScores, manhattanDistance, distancePath, bfs, dijkstra,manatthan,no_pacman_pos,a_star_next_move
+from .utils import distanceScores, manhattanDistance, distancePath, bfs, dijkstra,manatthan,no_pacman_pos,a_star_next_move,a_star
 import random
 
 class BaseAgent:
@@ -144,22 +144,22 @@ class PinkyAgent(BaseAgent): #rose
 class PacmanAgent(BaseAgent): #pacman
     def __init__(self, index):
         super().__init__(0, maximize=False)
-    
+        self.current_dir="DOWN"
+
     #sucharge
     def chooseMove(self, state, legal, vie):
         pac_pos = state.pacman_pos 
         maze_adjlist = state.maze_adjlist
         ghosts_pos = state.ghost_positions
-       
-        if vie :
+        target = None
+        if vie : # si pacman powered objectif = manager fantomes
             min=float("inf")
             for ghost_pos in ghosts_pos :
-                dist = manhattanDistance(pac_pos[0],pac_pos[1], ghost_pos[0],ghost_pos[1])
-                if dist < min :
+                dist , path = a_star(maze_adjlist,pac_pos, ghost_pos,manhattanDistance)
+                if dist < min  and not[ghost for ghost in ghosts_pos if ghosts_pos in path] :
                     min = dist
                     target = ghost_pos
-        else :
-            max=-float("inf")
+        else : 
             X = state.tailleX
             Y = state.tailleY
             lefttop = (0, 0)
@@ -167,13 +167,70 @@ class PacmanAgent(BaseAgent): #pacman
             leftbottom = (X-1, 0)
             rightbottom= (X-1, Y-1)
             corners = [lefttop, righttop, leftbottom, rightbottom]
-            min=float("inf")
-            for corner in corners :
-                dist = manhattanDistance(pac_pos[0],pac_pos[1], corner[0],corner[1])
-                if dist < min :
-                    min=dist
+            distmin=float("inf")
+            for corner in corners : # si pas loin powerpellet et chemin safe objectif= manger powerpellets
+                dist,path  = a_star(maze_adjlist,pac_pos, corner,manhattanDistance)
+                if dist < distmin and  not[ghost for ghost in ghosts_pos if ghosts_pos in path]:
                     if pac_pos != corner :
+                        distmin=dist
                         target = corner
+                        
+            if not target : 
+                danger= None
+                dist_danger=float("inf")
+                for ghost_pos in ghosts_pos:
+                    dist = manhattanDistance(pac_pos[0],pac_pos[1],ghost_pos[0],ghost_pos[1])
+                    if dist<5: # si fantome dans les parrages objectif = fuire 
+                        if dist <dist_danger:
+                            dist_danger=dist
+                            danger = ghost_pos
+                if danger:
+                    move_danger= a_star_next_move(maze_adjlist,pac_pos,danger,manhattanDistance)
+                    if len(legal)<2:
+                        print("erreur:impasse en ", pac_pos)
+                        return self.current_dir
+                    if move_danger=="UP"  :
+                        if  "DOWN"in legal:
+                            move="DOWN"
+                        else:
+                            
+                            if "UP" in legal :
+                                legal=legal.remove("UP")
+                            move = random.choice(legal)
+                                
+                                
+                    elif move_danger=="DOWN":
+                        if "UP" in legal:
+                            move="UP"
+                        else:
+                            if "DOWN" in legal :
+                                legal = legal.remove("DOWN")
+                            move= random.choice(legal)
+                            
+                    elif move_danger =="RIGHT" :
+                        
+                        if "LEFT" in legal:
+                            move="LEFT"
+                        else:
+                            if "RIGHT" in legal:
+                                legal=legal.remove("RIGHT")
+                            move= random.choice(legal)
+                    else:
+                        if "RIGHT" in legal :
+                            move= "RIGHT"
+                        else:
+                            if "LEFT"in legal :
+                                legal = legal.remove("LEFT")
+                            move= random.choice(legal)
+                    return move 
+                else: #si pas de danger objectif= manger pellets (parcourir un max le labyrinthe )
+                    
+                    if self.current_dir in legal:
+                            return self.current_dir
+                    else:
+                        return      random.choice(legal)
+
+
 
             
 

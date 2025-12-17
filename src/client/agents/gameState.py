@@ -33,9 +33,9 @@ class GameState:
             print("[ERREUR] agent_index n’est pas un int :", agent_index)
             return []
 
-        if agent_index == 0:
+        """if agent_index == 0:
             print("Pacman → pas d'actions gérées")
-            return []
+            return []"""
 
         ghost_idx = agent_index - 1
         if ghost_idx >= len(self.ghost_positions):

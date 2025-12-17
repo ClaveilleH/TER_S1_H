@@ -679,10 +679,16 @@ class Player(Entity):
         margin = WALL_WIDTH  # pixels of tolerance
        
         if self.game.player_ai:
-            
+            cell_rect = self.game.get_cell_rect(player_pos[0], player_pos[1])
             state = self.game.get_game_state()
             self.agent = PacmanAgent(self)
-            target=None
+            if  cell_rect.contains(self.rect):
+                action = self.agent.getAction(state, self.powerPellet)
+                if action:
+                    self.direction = action.lower()
+
+                        
+                        
             """
             if self.powerPellet:
 
@@ -728,13 +734,7 @@ class Player(Entity):
             else    :
                 self.direction="right"
             """
-            if self.powerPellet:
-                action = self.agent.getAction(state,True)
-            else :
-                action = self.agent.getAction(state,False)
-            if action is None :
-                action = "right"
-            self.direction = action.lower()
+            
 
         # Déplacement horizontal : forcer l'alignement vertical au centre
         if self.direction == "right":
