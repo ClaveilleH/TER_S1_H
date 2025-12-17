@@ -56,7 +56,7 @@ def test_remove_dead_end():
     print("test_remove_dead_end passed")
 
 def test_create_no_dead_ends_maze():
-    maze = create_maze(4, 4, house_height=0, house_width=0, zone_height=0, zone_width=0, nb_zone=0, impair=0, alignement='horizontal')
+    maze = create_maze(5, 15, house_height=2, house_width=1, zone_height=0, zone_width=0, nb_zone=0, impair=0, alignement='horizontal')
     create_no_dead_ends_maze(maze)
     for cell, neighbors in maze["adjList"].items():
         assert len(neighbors) != 1  # No dead ends
