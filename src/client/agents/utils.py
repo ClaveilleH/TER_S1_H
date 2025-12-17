@@ -164,3 +164,17 @@ def dijkstra(graph, start, end):
         node = prev[node]
     path.reverse()
     return dist[end], path
+
+def heuristiquePowerPellets(graph, pac_pos, X, Y) :
+    powerpellets_cells=[]
+    lefttop = (0, 0)
+    righttop= (0, Y-1)
+    leftbottom = (X-1, 0)
+    rightbottom= (X-1, Y-1)
+    corners = [lefttop, righttop, leftbottom, rightbottom]
+    min=float("inf")
+    for corner in corners :
+        dist = manhattanDistance(pac_pos[0],pac_pos[1], corner[0],corner[1])
+        if dist < min :
+            min=dist
+            target = corner

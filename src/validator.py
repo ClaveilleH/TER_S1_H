@@ -65,7 +65,8 @@ def check_impasse(maze):
     """
     closedSpaces=maze["closedSpaces"]
     ghosthouse=maze["ghostHouse"]
-    inaccessible=[c for zone in closedSpaces for c in zone]+ghosthouse #ensemble des cellules innacessibles 
+    couloir=maze["couloir"]
+    inaccessible=[c for zone in closedSpaces for c in zone]+ghosthouse+couloir #ensemble des cellules innacessibles 
     for (x, y), voisins in maze["adjList"].items():
         if len(voisins)==1 and not (x,y) in inaccessible:
             print(f"Erreur: impasse au niveau de la cellule ({x}, {y}).")

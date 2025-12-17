@@ -1,7 +1,7 @@
 from .utils import distanceScores, manhattanDistance, distancePath, bfs, dijkstra,manatthan,no_pacman_pos,a_star_next_move
 import random
 
-class BaseGhost:
+class BaseAgent:
     directions = {
         "UP": (0, -1),
         "DOWN": (0, 1),
@@ -41,7 +41,7 @@ class BaseGhost:
         return self.chooseMove(state, legal, home)
 
 
-class BlinkyAgent(BaseGhost): #rouge
+class BlinkyAgent(BaseAgent): #rouge
         # ”chaser” : poursuit directement Pac-Man
         # chasser Pac-Man → minimiser la distance 
         def __init__(self, index):
@@ -63,7 +63,7 @@ class BlinkyAgent(BaseGhost): #rouge
                 return legal[0]
 
 
-class InkyAgent(BaseGhost): #cyan
+class InkyAgent(BaseAgent): #cyan
      # plus imprévisible, dépend de Blinky + (Pinky?) Pac-Man
     def __init__(self, index):
         super().__init__(index, maximize=False)
@@ -88,7 +88,7 @@ class InkyAgent(BaseGhost): #cyan
             self.current_dir=move
             return move
     
-class ClydeAgent(BaseGhost): #orange
+class ClydeAgent(BaseAgent): #orange
      # alterne entre poursuite et fuite
     def __init__(self, index):
         super().__init__(index, maximize=True)
@@ -112,7 +112,7 @@ class ClydeAgent(BaseGhost): #orange
             return super().chooseMove(state, legal, False)
 
 
-class PinkyAgent(BaseGhost): #rose
+class PinkyAgent(BaseAgent): #rose
     #”ambusher” : tente de se placer devant Pac-Man
     def __init__(self, index):
         super().__init__(index, maximize=False)
@@ -141,7 +141,49 @@ class PinkyAgent(BaseGhost): #rose
             return super().chooseMove(state, legal, False)
 
         
+class PacmanAgent(BaseAgent): #pacman
+    def __init__(self, index):
+        super().__init__(0, maximize=False)
     
+    #sucharge
+    def chooseMove(self, state, legal, vie):
+        pac_pos = state.pacman_pos 
+        maze_adjlist = state.maze_adjlist
+        ghosts_pos = state.ghost_positions
+       
+        if vie :
+            min=float("inf")
+            for ghost_pos in ghosts_pos :
+                dist = manhattanDistance(pac_pos[0],pac_pos[1], ghost_pos[0],ghost_pos[1])
+                if dist < min :
+                    min = dist
+                    target = ghost_pos
+        else :
+            max=-float("inf")
+            X = state.tailleX
+            Y = state.tailleY
+            lefttop = (0, 0)
+            righttop= (0, Y-1)
+            leftbottom = (X-1, 0)
+            rightbottom= (X-1, Y-1)
+            corners = [lefttop, righttop, leftbottom, rightbottom]
+            min=float("inf")
+            for corner in corners :
+                dist = manhattanDistance(pac_pos[0],pac_pos[1], corner[0],corner[1])
+                if dist < min :
+                    min=dist
+                    if pac_pos != corner :
+                        target = corner
+
+            
+
+        move = a_star_next_move(maze_adjlist, pac_pos, target, manhattanDistance)
+
+        print(move)
+        return move 
+
+        
+   
 
 
 
