@@ -677,7 +677,7 @@ class Player(Entity):
                     self.direction = "down"
 
         margin = WALL_WIDTH  # pixels of tolerance
-        
+       
         if self.game.player_ai:
             
             state = self.game.get_game_state()
@@ -833,6 +833,8 @@ class Player(Entity):
                     #self.game.score+=10
                     #self.game.score.add(10)
                     #print(self.game.score)
+        if    cell.matrix.nb_pellets ==0:
+                  self.win()
 
     def enregistrer(self, dt) :
         self.elapsed_time += dt
