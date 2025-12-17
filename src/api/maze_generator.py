@@ -174,7 +174,7 @@ def create_closed_area(maze: dict,house_width: int,house_height : int,zone_width
         midy=height//2
         y = random.choice([i for i in range(2,midy-(house_height//2)-2)]+[j for j in range(midy+(house_height//2)+2,height-zone_height-2)])
         for i in range(num):
-            x = spacing + i * (zone_width + spacing)
+            x = max(spacing + i * (zone_width + spacing),3) 
             add_closed_area(maze, zone_width, zone_height, x, y, impair)
     else:  # vertical
         print("vertical")
@@ -186,7 +186,7 @@ def create_closed_area(maze: dict,house_width: int,house_height : int,zone_width
         space = height - total_zones_height
         spacing = space // (num + 1)
         assert (spacing >= margin),"erreur : pas asser d'espace entre chaque zone "
-        x = random.choice([i for i in range(2,width-(house_width//2+1)-zone_width-2)])
+        x = random.choice([i for i in range(3,width-(house_width//2+1)-zone_width-2)])
         for i in range(num):
             y = spacing + i * (zone_height + spacing)
             add_closed_area(maze, zone_width, zone_height, x, y, impair)
