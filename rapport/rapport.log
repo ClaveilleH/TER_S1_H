@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2025.11.7)  17 DEC 2025 11:37
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2025.11.7)  17 DEC 2025 12:05
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -973,7 +973,7 @@ s been generated with the most recent feature set (\pgfplotsset{compat=1.18}).
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-<assets/logo.png, id=67, 250.536pt x 105.7551pt>
+<assets/logo.png, id=75, 250.536pt x 105.7551pt>
 File: assets/logo.png Graphic file (type png)
 <use assets/logo.png>
 Package pdftex.def Info: assets/logo.png  used on input line 29.
@@ -1047,17 +1047,22 @@ Chapitre 3.
 
 ]
 Chapitre 4.
-<assets/affichage_turtle.png, id=109, 391.4625pt x 733.74126pt>
+<assets/affichage_turtle.png, id=119, 391.4625pt x 733.74126pt>
 File: assets/affichage_turtle.png Graphic file (type png)
 <use assets/affichage_turtle.png>
 Package pdftex.def Info: assets/affichage_turtle.png  used on input line 90.
 (pdftex.def)             Requested size: 91.04742pt x 170.64906pt.
-<assets/affichage_turtle_color.png, id=110, 391.4625pt x 733.74126pt>
+<assets/affichage_turtle_color.png, id=120, 391.4625pt x 733.74126pt>
 File: assets/affichage_turtle_color.png Graphic file (type png)
 <use assets/affichage_turtle_color.png>
 Package pdftex.def Info: assets/affichage_turtle_color.png  used on input line 
 97.
 (pdftex.def)             Requested size: 91.04742pt x 170.64906pt.
+<assets/affichage_pygame.png, id=121, 807.015pt x 605.26125pt>
+File: assets/affichage_pygame.png Graphic file (type png)
+<use assets/affichage_pygame.png>
+Package pdftex.def Info: assets/affichage_pygame.png  used on input line 113.
+(pdftex.def)             Requested size: 318.66948pt x 240.00114pt.
 [5
 
 
@@ -1065,15 +1070,21 @@ pdfTeX warning (ext4): destination with the same identifier (name{figure.4.1})
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.107 \chapter
-              {PARTIE Jade} <./assets/affichage_turtle.png> <./assets/affichage
-_turtle_color.png>]
+l.116 \end{figure}
+                   <./assets/affichage_turtle.png> <./assets/affichage_turtle_c
+olor.png>] [6
+pdfTeX warning (ext4): destination with the same identifier (name{figure.4.2}) 
+has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.132 \chapter
+              {PARTIE Jade} <./assets/affichage_pygame.png>] [7]
 Chapitre 5.
-[6
+[8
 
 ]
 Chapitre 6.
-[7
+[9
 
 ] (./rapport.aux)
  ***********
@@ -1081,23 +1092,23 @@ LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
 Package rerunfilecheck Info: File `rapport.out' has not changed.
-(rerunfilecheck)             Checksum: F844AF99A05EB0D13983F900FD5C5379;2603.
+(rerunfilecheck)             Checksum: 87C4470CCD3F85BAA7F3BA1E4AB9C3FE;2923.
  ) 
 Here is how much of TeX's memory you used:
- 35640 strings out of 476080
- 811685 string characters out of 5792744
- 1929975 words of memory out of 5000000
- 57068 multiletter control sequences out of 15000+600000
+ 35661 strings out of 476080
+ 812131 string characters out of 5792744
+ 1930975 words of memory out of 5000000
+ 57084 multiletter control sequences out of 15000+600000
  598206 words of font info for 63 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 129i,8n,129p,771b,609s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 129i,11n,129p,771b,609s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/ty
 pe1/public/lm/lmcsc10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr12.pfb></u
 sr/share/texmf/fonts/type1/public/lm/lmr17.pfb>
-Output written on rapport.pdf (8 pages, 139190 bytes).
+Output written on rapport.pdf (10 pages, 160429 bytes).
 PDF statistics:
- 157 PDF objects out of 1000 (max. 8388607)
- 131 compressed objects within 2 object streams
- 25 named destinations out of 1000 (max. 500000)
- 148 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 181 PDF objects out of 1000 (max. 8388607)
+ 150 compressed objects within 2 object streams
+ 30 named destinations out of 1000 (max. 500000)
+ 175 words of extra memory for PDF output out of 10000 (max. 10000000)
 

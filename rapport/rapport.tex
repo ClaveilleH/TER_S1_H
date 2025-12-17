@@ -109,10 +109,25 @@ Nous avons donc décidé de passer à Pygame, une bibliothèque plus performante
 Avec Pygame, nous avons pu non seulement améliorer les performances d'affichage, mais aussi ajouter des fonctionnalités interactives, comme la gestion des événements clavier pour regénérer un nouveau labyrinthe ou des entrées utilisateur pour modifier les paramètres du labyrinthe en temps réel.
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.5\textwidth]{assets/affichage_pygame.png}
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[trim=5 0 5 5,clip,width=0.7\textwidth]{assets/affichage_pygame.png}
     \caption{Affichage d'un labyrinthe avec Pygame}
     \label{fig:affichage_pygame}
 \end{figure}
+Nous pouvons voir sur la figure \ref{fig:affichage_pygame} que nous avons plusieurs boutons qui nous permettent d'interagir avec le labyrinthe affiché :
+\begin{itemize}
+    \item Le bouton \textbf{NEW} permet de générer un nouveau labyrinthe
+    \item Le bouton \textbf{COLOR} fait apparaître les couleurs selon le degré des cellules comme avec turtle
+    \item Le bouton \textbf{COLOR2} permet de mettre en couleur les différentes zones du labyrinthe séparées dans le dictionnaire
+    \item Le bouton \textbf{POS} affiche les coordonnées des cellules 
+    \item Les imputs boxes \textbf{X} et \textbf{Y} permettent de modifier la taille du labyrinthe généré
+    \item Le bouton \textbf{SAVE} permet de sauvegarder l'image du labyrinthe affiché dans un fichier json
+\end{itemize}
+Cet affichage interactif nous a grandement aidé à tester le générateur de labyrinthe et nous a servi durant la quasi-totalité du projet pour visualiser les labyrinthes générés et vérifier le bon fonctionnement des différentes fonctionnalités implémentées.
+\section{Rendu final}
+Pour la fin du projet, nous avons du implémenter un joueur ainsi que des entités mobiles dans le labyrinthe.
+Nous avons donc entierement refait l'affichage avec Pygame pour intégrer ces nouvelles fonctionnalités.
+Nous en avont profité pour améliorer l'interface utilisateur en ajoutant des menus et en changeant le design du labyrinthe afin qu'il respecte mieux le thème du pacman original.
 % ================================================================================================
 \chapter{PARTIE Jade}
 \entetegauche{FRELAT Jade}
