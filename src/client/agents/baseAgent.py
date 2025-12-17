@@ -17,6 +17,7 @@ class BaseAgent:
         self.maximize = maximize  # True = fuir, False = chasser
         self.distanceEval = distanceEval
         self.recent_positions = deque(maxlen=3)
+        self.visited_positions = set()
 
     def chooseMove(self, state, legal, home):
         # surcharge dans les sous-classes fantômes
@@ -28,7 +29,10 @@ class BaseAgent:
             "ghost_house": state.ghost_house,
             "legal": legal,
             "directions": self.directions,
-            "distanceEval": self.distanceEval
+            "distanceEval": self.distanceEval,
+            "powered" : state.powered,
+            "agentIndex" : self.index,
+            "recent_positions": self.recent_positions
         }
 
         ghost_pos = state.ghost_positions[self.index-1] 
@@ -37,6 +41,7 @@ class BaseAgent:
             home_pos = data["ghost_house"][0]
             move = manatthan(ghost_pos,home_pos)
             self.recent_positions.append(ghost_pos)
+            self.visited_positions.add(ghost_pos)
             return move
         
         else :
@@ -59,6 +64,8 @@ class BaseAgent:
             #print("Ghost", self.index, "best_actions:", best_actions, flush=True)
             # retourne une action aléatoire parmi les meilleures  
             self.recent_positions.append(ghost_pos)
+            self.visited_positions.add(ghost_pos)
+
             return random.choice(best_actions)
 
 
@@ -82,8 +89,11 @@ class BlinkyAgent(BaseAgent): #rouge
                 "ghost_house": state.ghost_house,
                 "legal": legal,
                 "directions": self.directions,
-                "distanceEval": self.distanceEval
-            
+                "distanceEval": self.distanceEval,
+                "powered" : state.powered,
+                "agentIndex" : self.index,
+                "recent_positions": self.recent_positions
+                
             }
 
             ghost_pos = state.ghost_positions[self.index-1]
@@ -106,6 +116,8 @@ class BlinkyAgent(BaseAgent): #rouge
                 
                 move = a_star_next_move(data["maze"],ghost_pos,pac_pos,manhattanDistance)
             self.recent_positions.append(ghost_pos)
+            self.visited_positions.add(ghost_pos)
+
             return move if move else random.choice(legal_no_back)
 
 
@@ -125,7 +137,10 @@ class InkyAgent(BaseAgent): #cyan
             "ghost_house": state.ghost_house,
             "legal": legal,
             "directions": self.directions,
-            "distanceEval": self.distanceEval
+            "distanceEval": self.distanceEval,
+            "powered" : state.powered,
+            "agentIndex" : self.index,
+            "recent_positions": self.recent_positions
         }
 
         ghost_pos = state.ghost_positions[self.index-1]
@@ -136,6 +151,8 @@ class InkyAgent(BaseAgent): #cyan
             home_pos = (x,y)
             move = manatthan(ghost_pos,home_pos)
             self.recent_positions.append(ghost_pos)
+            self.visited_positions.add(ghost_pos)
+
             return move    
 
         else :
@@ -155,6 +172,8 @@ class InkyAgent(BaseAgent): #cyan
             move = no_pacman_pos(self,ghost_pos, pac_pos,maze_adjlist,legal_no_back,self.current_dir)
             self.current_dir=move
             self.recent_positions.append(ghost_pos)
+            self.visited_positions.add(ghost_pos)
+
             return move
     
 
@@ -173,7 +192,10 @@ class ClydeAgent(BaseAgent): #orange
             "ghost_house": state.ghost_house,
             "legal": legal,
             "directions": self.directions,
-            "distanceEval": self.distanceEval
+            "distanceEval": self.distanceEval,
+            "powered" : state.powered,
+            "agentIndex" : self.index,
+            "recent_positions": self.recent_positions
         }
         ghost_pos = state.ghost_positions[self.index-1]
         
@@ -183,6 +205,8 @@ class ClydeAgent(BaseAgent): #orange
             home_pos = (x,y)
             move = manatthan(ghost_pos,home_pos)
             self.recent_positions.append(ghost_pos)
+            self.visited_positions.add(ghost_pos)
+
             return move
         
         else :
@@ -200,6 +224,8 @@ class ClydeAgent(BaseAgent): #orange
             dist = manhattanDistance(ghost_pos[0], ghost_pos[1], pac_pos[0], pac_pos[1])
             self.maximize = dist < 4  # fuit si trop proche, chasse sinon
             self.recent_positions.append(ghost_pos)
+            self.visited_positions.add(ghost_pos)
+
             return super().chooseMove(state, legal_no_back, False)
 
 
@@ -218,7 +244,10 @@ class PinkyAgent(BaseAgent): #rose
             "ghost_house": state.ghost_house,
             "legal": legal,
             "directions": self.directions,
-            "distanceEval": self.distanceEval
+            "distanceEval": self.distanceEval,
+            "powered" : state.powered,
+            "agentIndex" : self.index,
+            "recent_positions": self.recent_positions
         }
         avance = 4 #prévoit position pacman 4 coups dans le futur
         ghost_pos = state.ghost_positions[self.index-1]
@@ -231,6 +260,8 @@ class PinkyAgent(BaseAgent): #rose
                 return "UP"
             move = manatthan(ghost_pos,home_pos)
             self.recent_positions.append(ghost_pos)
+            self.visited_positions.add(ghost_pos)
+
             return move
         else :
             pac_pos = state.pacman_pos 
@@ -253,6 +284,8 @@ class PinkyAgent(BaseAgent): #rose
             #move = distancePath(ghost_pos, pac_pos_futur, legal, maze_adjlist, bfs)
             move = decisionMinMax(ghost_pos, pac_pos, 5, True, data)
             self.recent_positions.append(ghost_pos)
+            self.visited_positions.add(ghost_pos)
+
 
             return move
 
@@ -262,11 +295,25 @@ class PacmanAgent(BaseAgent):  # Pac-Man
     def __init__(self, index):
         super().__init__(0, maximize=False)
         self.current_dir = "DOWN"
-        self.visited_corner = []
+        self.visited_corners = []
         self.last_pos = None
-        self.recent_positions = deque(maxlen=3)  # mémorise les 3 dernières positions
+        self.recent_positions = deque(maxlen=5)  # mémorise les 3 dernières positions
 
     def chooseMove(self, state, legal, powered):
+        data = {
+            "maze": state.maze_adjlist,
+            "tailleX" : state.tailleX,
+            "tailleY" : state.tailleY,
+            "alive_phantoms" : state.alive_phantoms,
+            "ghost_house": state.ghost_house,
+            "legal": legal,
+            "directions": self.directions,
+            "distanceEval": self.distanceEval,
+            "powered" : state.powered,
+            "agentIndex" : self.index,
+            "recent_positions": self.recent_positions
+        }
+      
         pac_pos = state.pacman_pos
         maze_adjlist = state.maze_adjlist
         ghosts_pos = state.ghost_positions
@@ -300,6 +347,8 @@ class PacmanAgent(BaseAgent):  # Pac-Man
                 move = random.choice(legal_no_back)
             self.last_pos = pac_pos
             self.recent_positions.append(pac_pos)
+            self.visited_positions.add(pac_pos)
+
             self.current_dir = move
             return move
 
@@ -318,29 +367,44 @@ class PacmanAgent(BaseAgent):  # Pac-Man
 
             self.last_pos = pac_pos
             self.recent_positions.append(pac_pos)
+            self.visited_positions.add(pac_pos)
+
             self.current_dir = move
             return move
-
+        
         X, Y = state.tailleX, state.tailleY
         corners = [(0,0), (0,Y-1), (X-1,0), (X-1,Y-1)]
         min_dist = float("inf")
         for corner in corners:
-            if corner not in self.visited_corner:
+            if corner not in self.visited_corners:
                 dist = manhattanDistance(pac_pos[0], pac_pos[1], corner[0], corner[1])
                 if dist < min_dist:
                     min_dist = dist
-                    target = corner
+                    closest_corner = corner
                     
-        if target and pac_pos == target:
-            self.visited_corner.append(target)
-            print(self.visited_corner)
+        if closest_corner and min_dist <= 10:
+            target = closest_corner
+        
+        else:
+            neighbors = maze_adjlist.get(pac_pos, [])
+            unvisited = [pos for pos in neighbors if pos not in self.visited_positions]
+            if unvisited:
+                target = random.choice(unvisited)
+            else:
+                target = random.choice(neighbors)
+
 
         move = a_star_next_move(maze_adjlist, pac_pos, target, manhattanDistance) if target else random.choice(legal_no_back)
         if not move or move not in legal_no_back:
             move = random.choice(legal_no_back)
 
-        self.last_pos = pac_pos
+        if pac_pos in [(0,0), (0,Y-1), (X-1,0), (X-1,Y-1)] :
+            self.visited_corners.append(closest_corner)
+
+
         self.recent_positions.append(pac_pos)
+        self.visited_positions.add(pac_pos)
+
         self.current_dir = move
         return move
 

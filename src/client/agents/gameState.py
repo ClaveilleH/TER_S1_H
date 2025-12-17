@@ -1,5 +1,5 @@
 class GameState:
-    def __init__(self, pacman_pos=None, ghost_positions=None, maze_adjlist=None, score=None, ghost_house = None, tailleX = None, tailleY = None, alive_phantoms = None):
+    def __init__(self, pacman_pos=None, ghost_positions=None, maze_adjlist=None, score=None, ghost_house = None, tailleX = None, tailleY = None, alive_phantoms = None, powered = None):
         
         self.pacman_pos = pacman_pos or (0,0)
         self.ghost_positions = ghost_positions or []
@@ -9,6 +9,7 @@ class GameState:
         self.tailleX = tailleX or 0
         self.tailleY = tailleY or 0
         self.alive_phantoms = alive_phantoms
+        self.powered = powered
 
 
 
@@ -25,7 +26,8 @@ class GameState:
         tailleX = game.tailleX
         tailleY = game.tailleY
         alive_phantoms = [ghost.alive for ghost in game.entities if isinstance(ghost, Phantom)]
-        state = cls(pacman_pos, ghost_positions, maze_adjlist, score, ghost_house, tailleX, tailleY, alive_phantoms)
+        powered = game.player.powerPellet
+        state = cls(pacman_pos, ghost_positions, maze_adjlist, score, ghost_house, tailleX, tailleY, alive_phantoms, powered)
 
         return state
     

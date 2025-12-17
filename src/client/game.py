@@ -515,7 +515,7 @@ class Player(Entity):
         self.speed = 200  # pixels per second
         self.direction = "down"
         self.size=1
-        self.powerPellet = False
+        self.powerPellet = 0
         self.time_power_pellet = 0.0
         self.duree_power_pellet = 5
         self.color = (0, 255, 255)
@@ -1006,6 +1006,7 @@ class Game:
         maze_adj = self.maze.get("adjList", {})
         tailleX = self.tailleX 
         tailleY = self.tailleY 
+        powered = self.player.powerPellet
 
         return GameState(
             pacman_pos=pacman_cell,
@@ -1015,7 +1016,9 @@ class Game:
             ghost_house= ghost_house,
             tailleX = tailleX,
             tailleY = tailleY,
-            alive_phantoms = alive_phantoms
+            alive_phantoms = alive_phantoms,
+            powered = powered
+
         )
     
     def calculate_cell_size(self):

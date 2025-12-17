@@ -182,26 +182,55 @@ def dijkstra(graph, start, end):
     return dist[end], path
 
 def heuristiquePowerPellets(pac_pos, data) :
-    X = data["tailleX"]
-    Y = data["tailleY"]
-    powerpellets_cells=[]
-    lefttop = (0, 0)
-    righttop= (0, Y-1)
-    leftbottom = (X-1, 0)
-    rightbottom= (X-1, Y-1)
-    corners = [lefttop, righttop, leftbottom, rightbottom]
-    min=float("inf")
-    for corner in corners :
-        dist = manhattanDistance(pac_pos[0],pac_pos[1], corner[0],corner[1])
-        if dist < min :
-            min=dist
-            target = corner
+    corners = [(0,0), (0,data["tailleY"]-1), (data["tailleX"]-1,0), (data["tailleX"]-1,data["tailleY"]-1)]
+    unvisited_corners = [c for c in corners if c not in getattr(data, "visited_corners", [])]
+    if unvisited_corners:
+        min_corner_dist = min(manhattanDistance(pac_pos[0], pac_pos[1], c[0], c[1]) for c in unvisited_corners)
+        score_corners = (data["tailleX"] + data["tailleY"]) - min_corner_dist
+    else:
+        score_corners = 0
+    return score_corners
+
+def heuristic_manhattan(pos,opp_pos,isMax,data) :
+    dist = manhattanDistance(pos[0], pos[1], opp_pos[0], opp_pos[1])
+    if data["agentIndex"] == 0 and isMax:
+        if data["powered"]: 
+            score = -dist  
+        else:  
+            score = dist  
+        X, Y = data["tailleX"], data["tailleY"]
+    else: 
+        if data["powered"] :
+            score = dist
+        else :
+            score = -dist  
+    return score
+
+def heuristic_visited(pos,data):
+    visited = getattr(data, "visited_positions", set())
+    if pos not in visited:
+        score_unvisited = 5  # case non visitée
+    else:
+        score_unvisited = 0
+    return score_unvisited
+
+def recent_position (data, pos) :
+    recent_positions = getattr(data, "recent_positions", set())
+    if pos not in recent_positions:
+        score = 5  # bonus
+    else:
+        score = -2  # pénalité pour revenir
+    return score
 
 def heuristic_score(pos,opp_pos,isMax,data) :
-    
-    score = manhattanDistance(pos[0], pos[1],opp_pos[0],opp_pos[1])
-    
+    w_dist = 1.0
+    w_corners = 0.5
+    w_unvisited = 0.2
+    w_repeted = 0.3
+    score = heuristic_manhattan(pos,opp_pos,isMax,data) * w_dist  
+    + heuristiquePowerPellets(pos, data) + w_corners + heuristic_visited(pos,data) * w_unvisited + recent_position (data, pos) * w_repeted
     return score
+    
 
 
 def minMaxValue(pos, opp_pos, depth, isMax, data):
