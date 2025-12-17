@@ -70,6 +70,47 @@ class ToggleButton:
         text_surf = self.game.settings.FONT.render(text, True, (255,255,255))
         surface.blit(text_surf, text_surf.get_rect(center=self.rect.center))
 
+class SwitchButton:
+    """
+    Classe pour créer un switch glissant ON/OFF dans Pygame.
+    """
+    def __init__(self, main, x, y, w, h, text_on="ON", text_off="OFF", initial_state=False):
+        self.game = main
+        self.rect = pygame.Rect(x, y, w, h)
+        self.state = initial_state
+        self.color_on = (0, 180, 0)
+        self.color_off = (200, 200, 200)
+        self.knob_radius = h // 2 - 4  # rayon du bouton circulaire
+        # Position initiale du knob
+        self.knob_x = self.rect.right - self.knob_radius - 4 if self.state else self.rect.left + self.knob_radius + 4
+        self.knob_y = self.rect.centery
+
+    def handle_event(self, event):
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.rect.collidepoint(event.pos) :
+                self.state = not self.state
+                # mettre à jour la position du knob
+                if self.state:
+                    self.knob_x = self.rect.right - self.knob_radius - 4
+                else:
+                    self.knob_x = self.rect.left + self.knob_radius + 4
+        if not self.state :
+            self.knob_x = self.rect.left + self.knob_radius + 4
+
+    def draw(self, surface):
+        # Dessiner le fond du switch
+        color = self.color_on if self.state else self.color_off
+        pygame.draw.rect(surface, color, self.rect, border_radius=self.rect.height // 2)
+        pygame.draw.rect(surface, (0,0,0), self.rect, 2, border_radius=self.rect.height // 2)
+
+        # Dessiner le knob
+        pygame.draw.circle(surface, (255, 255, 255), (self.knob_x, self.knob_y), self.knob_radius)
+
+        # Dessiner le texte
+        text = "RECORD" if self.state else "RECORD"
+        text_surf = self.game.settings.FONT.render(text, True, (255,255,255))
+        surface.blit(text_surf, text_surf.get_rect(center=self.rect.center))
+
 
 # class InputBox:
 #     """
