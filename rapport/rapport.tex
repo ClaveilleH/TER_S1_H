@@ -1,12 +1,11 @@
 \documentclass{rapportClass} % Classe de document (rapport)
 
-
+% -- test 
 
 \title{Rapport de Projet}
 \author{Hugo CLAVEILLE, Fiona CUVILLIEZ, Jade FRELAT}
 % -- Master 1 Informatique
 \date{\today}
-
 
 
 
@@ -27,7 +26,7 @@
     
     \begin{center}
         % Logo en haut
-        \includegraphics[width=1\textwidth]{logo.png}\\[2cm]
+        \includegraphics[width=1\textwidth]{assets/logo.png}\\[2cm]
         
         % Titre
         {\Huge \textbf{Rapport de Projet}}\\[1cm]
@@ -58,48 +57,12 @@
 \chapter{Introduction}
 Dans le cadre de l'Unité d'Enseignement de Travaux d’Etudes et de Recherche du premier semestre de l'année 2025 - 2026,
 
-il nous a été demandé de réaliser un projet individuel
-visant à étudier et implémenter des méthodes de transmission optimisée de données.
-La transmission de tableaux d’entiers constitue un problème fondamental dans de nombreux systèmes
-informatiques et réseaux, en particulier pour les applications nécessitant un échange rapide et
-efficace de grandes quantités de données. Ce projet s’inscrit donc dans un contexte pratique où
-la performance et l’efficacité des transferts d’information sont essentielles.
-
-L’objectif est d’étudier différentes méthodes de compression de ces tableaux afin de réduire le nombre
-de bits transmis tout en conservant un accès direct à chaque élément. La méthode choisie, appelée Bit Packing,
-représente chaque entier avec le minimum de bits nécessaires, regroupé ensuite dans des entiers standards
-pour la transmission. Deux variantes seront explorées : une autorisant l’écriture d’un entier compressé sur
-deux entiers consécutifs, et une qui ne le permet pas. Le projet inclut également des benchmarks pour évaluer les gains de performance.
-
-La gestion des débordements (overflow) est un aspect crucial de ce projet. En effet, lorsque les entiers à compresser
-dépasse la capacité de bits allouée, il est nécessaire de mettre en place une stratégie efficace pour gérer ces cas.
-La méthode choisie consiste à utiliser des entiers supplémentaires pour stocker les valeurs qui ne peuvent pas être représentées
-dans le format compressé initial. Cette approche permet de maintenir l’intégrité des données tout en optimisant l’espace de stockage.
-
-
 
 
 
 
 % ======================================================================================================================
 \chapter{Présentation du problème et des objectifs}
-
-L’objectif principal du projet est de concevoir et comparer deux méthodes de compression
-de tableaux d’entiers en utilisant le principe du \textit{Bit Packing}.
-Chaque entier est représenté à l’aide du nombre minimal de bits nécessaire, puis compacté dans un tableau
-d’entiers 32 bits standard.
-
-Deux variantes ont été implémentées :
-\begin{itemize}
-    \item \textbf{Méthode 1} : un entier compressé peut être réparti sur deux entiers consécutifs.
-    \item \textbf{Méthode 2} : un entier compressé doit être contenu dans un seul entier.
-\end{itemize}
-
-\vspace{1em}
-Le but de ces deux approches est de déterminer laquelle offre le meilleur compromis entre
-temps de compression, temps de décompression et accessibilité directe à un élément donné.
-Des benchmarks automatisés ont été mis en place pour comparer ces deux méthodes sur des tailles
-de tableaux croissantes, distributions différentes ainsi que différents niveaux de compression (nombre de bits par entier).
 
 
 % ======================================================================================================================
@@ -113,16 +76,43 @@ de tableaux croissantes, distributions différentes ainsi que différents niveau
 \subsubsection{exemple de sous-sous-sous partie}
 
 % ================================================================================================
-\chapter{PARTIE Hugo}
+\chapter{Affichage}
 \entetegauche{CLAVEILLE Hugo}
-\section{Exemple de sous partie}
-\subsection{exemple de sous-sous partie}
-% texte généré pour tester la mise en page
-\lipsum[1-3]
-\section{Exemple de sous partie}
-\subsection{exemple de sous-sous partie}
-\subsubsection{exemple de sous-sous-sous partie}
+\section{Debut de l'affichage avec turtle}
+Au début du projet, en parallèle de l'implémentation de la première version du générateur de labyrinthe, nous avons commencé à travailler sur l'affichage du labyrinthe.
+Nous avons utilisé le module turtle de Python pour cela car, étant simple d'utilisation, il nous a permis de rapidement visualiser les labyrinthes générés afin de vérifier que le générateur fonctionnait correctement.
 
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.20\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/affichage_turtle.png}
+        % \caption{Affichage noir et blanc}
+    \end{minipage}
+    % \hfill
+    \hspace{2cm}
+    \begin{minipage}{0.20\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/affichage_turtle_color.png}
+        % \caption{Affichage en couleur}
+    \end{minipage}
+    \caption{Affichage d'un labyrinthe avec turtle}
+    \label{fig:affichage_turtle}
+\end{figure}
+
+Nous avons aussi implémenté une fonction de remplissage des cases du labyrinthe avec des couleurs différentes selon le degré de chaque cellule (nombre de murs autour de la cellule).
+Ca nous a permis de mieux visualiser la structure du labyrinthe et d'identifier rapidement les zones quand le labyrinthe était complexe.
+\section{Affichage avancé avec Pygame}
+Rapidement, nous avons rencontré les limites de l'affichage avec turtle, notamment en termes de performance, pour un labyrinthe de taille importante (plus de 10x10) l'affichage pouvait prendre plusieurs secondes.
+Nous avons donc décidé de passer à Pygame, une bibliothèque plus performante et plus flexible pour l'affichage graphique en Python.
+Avec Pygame, nous avons pu non seulement améliorer les performances d'affichage, mais aussi ajouter des fonctionnalités interactives, comme la gestion des événements clavier pour regénérer un nouveau labyrinthe ou des entrées utilisateur pour modifier les paramètres du labyrinthe en temps réel.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{assets/affichage_pygame.png}
+    \caption{Affichage d'un labyrinthe avec Pygame}
+    \label{fig:affichage_pygame}
+\end{figure}
 % ================================================================================================
 \chapter{PARTIE Jade}
 \entetegauche{FRELAT Jade}
@@ -137,32 +127,6 @@ de tableaux croissantes, distributions différentes ainsi que différents niveau
 
 % ================================================================================================
 \chapter{Conception et Implémentation}
-
-\section{Structure générale du projet}
-Le projet est structuré autour de trois composants principaux :
-\begin{itemize}
-    \item Les classes \texttt{Method1Compressor} et \texttt{Method2Compressor} implémentant les deux méthodes de compression ;
-    \item Un module de \textbf{benchmark} mesurant les performances pour différentes tailles de tableaux et valeurs de \texttt{maxbit} ;
-    \item Un générateur de données permettant de produire des listes d'entiers selon plusieurs distributions (aléatoire uniforme, croissante, bruitée).
-\end{itemize}
-
-\section{Méthodes de compression}
-Les deux classes \texttt{Method1Compressor} et \texttt{Method2Compressor} héritent d'une classe de base \texttt{CompressorBase},
-qui définit l'interface commune pour la compression et la décompression.
-Chaque classe implémente les méthodes \texttt{compress()}, \texttt{decompress()} et \texttt{get()} selon la logique spécifique à chaque méthode.
-
-Les deux méthodes utilisent des algorithmes différents pour gérer la répartition des bits et l'accès aux éléments compressés, que nous détaillerons ci-dessous.
-Nous traiterons plus tard de la gestion des débordements (overflow) lorsque les entiers à compresser dépassent la capacité allouée.
-Chaque entier compressé utilisant un nombre de bits inférieur ou égal à \texttt{maxbit} est annoté d'un préfixe 0 avant sa représentation binaire.
-Si l'entier dépasse cette capacité, il est annoté d'un préfixe 1 et stocké dans une structure dédiée aux débordements, decrite dans la section suivante.
-Dans les deux méthodes, la taille du tableau d'origine, le nombre de bits par entier (\texttt{maxbit}) et le nombre de bits utilisés pour chaque entier compressé en overflow sont stockés dans l'en-tête du tableau compressé pour faciliter la décompression.
-\subsection{Méthode 1 : Entiers scindables}
-Dans cette méthode, un entier compressé peut être réparti sur deux entiers consécutifs.
-Cela permet une utilisation plus efficace de l'espace lorsque les entiers à compresser ne s'alignent pas parfaitement avec les limites des entiers 32 bits.
-Par exemple, si chaque entier compressé utilise 10 bits, trois entiers compressés peuvent être stockés dans un entier 32 bits,
-et le quatrième sera scindé entre le premier et le deuxième entier suivant. (voir Figure 3.1)
-Cette approche maximise l'utilisation de chaque bit disponible, mais complique légèrement la logique d'accès aux éléments compressés.
-
 
 
 \end{document}
