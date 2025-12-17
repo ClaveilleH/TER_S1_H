@@ -36,6 +36,9 @@ def convert_maze_to_json(maze):
     dico["width"] = maze["width"]
     dico["height"] = maze["height"]
     dico["adjList"] = {}
+    dico["couloir"] = list(map(lambda v: list(v), maze["couloir"]))
+    dico["wrapCell1"] = list(maze["wrapCell1"])
+    dico["wrapCell2"] = list(maze["wrapCell2"])
     for (x, y), voisins in maze["adjList"].items():
         dico["adjList"][f"({x},{y})"] = list(map(lambda v: list(v), voisins))
     
