@@ -954,7 +954,7 @@ class Game:
         self.main.start_recording_request(maze_id, self.player.list_move)
         
 
-    def replay_partie(self, filename="mouvements.json"):
+    def replay_partie(self):
         # Charger la liste des mouvements depuis le fichier JSON
         # try:
         #     with open(filename, "r") as f:
@@ -1150,6 +1150,9 @@ class Game:
             self.player.replay_moves = event.result
             self.replay = True
             self.main.request_in_progress = False
+            self.player.elapsed_time = 0.0
+            # print("list move")
+            # print(self.player.list_move)
             
             
 
