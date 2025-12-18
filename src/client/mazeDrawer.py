@@ -41,6 +41,8 @@ class Cell:
 
         self.is_closed_space = (posX, posY) in [cell for sublist in closedSpaces for cell in sublist]
         self.is_wrap_cell = (posX, posY) == maze.get("wrapCell1", (-1, -1)) or (posX, posY) == maze.get("wrapCell2", (-1, -1))
+        self.is_wrap_cell1 = (posX, posY) == maze.get("wrapCell1", (-1, -1))
+        self.is_wrap_cell2 = (posX, posY) == maze.get("wrapCell2", (-1, -1))
         if self.is_closed_space:
             self.walls = {"top": False, "right": False, "bottom": False, "left": False}
             return
@@ -184,7 +186,11 @@ class Cell:
 
         if self.walls["top"]:
             from_pos = (rect.x + (CORNER_SPACING if self.inner_corners["top-left"] else 0), rect.y + SPACING)
+            if self.is_wrap_cell1:
+                from_pos = (rect.x + 3, rect.y + SPACING)    
             to_pos = (rect.x + rect.width - (CORNER_SPACING if self.inner_corners["top-right"] else 0), rect.y + SPACING)
+            if self.is_wrap_cell2:
+                to_pos = (rect.x + rect.width - 3, rect.y + SPACING)
             if self.btn_color.state :
                 pygame.draw.line(surface, INNER_LINE_COLOR, (from_pos[0], from_pos[1] - 1), (to_pos[0], to_pos[1] - 1), 4)
             pygame.draw.line(surface, LINE_COLOR, from_pos, to_pos, 2)
@@ -196,7 +202,11 @@ class Cell:
             pygame.draw.line(surface, LINE_COLOR, from_pos, to_pos, 2)
         if self.walls["bottom"]:
             from_pos = (rect.x + (CORNER_SPACING if self.inner_corners["bottom-left"] else 0), rect.y + rect.height - SPACING)
+            if self.is_wrap_cell1:
+                from_pos = (rect.x + 3, rect.y + rect.height - SPACING)
             to_pos = (rect.x + rect.width - (CORNER_SPACING if self.inner_corners["bottom-right"] else 0), rect.y + rect.height - SPACING)
+            if self.is_wrap_cell2:
+                to_pos = (rect.x + rect.width - 3, rect.y + rect.height - SPACING)
             if self.btn_color.state :
                 pygame.draw.line(surface, INNER_LINE_COLOR, (from_pos[0], from_pos[1] +1), (to_pos[0], to_pos[1] +1), 4)
             pygame.draw.line(surface, LINE_COLOR, from_pos, to_pos, 2)
@@ -456,9 +466,9 @@ class MazeDrawer:
 
         # dessine le contour de la grille
         # haut
-        pygame.draw.line(self.screen, INNER_LINE_COLOR,
-                         (self.grilleRect.x + CORNER_SPACING, self.grilleRect.y - SPACING + 1),
-                            (self.grilleRect.x + self.grilleRect.width - CORNER_SPACING, self.grilleRect.y - SPACING + 1), 4)
+        # pygame.draw.line(self.screen, INNER_LINE_COLOR,
+        #                  (self.grilleRect.x + CORNER_SPACING, self.grilleRect.y - SPACING + 1),
+        #                     (self.grilleRect.x + self.grilleRect.width - CORNER_SPACING, self.grilleRect.y - SPACING + 1), 4)
         pygame.draw.line(self.screen, LINE_COLOR,
                          (self.grilleRect.x + CORNER_SPACING, self.grilleRect.y - SPACING),
                             (self.grilleRect.x + self.grilleRect.width - CORNER_SPACING, self.grilleRect.y - SPACING), 2)
@@ -511,10 +521,22 @@ class MazeDrawer:
             x2 = cell2[0] * self.cell_size + self.grilleRect.x
             y2 = cell2[1] * self.cell_size + self.grilleRect.y
             pygame.draw.line(self.screen, BACKGROUND_COLOR,
-                             (x2 + self.cell_size + 3, y2),
-                             (x2 + self.cell_size + 3, y2 + self.cell_size), 2)
+                             (x2 + self.cell_size + 3, y2 - 2),
+                             (x2 + self.cell_size + 3, y2 + self.cell_size + 1), 2)
 
             # dessine les arrondis aux coins du couloir
-            draw_arc_between_points(self.screen, (200 , 0 , 0),
-                                    (x1 + CORNER_SPACING, y1 -3), 
-                                    (x1 - 3, y1 - 2),10, 2, clockwise=True)
+            draw_arc_between_points(self.screen, LINE_COLOR,
+                                    (x1 + 2, y1 + 4), 
+                                    (x1 - 2, y1 - 2),10, 2, clockwise=True)
+            
+            draw_arc_between_points(self.screen, LINE_COLOR,
+                                    (x1 + 2, y1 + self.cell_size - 3), 
+                                    (x1 - 2, y1 + self.cell_size + 2),10, 2, clockwise=False)
+            
+            draw_arc_between_points(self.screen, LINE_COLOR,
+                                    (x2 + self.cell_size + 4, y2 - 3), 
+                                    (x2 + self.cell_size - 3, y2 +4),10, 2, clockwise=True)
+
+            draw_arc_between_points(self.screen, LINE_COLOR,
+                                    (x2 + self.cell_size + 4, y2 + self.cell_size + 3), 
+                                    (x2 + self.cell_size -3, y2 + self.cell_size -3),10, 2, clockwise=False)

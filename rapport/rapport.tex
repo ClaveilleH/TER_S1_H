@@ -132,15 +132,38 @@ Nous en avont profité pour améliorer l'interface utilisateur en ajoutant des m
     \begin{minipage}{0.5\textwidth}
         \centering
         \includegraphics[width=\linewidth]{assets/affichage_menu1.png}
+        \vspace{-0.5cm}
         \caption{Menu Principal}
+        \label{fig:affichage_menu1}
     \end{minipage}
     % \hfill
     \begin{minipage}{0.5\textwidth}
         \centering
         \includegraphics[width=\linewidth]{assets/affichage_menu2.png}
+        \vspace{-0.5cm}
         \caption{Choix de labyrinthes}
+        \label{fig:affichage_choix_labyrinthes}
+    \end{minipage}
+    \begin{minipage}{0.5\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/affichage_final.png}
+        \vspace{-0.5cm}
+        \caption{Affichage final du jeu}
+        \label{fig:affichage_final}
+    \end{minipage}
+    \begin{minipage}{0.519\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/affichage_arrondi.png}
+        \vspace{-0.5cm}
+        \caption{Arrondis aux coins}
+        \label{fig:affichage_arrondi}
     \end{minipage}
 \end{figure}
+Afin d'améliorer l'esthétique du labyrinthe, nous avons implémenté des arrondis aux coins des cases du labyrinthe : voir figure \ref{fig:affichage_arrondi}.
+Pour cela, nous avons du modifier la methode d'affichage en passant par une matrice de cases qui chacune, à l'initialisation,
+calcule ses coins arrondis (vers l'extérieur ou l'intérieur) en fonction des murs présents autour de la case.
+
+
 % ================================================================================================
 \chapter{PARTIE Jade}
 \entetegauche{FRELAT Jade}

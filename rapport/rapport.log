@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2025.11.7)  18 DEC 2025 10:44
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2025.11.7)  18 DEC 2025 11:48
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1081,11 +1081,26 @@ Package pdftex.def Info: assets/affichage_menu1.png  used on input line 134.
 <assets/affichage_menu2.png, id=133, 1408.26125pt x 804.00375pt>
 File: assets/affichage_menu2.png Graphic file (type png)
 <use assets/affichage_menu2.png>
-Package pdftex.def Info: assets/affichage_menu2.png  used on input line 140.
+Package pdftex.def Info: assets/affichage_menu2.png  used on input line 142.
 (pdftex.def)             Requested size: 227.62206pt x 129.94365pt.
+<assets/affichage_final.png, id=134, 1407.2575pt x 803.0pt>
+File: assets/affichage_final.png Graphic file (type png)
+<use assets/affichage_final.png>
+Package pdftex.def Info: assets/affichage_final.png  used on input line 149.
+(pdftex.def)             Requested size: 227.62206pt x 129.87944pt.
+<assets/affichage_arrondi.png, id=135, 252.945pt x 139.52126pt>
+File: assets/affichage_arrondi.png Graphic file (type png)
+<use assets/affichage_arrondi.png>
+Package pdftex.def Info: assets/affichage_arrondi.png  used on input line 156.
+(pdftex.def)             Requested size: 236.2704pt x 130.3261pt.
 
-Overfull \hbox (2.61107pt too wide) in paragraph at lines 132--143
-[]$[]$ $[]$ 
+Overfull \hbox (2.61107pt too wide) in paragraph at lines 132--161
+[]$[]$ $[]$
+ []
+
+
+Overfull \hbox (11.25941pt too wide) in paragraph at lines 132--161
+[]$ $[]$ 
  []
 
 [6
@@ -1093,21 +1108,33 @@ pdfTeX warning (ext4): destination with the same identifier (name{figure.4.2})
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.143 \end{figure}
+l.161 \end{figure}
                    <./assets/affichage_pygame.png>] [7
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.3}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.145 \chapter
+l.168 \chapter
               {PARTIE Jade}
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.4}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.145 \chapter
+l.168 \chapter
+              {PARTIE Jade}
+pdfTeX warning (ext4): destination with the same identifier (name{figure.4.5}) 
+has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.168 \chapter
+              {PARTIE Jade}
+pdfTeX warning (ext4): destination with the same identifier (name{figure.4.6}) 
+has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.168 \chapter
               {PARTIE Jade} <./assets/affichage_menu1.png> <./assets/affichage_
-menu2.png>]
+menu2.png> <./assets/affichage_final.png> <./assets/affichage_arrondi.png>]
 Chapitre 5.
 [8
 
@@ -1124,20 +1151,20 @@ Package rerunfilecheck Info: File `rapport.out' has not changed.
 (rerunfilecheck)             Checksum: 87C4470CCD3F85BAA7F3BA1E4AB9C3FE;2923.
  ) 
 Here is how much of TeX's memory you used:
- 35677 strings out of 476080
- 812611 string characters out of 5792744
- 1931975 words of memory out of 5000000
- 57098 multiletter control sequences out of 15000+600000
+ 35697 strings out of 476080
+ 813203 string characters out of 5792744
+ 1932975 words of memory out of 5000000
+ 57116 multiletter control sequences out of 15000+600000
  598206 words of font info for 63 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
  129i,11n,129p,771b,609s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/ty
 pe1/public/lm/lmcsc10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr12.pfb></u
 sr/share/texmf/fonts/type1/public/lm/lmr17.pfb>
-Output written on rapport.pdf (10 pages, 223291 bytes).
+Output written on rapport.pdf (10 pages, 266756 bytes).
 PDF statistics:
- 188 PDF objects out of 1000 (max. 8388607)
- 153 compressed objects within 2 object streams
- 32 named destinations out of 1000 (max. 500000)
- 185 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 195 PDF objects out of 1000 (max. 8388607)
+ 156 compressed objects within 2 object streams
+ 34 named destinations out of 1000 (max. 500000)
+ 195 words of extra memory for PDF output out of 10000 (max. 10000000)
 
