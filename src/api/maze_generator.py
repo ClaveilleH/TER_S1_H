@@ -162,7 +162,7 @@ def create_closed_area(maze: dict,house_width: int,house_height : int,zone_width
     height = maze["height"]
     margin = 2  # Pour éviter d'être collé aux bords + eviter dead end 
     if alignement == "horizontal": 
-        print("horyzontale")
+        print("horizontale")
         max_zone_width = (width - (num + 1) * margin) // num # taille max pour garantir un espacement suffisant entre chaque zone et le contour 
         max_zone_height=( height-house_height)//2-(margin*2) #taille max pour garantir un espacement suffiant avezc la ghosthouse et le contour du maze
         assert 2<=zone_width and zone_width<=max_zone_width,"erreur: zone width"
@@ -174,7 +174,7 @@ def create_closed_area(maze: dict,house_width: int,house_height : int,zone_width
         midy=height//2
         y = random.choice([i for i in range(2,midy-(house_height//2)-2)]+[j for j in range(midy+(house_height//2)+2,height-zone_height-2)])
         for i in range(num):
-            x = spacing + i * (zone_width + spacing)
+            x = max(spacing + i * (zone_width + spacing),3) 
             add_closed_area(maze, zone_width, zone_height, x, y, impair)
     else:  # vertical
         print("vertical")
@@ -186,7 +186,12 @@ def create_closed_area(maze: dict,house_width: int,house_height : int,zone_width
         space = height - total_zones_height
         spacing = space // (num + 1)
         assert (spacing >= margin),"erreur : pas asser d'espace entre chaque zone "
+        # on print les parametres de choice 
+        print(f"range(3,{width-(house_width//2+1)-zone_width-2})")
+        print(f"width: {width}, house_width: {house_width}, zone_width: {zone_width}")
+        print(f"x range: {[i for i in range(3,width-(house_width//2+1)-zone_width-2)]}")
         x = random.choice([i for i in range(2,width-(house_width//2+1)-zone_width-2)])
+        x = x+1
         for i in range(num):
             y = spacing + i * (zone_height + spacing)
             add_closed_area(maze, zone_width, zone_height, x, y, impair)
@@ -432,10 +437,17 @@ def miroir(mazeDict: dict, fullWidth: int, impair: bool) -> dict:
     mazeDict["wrapCell2"] = (fullWidth -1, mazeDict["height"] // 2)
    
 
-def create_parameters_by_default(tailleX,tailleY,house_width=None,house_height=None,zone_width=None,zone_height=None,alignement="horizontal",nb_zones=None):
+def create_parameters_by_default(tailleX,tailleY,house_width=None,house_height=None,zone_width=None,zone_height=None,alignement=None,nb_zones=None):
     # Hauteur de la ghost house
     if  house_height is None:
         house_height = 1
+
+    # Alignement des zones
+    if alignement is None:
+        if tailleY >= 16:
+            alignement = random.choice(["horizontal", "vertical"])
+        else:
+            alignement = "horizontal"
 
     # Largeur de la ghost house
     if house_width is None :
@@ -490,7 +502,8 @@ def casse(maze: dict) -> None:
     """
     nb_cases = maze["width"] * maze["height"]
     nb_a_casser = nb_cases // 5
-    print("nvb a casser", nb_a_casser)
+    nb_a_casser = nb_cases // 8
+    print("nb a casser", nb_a_casser)
     # on casse nb_a_casser murs au hasard
     # nb_a_casser = le 
     for _ in range(nb_a_casser):
@@ -572,6 +585,6 @@ def afficher_maze(maze: dict) -> None:
 if __name__ == "__main__":
     tailleX = 31
     tailleY = 28
-    maze = create_pacman_maze(tailleX, tailleY)
+    maze = create_pacman_maze(tailleX, tailleY,alignement="vertical")
     # maze = create_pellets(maze)
     # afficher_maze(maze)

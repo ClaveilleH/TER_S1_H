@@ -1,7 +1,7 @@
 import requests
 import json
 URL = "https://pacmaze-S1-h.onrender.com/"
-# URL = "http://127.0.0.1:8080/"
+URL = "http://127.0.0.1:8080/"
 
 def convert_json_to_maze_dict(json_maze):
     maze = {"adjList": {}}

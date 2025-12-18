@@ -25,8 +25,8 @@ except Exception as e:
 
 print("Connected to MongoDB Atlas.")
 
-def _get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones) -> dict:
-    maze = maze_generator.create_pacman_maze(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
+def _get_lab(tailleX,tailleY,house_width, house_height, zone_width, zone_height, alignement,nb_zones) -> dict:
+    maze = maze_generator.create_pacman_maze(tailleX,tailleY, house_width, house_height, zone_width, zone_height, alignement,nb_zones)
     return maze
 
 def convert_maze_to_json(maze):
@@ -452,8 +452,10 @@ def rate(id):
         return jsonify({"error": "Rating must be an integer between 1 and 5"}), 400
 
     try:
+        id = str(id)
         obj_id = ObjectId(id)
-    except:
+    except Exception as e:
+        print(f"Error converting id to ObjectId: {e}")
         return jsonify({"error": "Invalid ID format"}), 400
 
     maze = mazes_collection.find_one({"_id": obj_id})

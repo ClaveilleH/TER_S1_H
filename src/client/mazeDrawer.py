@@ -497,7 +497,7 @@ class MazeDrawer:
                                 (self.grilleRect.x + CORNER_SPACING + 1, self.grilleRect.y + self.grilleRect.height + SPACING + 1),
                                 (self.grilleRect.x - SPACING + 1, self.grilleRect.y + self.grilleRect.height - CORNER_SPACING + 1), 10, 2, clockwise=True)
         
-        """if self.game.maze["wrapCell1"] is not None and self.game.maze["wrapCell2"] is not None:
+        if self.game.maze["wrapCell1"] is not None and self.game.maze["wrapCell2"] is not None:
             cell1 = self.game.maze["wrapCell1"]
             cell2 = self.game.maze["wrapCell2"]
             # dessine une ligne noire sur les bords gauche et droite
@@ -517,4 +517,4 @@ class MazeDrawer:
             # dessine les arrondis aux coins du couloir
             draw_arc_between_points(self.screen, (200 , 0 , 0),
                                     (x1 + CORNER_SPACING, y1 -3), 
-                                    (x1 - 3, y1 - 2),10, 2, clockwise=True)"""
+                                    (x1 - 3, y1 - 2),10, 2, clockwise=True)
