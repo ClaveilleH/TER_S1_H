@@ -399,7 +399,7 @@ class PacmanAgent(BaseAgent):  # Pac-Man
             move = random.choice(legal_no_back)
 
         if pac_pos in [(0,0), (0,Y-1), (X-1,0), (X-1,Y-1)] :
-            self.visited_corners.append(closest_corner)
+            self.visited_corners.append(pac_pos)
 
 
         self.recent_positions.append(pac_pos)
