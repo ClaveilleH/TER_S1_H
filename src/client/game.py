@@ -207,7 +207,7 @@ class Phantom(Entity):
         if color == "red":
             self.agent = BlinkyAgent(self)
             anim = [game.frames[56:58], game.frames[58:60], game.frames[60:62], game.frames[62:64]]
-            self.waiting_time = 1.0
+            self.waiting_time = 5.0
         elif color == "pink":
             self.agent = PinkyAgent(self)
             anim = [game.frames[70:72], game.frames[72:74], game.frames[74:76], game.frames[76:78]]
@@ -515,7 +515,7 @@ class Player(Entity):
         self.speed = 200  # pixels per second
         self.direction = "down"
         self.size=1
-        self.powerPellet = False
+        self.powerPellet = 0
         self.time_power_pellet = 0.0
         self.duree_power_pellet = 5
         self.color = (0, 255, 255)
@@ -852,7 +852,7 @@ class Player(Entity):
             self.list_move.append((self.direction,self.elapsed_time))
             self.last_move = self.direction
             #print(self.list_move)
-   
+
     
         
 
@@ -954,7 +954,7 @@ class Game:
         self.main.start_recording_request(maze_id, self.player.list_move)
         
 
-    def replay_partie(self, filename="mouvements.json"):
+    def replay_partie(self):
         # Charger la liste des mouvements depuis le fichier JSON
         # try:
         #     with open(filename, "r") as f:
@@ -966,7 +966,7 @@ class Game:
         #     print(f"Le fichier {filename} n'existe pas.")
         # except json.JSONDecodeError:
         #     print(f"Erreur : le fichier {filename} n'est pas un JSON valide.")
-        self.player.replay_moves = self.player.list_move
+        #self.player.replay_moves = self.player.list_move
         #print(self.player.replay_moves)
         self.player.elapsed_time = 0.0
         maze_id = self.maze.get("ident")
@@ -1006,6 +1006,7 @@ class Game:
         maze_adj = self.maze.get("adjList", {})
         tailleX = self.tailleX 
         tailleY = self.tailleY 
+        powered = self.player.powerPellet
 
         return GameState(
             pacman_pos=pacman_cell,
@@ -1015,7 +1016,9 @@ class Game:
             ghost_house= ghost_house,
             tailleX = tailleX,
             tailleY = tailleY,
-            alive_phantoms = alive_phantoms
+            alive_phantoms = alive_phantoms,
+            powered = powered
+
         )
     
     def calculate_cell_size(self):
@@ -1122,6 +1125,7 @@ class Game:
         if self.btn_record.state and not self.record:
             #print("début record")
             self.record = True
+            
 
         elif not self.btn_record.state and self.record:
             #print("fin record")
@@ -1134,9 +1138,9 @@ class Game:
         if event.type == pygame.MOUSEBUTTONDOWN:
             mouse_x, mouse_y = event.pos
             # vérifier si un fantôme a été cliqué
-            print("mouse clicked at", mouse_x, mouse_y)
+            #print("mouse clicked at", mouse_x, mouse_y)
             if self.player.spawned and self.player.rect.collidepoint(mouse_x, mouse_y):
-                print("Player clicked!")
+                #print("Player clicked!")
                 self.player.die()
                 return
     
@@ -1146,8 +1150,9 @@ class Game:
             self.player.replay_moves = event.result
             self.replay = True
             self.main.request_in_progress = False
-            print("list move")
-            print(self.player.list_move)
+            self.player.elapsed_time = 0.0
+            # print("list move")
+            # print(self.player.list_move)
             
             
 
@@ -1364,12 +1369,10 @@ class Main:
                 pass
     
     def start_replay_request(self, maze_id):
-        print("ici")
         if self.request_in_progress:
             print("Une requête est déjà en cours.")
             return
         self.request_in_progress = True
-        print("ok")
         # self.main.executor.submit(request_recorded_session, maze_id, list_move)
         self.executor.submit(self._replay_request_worker, maze_id)
 
@@ -1377,9 +1380,7 @@ class Main:
         try:
             result = request_replay_session(maze_id)
             print("Session de replay reçue avec succès :", result)
-            print(result)
             self.game.replay = True
-            print(self.game.replay)
             pygame.event.post(pygame.event.Event(MAZE_REPLAY_FETCH_DONE, {"result": result}))
         except Exception as e:
             print("Erreur lors de la récupération de la session de replay :", str(e))
@@ -1491,11 +1492,9 @@ if __name__ == "__main__":
     from src.api import maze_generator
     def temp_func(tailleX, tailleY, house_width=None, house_height=None):
         return maze_generator.create_pacman_maze(tailleX, tailleY, house_width, house_height)
-<<<<<<< HEAD
-    main = Main(temp_func, tailleX=19, tailleY=16).main_loop()
-=======
-    main = Main(temp_func, tailleX=19, tailleY=16, house_height=5, house_width=1).main_loop()
->>>>>>> dev
+        # return maze_generator.create_pacman_maze(tailleX, tailleY, house_width, house_height, alignement='vertical')
+    main = Main(temp_func, tailleX=19, tailleY=16, house_height=1, house_width=5).main_loop()
+    # main = Main(temp_func, tailleX=19, tailleY=16, house_height=5, house_width=1).main_loop()
     # main = Main(temp_func, tailleX=5, tailleY=7).main_loop()
     # import main
     # main.main()

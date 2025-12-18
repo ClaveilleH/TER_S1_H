@@ -25,8 +25,8 @@ except Exception as e:
 
 print("Connected to MongoDB Atlas.")
 
-def _get_lab(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones) -> dict:
-    maze = maze_generator.create_pacman_maze(tailleX,tailleY,house_height,house_width, zone_width, zone_height, alignement,nb_zones)
+def _get_lab(tailleX,tailleY,house_width, house_height, zone_width, zone_height, alignement,nb_zones) -> dict:
+    maze = maze_generator.create_pacman_maze(tailleX,tailleY, house_width, house_height, zone_width, zone_height, alignement,nb_zones)
     return maze
 
 def convert_maze_to_json(maze):
