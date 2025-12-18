@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2025.11.7)  17 DEC 2025 12:05
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2025.11.7)  18 DEC 2025 10:44
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1062,7 +1062,7 @@ Package pdftex.def Info: assets/affichage_turtle_color.png  used on input line
 File: assets/affichage_pygame.png Graphic file (type png)
 <use assets/affichage_pygame.png>
 Package pdftex.def Info: assets/affichage_pygame.png  used on input line 113.
-(pdftex.def)             Requested size: 318.66948pt x 240.00114pt.
+(pdftex.def)             Requested size: 250.38564pt x 188.57364pt.
 [5
 
 
@@ -1072,13 +1072,42 @@ has been already used, duplicate ignored
                                                   \__shipout_drop_firstpage_...
 l.116 \end{figure}
                    <./assets/affichage_turtle.png> <./assets/affichage_turtle_c
-olor.png>] [6
+olor.png>]
+<assets/affichage_menu1.png, id=132, 1408.26125pt x 804.00375pt>
+File: assets/affichage_menu1.png Graphic file (type png)
+<use assets/affichage_menu1.png>
+Package pdftex.def Info: assets/affichage_menu1.png  used on input line 134.
+(pdftex.def)             Requested size: 227.62206pt x 129.94365pt.
+<assets/affichage_menu2.png, id=133, 1408.26125pt x 804.00375pt>
+File: assets/affichage_menu2.png Graphic file (type png)
+<use assets/affichage_menu2.png>
+Package pdftex.def Info: assets/affichage_menu2.png  used on input line 140.
+(pdftex.def)             Requested size: 227.62206pt x 129.94365pt.
+
+Overfull \hbox (2.61107pt too wide) in paragraph at lines 132--143
+[]$[]$ $[]$ 
+ []
+
+[6
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.2}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.132 \chapter
-              {PARTIE Jade} <./assets/affichage_pygame.png>] [7]
+l.143 \end{figure}
+                   <./assets/affichage_pygame.png>] [7
+pdfTeX warning (ext4): destination with the same identifier (name{figure.4.3}) 
+has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.145 \chapter
+              {PARTIE Jade}
+pdfTeX warning (ext4): destination with the same identifier (name{figure.4.4}) 
+has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.145 \chapter
+              {PARTIE Jade} <./assets/affichage_menu1.png> <./assets/affichage_
+menu2.png>]
 Chapitre 5.
 [8
 
@@ -1095,20 +1124,20 @@ Package rerunfilecheck Info: File `rapport.out' has not changed.
 (rerunfilecheck)             Checksum: 87C4470CCD3F85BAA7F3BA1E4AB9C3FE;2923.
  ) 
 Here is how much of TeX's memory you used:
- 35661 strings out of 476080
- 812131 string characters out of 5792744
- 1930975 words of memory out of 5000000
- 57084 multiletter control sequences out of 15000+600000
+ 35677 strings out of 476080
+ 812611 string characters out of 5792744
+ 1931975 words of memory out of 5000000
+ 57098 multiletter control sequences out of 15000+600000
  598206 words of font info for 63 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
  129i,11n,129p,771b,609s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/ty
 pe1/public/lm/lmcsc10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr12.pfb></u
 sr/share/texmf/fonts/type1/public/lm/lmr17.pfb>
-Output written on rapport.pdf (10 pages, 160429 bytes).
+Output written on rapport.pdf (10 pages, 223291 bytes).
 PDF statistics:
- 181 PDF objects out of 1000 (max. 8388607)
- 150 compressed objects within 2 object streams
- 30 named destinations out of 1000 (max. 500000)
- 175 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 188 PDF objects out of 1000 (max. 8388607)
+ 153 compressed objects within 2 object streams
+ 32 named destinations out of 1000 (max. 500000)
+ 185 words of extra memory for PDF output out of 10000 (max. 10000000)
 
