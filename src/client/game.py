@@ -545,6 +545,8 @@ class Player(Entity):
         self.elapsed_time = 0.0  # secondes depuis le début du jeu
         self.time_since_last_choice = 0.0
         self.action_interval = 0.3
+        self.agent = PacmanAgent(self)
+
 
   
 
@@ -691,7 +693,6 @@ class Player(Entity):
         if self.game.player_ai:
             cell_rect = self.game.get_cell_rect(player_pos[0], player_pos[1])
             state = self.game.get_game_state()
-            self.agent = PacmanAgent(self)
             if  cell_rect.contains(self.rect):
                 action = self.agent.getAction(state, self.powerPellet)
                 if action:
