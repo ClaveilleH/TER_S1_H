@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2025.11.7)  19 DEC 2025 11:02
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2025.11.7)  19 DEC 2025 13:51
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -869,14 +869,6 @@ File: tikzlibraryfit.code.tex 2023-01-15 v3.1.10 (3.1.10)
 zlibrarycalc.code.tex
 File: tikzlibrarycalc.code.tex 2023-01-15 v3.1.10 (3.1.10)
 ))
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\\' on input line 5.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\\' on input line 5.
-
 (/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count363
@@ -884,7 +876,13 @@ File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
 )
 (./pres.aux
 
-LaTeX Warning: Label `fig:héritage' multiply defined.
+LaTeX Warning: Label `fig:avant_symétrie_paire ' multiply defined.
+
+
+LaTeX Warning: Label `fig:avant_symétrie_paire ' multiply defined.
+
+
+LaTeX Warning: Label `fig:dupliquer ' multiply defined.
 
 
 LaTeX Warning: Label `fig:héritage' multiply defined.
@@ -1057,382 +1055,312 @@ ry-English.dict
 Dictionary: translator-theorem-dictionary, Language: English 
 )
 \c@lstlisting=\count370
- (./pres.nav)
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 9--9
-[]  
- []
+ (./pres.nav) [1
 
-
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 14--14
-[]  
- []
-
-
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[1
-
-{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 30--30
-[]  
- []
-
-(./pres.toc)
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[2
+{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}] (./pres.toc) [2
 
 ]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 46--46
-[]  
- []
+\openout4 = `pres.vrb'.
 
-LaTeX Font Info:    Trying to load font information for U+msa on input line 46.
+ (./pres.vrb
+LaTeX Font Info:    Trying to load font information for U+msa on input line 5.
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 46.
-
+LaTeX Font Info:    Trying to load font information for U+msb on input line 5.
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
 LaTeX Font Info:    Trying to load font information for OT1+mathkerncmss on inp
-ut line 46.
+ut line 5.
 
 (/usr/share/texlive/texmf-dist/tex/latex/sansmathaccent/ot1mathkerncmss.fd
 File: ot1mathkerncmss.fd 2020/01/31 Fontinst v1.933 font definitions for OT1/ma
 thkerncmss.
-)
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
+))
 [3
 
 ]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 73--73
-[]  
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb) [4
+
+]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb
+<assets/labyrinthe base.png, id=71, 434.8245pt x 434.8245pt>
+File: assets/labyrinthe base.png Graphic file (type png)
+<use assets/labyrinthe base.png>
+Package pdftex.def Info: assets/labyrinthe base.png  used on input line 5.
+(pdftex.def)             Requested size: 184.3758pt x 184.37663pt.
+) [5
+
+ <./assets/labyrinthe base.png>]
+\openout4 = `pres.vrb'.
+
+
+(./pres.vrb
+<assets/labyrinthe proba.png, id=83, 425.79076pt x 430.60875pt>
+File: assets/labyrinthe proba.png Graphic file (type png)
+<use assets/labyrinthe proba.png>
+Package pdftex.def Info: assets/labyrinthe proba.png  used on input line 5.
+(pdftex.def)             Requested size: 184.3758pt x 186.46568pt.
+) [6
+
+ <./assets/labyrinthe proba.png>]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb
+<assets/labyrinthe sans impasse.png, id=94, 428.802pt x 430.60875pt>
+File: assets/labyrinthe sans impasse.png Graphic file (type png)
+<use assets/labyrinthe sans impasse.png>
+Package pdftex.def Info: assets/labyrinthe sans impasse.png  used on input line
+ 5.
+(pdftex.def)             Requested size: 184.3758pt x 185.15157pt.
+) [7
+
+ <./assets/labyrinthe sans impasse.png>]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb
+<assets/base agrandit coupe beau.png, id=106, 266.49562pt x 438.8897pt>
+File: assets/base agrandit coupe beau.png Graphic file (type png)
+<use assets/base agrandit coupe beau.png>
+Package pdftex.def Info: assets/base agrandit coupe beau.png  used on input lin
+e 7.
+(pdftex.def)             Requested size: 61.45703pt x 101.21037pt.
+<assets/miroirNull.png, id=107, 529.98pt x 440.39531pt>
+File: assets/miroirNull.png Graphic file (type png)
+<use assets/miroirNull.png>
+Package pdftex.def Info: assets/miroirNull.png  used on input line 15.
+(pdftex.def)             Requested size: 118.30931pt x 98.30516pt.
+
+Overfull \hbox (10.75598pt too wide) in paragraph at lines 15--16
+ [][] 
  []
 
-<assets/mongodb.png, id=57, 777.90625pt x 327.2225pt>
+) [8
+
+ <./assets/base agrandit coupe beau.png> <./assets/miroirNull.png>]
+\openout4 = `pres.vrb'.
+
+
+(./pres.vrb
+<assets/base agrandit_2.png, id=120, 352.31625pt x 439.6425pt>
+File: assets/base agrandit_2.png Graphic file (type png)
+<use assets/base agrandit_2.png>
+Package pdftex.def Info: assets/base agrandit_2.png  used on input line 7.
+(pdftex.def)             Requested size: 61.45703pt x 76.69037pt.
+
+pdfTeX warning (ext4): destination with the same identifier (name{fig:avant_sym
+\303\251trie_paire\040}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.9         \label{fig:avant_symétrie_paire }
+                                              
+<assets/base agrandit coupe.png, id=121, 266.49562pt x 438.8897pt>
+File: assets/base agrandit coupe.png Graphic file (type png)
+<use assets/base agrandit coupe.png>
+Package pdftex.def Info: assets/base agrandit coupe.png  used on input line 15.
+
+(pdftex.def)             Requested size: 53.77666pt x 88.55992pt.
+) [9
+
+ <./assets/base agrandit_2.png> <./assets/base agrandit coupe.png>]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb
+<assets/base agrandit coupe colle impair_2.png, id=133, 615.80063pt x 439.6425p
+t>
+File: assets/base agrandit coupe colle impair_2.png Graphic file (type png)
+<use assets/base agrandit coupe colle impair_2.png>
+Package pdftex.def Info: assets/base agrandit coupe colle impair_2.png  used on
+ input line 8.
+(pdftex.def)             Requested size: 73.74825pt x 52.64748pt.
+
+Overfull \hbox (12.29121pt too wide) in paragraph at lines 8--9
+ [][] 
+ []
+
+<assets/base agrandit coupe colle pair.png, id=134, 527.72156pt x 438.8897pt>
+File: assets/base agrandit coupe colle pair.png Graphic file (type png)
+<use assets/base agrandit coupe colle pair.png>
+Package pdftex.def Info: assets/base agrandit coupe colle pair.png  used on inp
+ut line 16.
+(pdftex.def)             Requested size: 75.28699pt x 62.60939pt.
+) [10
+
+ <./assets/base agrandit coupe colle impair_2.png> <./assets/base agrandit coup
+e colle pair.png>]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb
+File: assets/base agrandit_2.png Graphic file (type png)
+<use assets/base agrandit_2.png>
+Package pdftex.def Info: assets/base agrandit_2.png  used on input line 7.
+(pdftex.def)             Requested size: 61.45703pt x 76.69037pt.
+
+pdfTeX warning (ext4): destination with the same identifier (name{fig:avant_sym
+\303\251trie_paire\040}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.9         \label{fig:avant_symétrie_paire }
+                                              
+File: assets/base agrandit coupe.png Graphic file (type png)
+<use assets/base agrandit coupe.png>
+Package pdftex.def Info: assets/base agrandit coupe.png  used on input line 15.
+
+(pdftex.def)             Requested size: 53.77666pt x 88.55992pt.
+
+pdfTeX warning (ext4): destination with the same identifier (name{fig:dupliquer
+\040}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.17         \label{fig:dupliquer }
+                                   ) [11
+
+]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb
+<assets/base agrandit coupe colle impair.png, id=155, 615.80063pt x 439.6425pt>
+
+File: assets/base agrandit coupe colle impair.png Graphic file (type png)
+<use assets/base agrandit coupe colle impair.png>
+Package pdftex.def Info: assets/base agrandit coupe colle impair.png  used on i
+nput line 7.
+(pdftex.def)             Requested size: 215.10196pt x 153.56859pt.
+) [12
+
+ <./assets/base agrandit coupe colle impair.png>]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb
+<assets/labyrinthe symetrie.png, id=166, 425.79076pt x 429.40425pt>
+File: assets/labyrinthe symetrie.png Graphic file (type png)
+<use assets/labyrinthe symetrie.png>
+Package pdftex.def Info: assets/labyrinthe symetrie.png  used on input line 5.
+(pdftex.def)             Requested size: 184.3758pt x 185.94409pt.
+) [13
+
+ <./assets/labyrinthe symetrie.png>]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb
+<assets/labyrinthe ghosthouse zonesfermes tunels.png, id=178, 431.81325pt x 434
+.8245pt>
+File: assets/labyrinthe ghosthouse zonesfermes tunels.png Graphic file (type pn
+g)
+<use assets/labyrinthe ghosthouse zonesfermes tunels.png>
+Package pdftex.def Info: assets/labyrinthe ghosthouse zonesfermes tunels.png  u
+sed on input line 5.
+(pdftex.def)             Requested size: 184.3758pt x 185.6638pt.
+) [14
+
+ <./assets/labyrinthe ghosthouse zonesfermes tunels.png>]
+\openout4 = `pres.vrb'.
+
+
+(./pres.vrb
+<assets/labyrinthe casse.png, id=189, 414.348pt x 397.485pt>
+File: assets/labyrinthe casse.png Graphic file (type png)
+<use assets/labyrinthe casse.png>
+Package pdftex.def Info: assets/labyrinthe casse.png  used on input line 5.
+(pdftex.def)             Requested size: 184.3758pt x 176.87117pt.
+) [15
+
+ <./assets/labyrinthe casse.png>]
+<assets/mongodb.png, id=199, 777.90625pt x 327.2225pt>
 File: assets/mongodb.png Graphic file (type png)
 <use assets/mongodb.png>
-Package pdftex.def Info: assets/mongodb.png  used on input line 73.
+Package pdftex.def Info: assets/mongodb.png  used on input line 266.
 (pdftex.def)             Requested size: 169.01036pt x 31.83795pt.
-
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[4
+ [16
 
  <./assets/mongodb.png>]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 97--97
-[]  
- []
-
-
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[5
-
-]
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[6
-
-]
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[7
-
-]
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[8
-
-]
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[9
-
-]
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[10
-
-]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 104--104
-[]  
- []
-
-<assets/api_example.png, id=114, 659.46375pt x 800.9925pt>
-File: assets/api_example.png Graphic file (type png)
-<use assets/api_example.png>
-Package pdftex.def Info: assets/api_example.png  used on input line 104.
-(pdftex.def)             Requested size: 245.83282pt x 298.587pt.
-
-Overfull \vbox (70.64719pt too high) detected at line 104
- []
-
-
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[11
-
- <./assets/api_example.png>]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 117--117
-[]  
- []
-
-File: assets/api_example.png Graphic file (type png)
-<use assets/api_example.png>
-Package pdftex.def Info: assets/api_example.png  used on input line 117.
-(pdftex.def)             Requested size: 147.49782pt x 179.1522pt.
-<assets/api_example2.png, id=123, 405.515pt x 524.96124pt>
-File: assets/api_example2.png Graphic file (type png)
-<use assets/api_example2.png>
-Package pdftex.def Info: assets/api_example2.png  used on input line 117.
-(pdftex.def)             Requested size: 147.49782pt x 190.94841pt.
-
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[12
-
- <./assets/api_example2.png>]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 136--136
-[]  
- []
-
-<assets/action.png, id=132, 200.75pt x 200.75pt>
-File: assets/action.png Graphic file (type png)
-<use assets/action.png>
-Package pdftex.def Info: assets/action.png  used on input line 136.
-(pdftex.def)             Requested size: 61.45703pt x 61.45686pt.
-<assets/workflow.png, id=133, 1290.8225pt x 703.62875pt>
-File: assets/workflow.png Graphic file (type png)
-<use assets/workflow.png>
-Package pdftex.def Info: assets/workflow.png  used on input line 136.
-(pdftex.def)             Requested size: 230.46739pt x 125.62773pt.
-
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[13
-
- <./assets/action.png> <./assets/workflow.png>]
-File: assets/action.png Graphic file (type png)
-<use assets/action.png>
-Package pdftex.def Info: assets/action.png  used on input line 136.
-(pdftex.def)             Requested size: 61.45703pt x 61.45686pt.
-File: assets/workflow.png Graphic file (type png)
-<use assets/workflow.png>
-Package pdftex.def Info: assets/workflow.png  used on input line 136.
-(pdftex.def)             Requested size: 230.46739pt x 125.62773pt.
-
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[14
-
-]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 145--145
-[]  
- []
-
-\openout4 = `pres.vrb'.
-
-
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 151--151
-[]  
- []
-
-(./pres.vrb)
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[15
-
-]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 153--153
-[]  
- []
-
-\openout4 = `pres.vrb'.
-
-
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 161--161
-[]  
- []
-
-(./pres.vrb
-<assets/main simplifié.png, id=160, 356.33125pt x 278.03876pt>
-File: assets/main simplifié.png Graphic file (type png)
-<use assets/main simplifié.png>
-Package pdftex.def Info: assets/main simplifié.png  used on input line 5.
-(pdftex.def)             Requested size: 184.3758pt x 143.86398pt.
-)
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[16
-
- <./assets/main simplifié.png>]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 164--164
-[]  
- []
-
-\openout4 = `pres.vrb'.
-
-
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 172--172
-[]  
- []
-
-(./pres.vrb
-<assets/game simplifie_2.png, id=172, 976.64874pt x 386.44376pt>
-File: assets/game simplifie_2.png Graphic file (type png)
-<use assets/game simplifie_2.png>
-Package pdftex.def Info: assets/game simplifie_2.png  used on input line 5.
-(pdftex.def)             Requested size: 307.28987pt x 121.5889pt.
-)
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
 [17
 
- <./assets/game simplifie_2.png>]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 185--185
-[]  
- []
+]
+<assets/api_example.png, id=224, 659.46375pt x 800.9925pt>
+File: assets/api_example.png Graphic file (type png)
+<use assets/api_example.png>
+Package pdftex.def Info: assets/api_example.png  used on input line 297.
+(pdftex.def)             Requested size: 245.83282pt x 298.587pt.
 
-\openout4 = `pres.vrb'.
-
-
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 193--193
-[]  
- []
-
-(./pres.vrb
-<assets/heritage.png, id=183, 1142.2675pt x 169.63374pt>
-File: assets/heritage.png Graphic file (type png)
-<use assets/heritage.png>
-Package pdftex.def Info: assets/heritage.png  used on input line 5.
-(pdftex.def)             Requested size: 307.28987pt x 45.63347pt.
-)
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
+Overfull \vbox (70.64719pt too high) detected at line 297
  []
 
 [18
 
- <./assets/heritage.png>]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 195--195
-[]  
- []
+ <./assets/api_example.png>]
+<assets/action.png, id=233, 200.75pt x 200.75pt>
+File: assets/action.png Graphic file (type png)
+<use assets/action.png>
+Package pdftex.def Info: assets/action.png  used on input line 329.
+(pdftex.def)             Requested size: 61.45703pt x 61.45686pt.
+<assets/workflow.png, id=234, 1290.8225pt x 703.62875pt>
+File: assets/workflow.png Graphic file (type png)
+<use assets/workflow.png>
+Package pdftex.def Info: assets/workflow.png  used on input line 329.
+(pdftex.def)             Requested size: 230.46739pt x 125.62773pt.
+ [19
 
+ <./assets/action.png> <./assets/workflow.png>]
+File: assets/action.png Graphic file (type png)
+<use assets/action.png>
+Package pdftex.def Info: assets/action.png  used on input line 329.
+(pdftex.def)             Requested size: 61.45703pt x 61.45686pt.
+File: assets/workflow.png Graphic file (type png)
+<use assets/workflow.png>
+Package pdftex.def Info: assets/workflow.png  used on input line 329.
+(pdftex.def)             Requested size: 230.46739pt x 125.62773pt.
+ [20
+
+]
 \openout4 = `pres.vrb'.
 
+ (./pres.vrb) [21
 
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 211--211
-[]  
- []
+]
+\openout4 = `pres.vrb'.
 
-(./pres.vrb
-<assets/affichage_turtle.png, id=194, 391.4625pt x 733.74126pt>
+ (./pres.vrb
+<assets/affichage_turtle.png, id=261, 391.4625pt x 733.74126pt>
 File: assets/affichage_turtle.png Graphic file (type png)
 <use assets/affichage_turtle.png>
 Package pdftex.def Info: assets/affichage_turtle.png  used on input line 6.
 (pdftex.def)             Requested size: 86.04079pt x 161.26683pt.
-<assets/affichage_turtle_color.png, id=195, 391.4625pt x 733.74126pt>
+<assets/affichage_turtle_color.png, id=262, 391.4625pt x 733.74126pt>
 File: assets/affichage_turtle_color.png Graphic file (type png)
 <use assets/affichage_turtle_color.png>
 Package pdftex.def Info: assets/affichage_turtle_color.png  used on input line 
 12.
 (pdftex.def)             Requested size: 86.04079pt x 161.26683pt.
-)
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[19
+) [22
 
  <./assets/affichage_turtle.png> <./assets/affichage_turtle_color.png>]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 213--213
-[]  
- []
-
 \openout4 = `pres.vrb'.
 
-
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 221--221
-[]  
- []
-
-(./pres.vrb
-<assets/affichage_pygame.png, id=207, 807.015pt x 605.26125pt>
+ (./pres.vrb
+<assets/affichage_pygame.png, id=273, 807.015pt x 605.26125pt>
 File: assets/affichage_pygame.png Graphic file (type png)
 <use assets/affichage_pygame.png>
 Package pdftex.def Info: assets/affichage_pygame.png  used on input line 5.
 (pdftex.def)             Requested size: 307.28987pt x 230.27434pt.
-
-pdfTeX warning (ext4): destination with the same identifier (name{fig:h\303\251
-ritage}) has been already used, duplicate ignored
-<to be read again> 
-                   \relax 
-l.7     \label{fig:héritage}
-                             )
-Overfull \vbox (31.87897pt too high) detected at line 221
+)
+Overfull \vbox (31.87897pt too high) detected at line 372
  []
 
-
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[20
+[23
 
  <./assets/affichage_pygame.png>]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 224--224
-[]  
- []
-
 \openout4 = `pres.vrb'.
 
-
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 232--232
-[]  
- []
-
-(./pres.vrb
-<assets/affichage_menu1.png, id=219, 1408.26125pt x 804.00375pt>
+ (./pres.vrb
+<assets/affichage_menu1.png, id=286, 1408.26125pt x 804.00375pt>
 File: assets/affichage_menu1.png Graphic file (type png)
 <use assets/affichage_menu1.png>
 Package pdftex.def Info: assets/affichage_menu1.png  used on input line 5.
@@ -1443,27 +1371,13 @@ ritage}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
 l.7     \label{fig:héritage}
-                             )
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[21
+                             ) [24
 
  <./assets/affichage_menu1.png>]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 234--234
-[]  
- []
-
 \openout4 = `pres.vrb'.
 
-
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 242--242
-[]  
- []
-
-(./pres.vrb
-<assets/affichage_menu2.png, id=229, 1408.26125pt x 804.00375pt>
+ (./pres.vrb
+<assets/affichage_menu2.png, id=296, 1408.26125pt x 804.00375pt>
 File: assets/affichage_menu2.png Graphic file (type png)
 <use assets/affichage_menu2.png>
 Package pdftex.def Info: assets/affichage_menu2.png  used on input line 5.
@@ -1474,27 +1388,13 @@ ritage}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
 l.7     \label{fig:héritage}
-                             )
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[22
+                             ) [25
 
  <./assets/affichage_menu2.png>]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 244--244
-[]  
- []
-
 \openout4 = `pres.vrb'.
 
-
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 252--252
-[]  
- []
-
-(./pres.vrb
-<assets/affichage_final.png, id=239, 1407.2575pt x 803.0pt>
+ (./pres.vrb
+<assets/affichage_final.png, id=307, 1407.2575pt x 803.0pt>
 File: assets/affichage_final.png Graphic file (type png)
 <use assets/affichage_final.png>
 Package pdftex.def Info: assets/affichage_final.png  used on input line 5.
@@ -1505,72 +1405,148 @@ ritage}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
 l.7     \label{fig:héritage}
-                             )
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[23
+                             ) [26
 
  <./assets/affichage_final.png>]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 264--264
-[]  
- []
+\openout4 = `pres.vrb'.
 
+ (./pres.vrb
+<assets/matrix.png, id=317, 106.3975pt x 362.35374pt>
+File: assets/matrix.png Graphic file (type png)
+<use assets/matrix.png>
+Package pdftex.def Info: assets/matrix.png  used on input line 6.
+(pdftex.def)             Requested size: 46.0916pt x 156.97571pt.
+<assets/affichage_arrondi.png, id=318, 252.945pt x 139.52126pt>
+File: assets/affichage_arrondi.png Graphic file (type png)
+<use assets/affichage_arrondi.png>
+Package pdftex.def Info: assets/affichage_arrondi.png  used on input line 11.
+(pdftex.def)             Requested size: 153.64493pt x 84.75017pt.
+) [27
 
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
+ <./assets/matrix.png> <./assets/affichage_arrondi.png>]
+\openout4 = `pres.vrb'.
 
-[24
-
-]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 268--268
-[]  
- []
-
-
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[25
-
-]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 272--272
-[]  
- []
-
-
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[26
-
-]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 276--276
-[]  
- []
-
-
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
-[27
-
-]
-Overfull \hbox (12.98328pt too wide) in paragraph at lines 279--279
-[]  
- []
-
-
-Overfull \hbox (12.98328pt too wide) has occurred while \output is active
-[]  
- []
-
+ (./pres.vrb
+<assets/main simplifié.png, id=329, 356.33125pt x 278.03876pt>
+File: assets/main simplifié.png Graphic file (type png)
+<use assets/main simplifié.png>
+Package pdftex.def Info: assets/main simplifié.png  used on input line 5.
+(pdftex.def)             Requested size: 184.3758pt x 143.86398pt.
+)
 [28
+
+ <./assets/main simplifié.png>]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb
+<assets/game simplifie_2.png, id=340, 976.64874pt x 386.44376pt>
+File: assets/game simplifie_2.png Graphic file (type png)
+<use assets/game simplifie_2.png>
+Package pdftex.def Info: assets/game simplifie_2.png  used on input line 5.
+(pdftex.def)             Requested size: 307.28987pt x 121.5889pt.
+) [29
+
+ <./assets/game simplifie_2.png>]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb
+<assets/deplacement.png, id=351, 377.41pt x 178.6675pt>
+File: assets/deplacement.png Graphic file (type png)
+<use assets/deplacement.png>
+Package pdftex.def Info: assets/deplacement.png  used on input line 4.
+(pdftex.def)             Requested size: 307.28987pt x 145.4723pt.
+) [30
+
+ <./assets/deplacement.png>]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb
+<assets/record_2.png, id=361, 1063.975pt x 529.98pt>
+File: assets/record_2.png Graphic file (type png)
+<use assets/record_2.png>
+Package pdftex.def Info: assets/record_2.png  used on input line 5.
+(pdftex.def)             Requested size: 307.28987pt x 153.05948pt.
+) [31
+
+ <./assets/record_2.png>]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb
+<assets/replay.png, id=373, 545.03625pt x 794.97pt>
+File: assets/replay.png Graphic file (type png)
+<use assets/replay.png>
+Package pdftex.def Info: assets/replay.png  used on input line 5.
+(pdftex.def)             Requested size: 159.79204pt x 233.05849pt.
+)
+Overfull \vbox (5.11867pt too high) detected at line 488
+ []
+
+[32
+
+ <./assets/replay.png>]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb
+<assets/umlAgents.png, id=384, 782.925pt x 359.3425pt>
+File: assets/umlAgents.png Graphic file (type png)
+<use assets/umlAgents.png>
+Package pdftex.def Info: assets/umlAgents.png  used on input line 5.
+(pdftex.def)             Requested size: 307.28987pt x 141.03674pt.
+) [33
+
+ <./assets/umlAgents.png>]
+\openout4 = `pres.vrb'.
+
+
+(./pres.vrb) [34
+
+]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb) [35
+
+]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb
+<assets/pacUML.png, id=414, 663.47874pt x 395.4775pt>
+File: assets/pacUML.png Graphic file (type png)
+<use assets/pacUML.png>
+Package pdftex.def Info: assets/pacUML.png  used on input line 5.
+(pdftex.def)             Requested size: 307.28987pt x 183.16496pt.
+) [36
+
+ <./assets/pacUML.png>]
+\openout4 = `pres.vrb'.
+
+
+(./pres.vrb) [37
+
+]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb) [38
+
+]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb) [39
+
+]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb
+<assets/git.png, id=451, 541.02126pt x 340.27126pt>
+File: assets/git.png Graphic file (type png)
+<use assets/git.png>
+Package pdftex.def Info: assets/git.png  used on input line 5.
+(pdftex.def)             Requested size: 245.83282pt x 154.61078pt.
+) [40
+
+ <./assets/git.png>]
+\openout4 = `pres.vrb'.
+
+ (./pres.vrb) [41
 
 ]
 \tf@nav=\write6
@@ -1595,25 +1571,26 @@ Package rerunfilecheck Info: File `pres.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 27777 strings out of 476080
- 543012 string characters out of 5792744
+ 28082 strings out of 476080
+ 549888 string characters out of 5792744
  1935975 words of memory out of 5000000
- 49167 multiletter control sequences out of 15000+600000
- 566305 words of font info for 66 fonts, out of 8000000 for 9000
+ 49378 multiletter control sequences out of 15000+600000
+ 570444 words of font info for 81 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 142i,15n,137p,380b,594s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 142i,15n,137p,380b,627s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss10.pfb></usr/shar
 e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb></usr/share/texl
 ive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss17.pfb></usr/share/texlive/te
 xmf-dist/fonts/type1/public/amsfonts/cm/cmss8.pfb></usr/share/texlive/texmf-dis
 t/fonts/type1/public/amsfonts/cm/cmssbx10.pfb></usr/share/texlive/texmf-dist/fo
-nts/type1/public/amsfonts/cm/cmtt10.pfb></usr/share/texlive/texmf-dist/fonts/ty
-pe1/public/amsfonts/symbols/msam10.pfb>
-Output written on pres.pdf (28 pages, 438149 bytes).
+nts/type1/public/amsfonts/cm/cmssi10.pfb></usr/share/texlive/texmf-dist/fonts/t
+ype1/public/amsfonts/cm/cmtt10.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
+ublic/amsfonts/symbols/msam10.pfb>
+Output written on pres.pdf (41 pages, 605962 bytes).
 PDF statistics:
- 341 PDF objects out of 1000 (max. 8388607)
- 222 compressed objects within 3 object streams
- 74 named destinations out of 1000 (max. 500000)
- 137 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 534 PDF objects out of 1000 (max. 8388607)
+ 318 compressed objects within 4 object streams
+ 115 named destinations out of 1000 (max. 500000)
+ 232 words of extra memory for PDF output out of 10000 (max. 10000000)
 

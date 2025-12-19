@@ -2,7 +2,7 @@
 
 \title{Travaux d'Etudes et de Recherche S1}
 \subtitlex{Presentation Finale}
-\author{FRELAT Jade\\CLAVEILLE Hugo\\CUVILLIEZ Fiona}
+\author{FRELAT CLAVEILLE CUVILLIEZ}
 \date{\today}
 
 
@@ -31,16 +31,17 @@
 
 
 %====================================== Présentation objectif ======================================%
-\section{Contexte et objectif}
-
-\subsection{Présentation du projet}
-
-\begin{frame}{Présentation du projet}
-\begin{block}{Entrées}
+\section{Contexte et objectifs}
+\begin{frame}[fragile]{Présentation du projet}
+Développement d’un jeu de type \textit{Pac-Man}
+\begin{block}{Objectifs}
     \begin{itemize}
-        \item Un entier T, le temps du plongeon.
-        \item Un entier N, le nombre de figures disponibles.
-        \item Une liste de figures, chacune composée d'un score et d'une durée : (durée, score)
+        \item Générateur paramétrable de labyrinthes
+        \item Interface graphique interactive
+        \item Architecture backend (API, MongoDB)
+        \item Déploiement et CI/CD (Render)
+        \item Intelligence artificielle gaming(Pac-Man et fantômes) 
+        \item Gestion d'un jeu type Pacman
     \end{itemize}
 \end{block}
 \end{frame}
@@ -48,6 +49,198 @@
 
 %====================================================
 \section{Génération du labyrinthe}
+
+\begin{frame}[fragile]{ Géneration de labyrinthes}
+\begin{block}{Objectifs}
+    \begin{itemize}
+        \item Pas d'impasse
+        \item Des cycles
+        \item Symétrie verticale
+        \item Zones inaccessibles
+    \end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Labyrinthe parfait}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=0.6\textwidth]{assets/labyrinthe base.png}
+    \caption{Labyrinthe parfait}
+    \label{fig:labyrinthe_parfait}
+\end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{Labyrinthe rectiligne}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=0.6\textwidth]{assets/labyrinthe proba.png}
+    \caption{Labyrinthe pondéré}
+    \label{fig:alabyrinthe_pondéré}
+\end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{Labyrinthe cyclique et sans impasse}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=0.6\textwidth]{assets/labyrinthe sans impasse.png}
+    \caption{Labyrinthe cyclique}
+    \label{fig:alabyrinthe_cyclique}
+\end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{Symétrie}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.20\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/base agrandit coupe beau.png}
+        \caption{Avant symétrie }
+        \label{fig:avant_symétrie_paire }
+        \end{minipage}
+    % \hfill
+    \hspace{2cm}
+    \begin{minipage}{0.35\textwidth}
+        \centering
+        \includegraphics[width=1.1\linewidth]{assets/miroirNull.png}
+        \caption{Après symétrie naïve}
+        \label{fig:après_symétrie_naive }
+    \end{minipage}
+       
+    
+\end{figure}
+\end{frame}
+
+
+
+
+
+\begin{frame}[fragile]{Symétrie paire}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.20\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/base agrandit_2.png}
+        \caption{Avant symétrie }
+        \label{fig:avant_symétrie_paire }
+        \end{minipage}
+    % \hfill
+    \hspace{2cm}
+    \begin{minipage}{0.35\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{assets/base agrandit coupe.png}
+        \caption{Partie à dupliquer}
+        \label{fig:dupliquer }
+    \end{minipage}
+       
+    
+\end{figure}
+\end{frame}
+
+
+\begin{frame}[fragile]{Symétrie paire}
+
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.20\textwidth}
+        \centering
+        \includegraphics[width=1.2\linewidth]{assets/base agrandit coupe colle impair_2.png}
+        \caption{Symétrie paire step1}
+        \label{fig:symetrie paire }
+        \end{minipage}
+    % \hfill
+    \hspace{2cm}
+    \begin{minipage}{0.35\textwidth}
+        \centering
+        \includegraphics[width=0.7\linewidth]{assets/base agrandit coupe colle pair.png}
+        \caption{Symétrie paire step2}
+        \label{fig:step2 }
+    \end{minipage}
+       
+    
+\end{figure}
+\end{frame}
+
+
+
+
+\begin{frame}[fragile]{Symétrie impaire}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.20\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/base agrandit_2.png}
+        \caption{Avant symétrie }
+        \label{fig:avant_symétrie_paire }
+        \end{minipage}
+    % \hfill
+    \hspace{2cm}
+    \begin{minipage}{0.35\textwidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{assets/base agrandit coupe.png}
+        \caption{Partie dupliquée}
+        \label{fig:dupliquer }
+    \end{minipage}
+       
+    
+\end{figure}
+\end{frame}
+
+
+\begin{frame}[fragile]{Symétrie impaire}
+
+
+\begin{figure}[H]
+    \centering
+        \centering
+        \includegraphics[width=0.7\linewidth]{assets/base agrandit coupe colle impair.png}
+        \caption{Symétrie impaire}
+        \label{fig:symetrie impaire }
+    % \hfill
+  
+       
+    
+\end{figure}
+\end{frame}
+
+
+\begin{frame}[fragile]{Génération de labyrinthe}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=0.6\textwidth]{assets/labyrinthe symetrie.png}
+    \caption{Labyrinthe symétrique}
+    \label{fig:labyrinthe_symétrique}
+\end{figure}
+\end{frame}
+
+
+\begin{frame}[fragile]{Génération de labyrinthe}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[,width=0.6\textwidth]{assets/labyrinthe ghosthouse zonesfermes tunels.png}
+    \caption{Labyrinthe inaccessible}
+    \label{fig:labyrinthe_inaccessible}
+\end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{Génération de labyrinthe}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=0.6\textwidth]{assets/labyrinthe casse.png}
+    \caption{Labyrinthe final}
+    \label{fig:labyrinthe_final}
+\end{figure}
+\end{frame}
+
 
 
 %====================================================
@@ -82,15 +275,15 @@
     \begin{block}{Requêtes}
         \begin{itemize}
             \item \textbf{/get\_lab\_list} : \texttt{GET}  : liste des id de labyrinthes
-            \pause
+            % \pause
             \item \textbf{/get\_lab/$<$id$>$} : \texttt{GET}  : récupération d'un labyrinthe via son id
-            \pause
+            % \pause
             \item \textbf{/get\_lab/} : \texttt{GET}  : génération d'un nouveau labyrinthe
-            \pause
+            % \pause
             \item \textbf{/rate/$<$id$>$} : \texttt{POST}  : enregistrement du score donné
-            \pause
+            % \pause
             \item \textbf{/record/$<$maze\_ident$>$} : \texttt{POST}  : enregistrement des mouvements
-            \pause
+            % \pause
             \item \textbf{/replay/$<$maze\_ident$>$} : \texttt{GET}  : récupération des mouvements enregistrés
         \end{itemize}
     \end{block}
@@ -103,18 +296,18 @@
     \end{figure}
 \end{frame}
 
-\begin{frame}{API - Exemple (suite)}
-    \begin{minipage}{0.48\textwidth}
-        \begin{figure}[H]
-            \includegraphics[width=\textwidth]{assets/api_example.png}
-        \end{figure}
-    \end{minipage}\hfill
-    \begin{minipage}{0.48\textwidth}
-        \begin{figure}[H]
-            \includegraphics[width=\textwidth]{assets/api_example2.png}
-        \end{figure}
-    \end{minipage}
-\end{frame}
+% \begin{frame}{API - Exemple (suite)}
+%     \begin{minipage}{0.48\textwidth}
+%         \begin{figure}[H]
+%             \includegraphics[width=\textwidth]{assets/api_example.png}
+%         \end{figure}
+%     \end{minipage}\hfill
+%     \begin{minipage}{0.48\textwidth}
+%         \begin{figure}[H]
+%             \includegraphics[width=\textwidth]{assets/api_example2.png}
+%         \end{figure}
+%     \end{minipage}
+% \end{frame}
 
 \subsection{CI/CD}
 \begin{frame}{CI/CD}
@@ -144,52 +337,10 @@
 
 \begin{frame}[fragile]{Client}
     \begin{itemize}
-        \item Architecture \& Héritage
         \item Affichage
+        \item Architecture \& Héritage
         \item Déplacements / Gestion des collisions
     \end{itemize}
-\end{frame}
-
-\begin{frame}[fragile]{Architecture}
-\begin{figure}[H]
-    \centering
-    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
-    \includegraphics[width=0.6\textwidth]{assets/main simplifié.png}
-    \caption{UML main}
-    \label{fig:uml_main}
-\end{figure}
-\end{frame}
-
-
-\begin{frame}[fragile]{Architecture}
-\begin{figure}[H]
-    \centering
-    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
-    \includegraphics[width=\textwidth]{assets/game simplifie_2.png}
-    \caption{UML game}
-    \label{fig:uml_game}
-\end{figure}
-\end{frame}
-
-% \begin{frame}[fragile]{Client}
-% \begin{figure}[H]
-%     \centering
-%     % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
-%     \includegraphics[width=1\textwidth]{assets/jeu.png}
-%     \caption{design jeu}
-%     \label{fig:design_jeu}
-% \end{figure}
-% \end{frame}
-
-
-\begin{frame}[fragile]{Héritage}
-\begin{figure}[H]
-    \centering
-    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
-    \includegraphics[width=\textwidth]{assets/heritage.png}
-    \caption{Héritage}
-    \label{fig:héritage}
-\end{figure}
 \end{frame}
 
 \begin{frame}[fragile]{Premier Affichage}
@@ -251,34 +402,188 @@
 \end{figure}
 \end{frame}
 
+\begin{frame}[fragile]{Gestion affichage}
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.15\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/matrix.png}
+    \end{minipage}
+    % \hspace{2cm}
+    \begin{minipage}{0.50\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/affichage_arrondi.png}
+    \end{minipage}
+\end{figure}
+\end{frame}
+
+
+\begin{frame}[fragile]{Architecture}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=0.6\textwidth]{assets/main simplifié.png}
+    \caption{UML main}
+    \label{fig:uml_main}
+\end{figure}
+\end{frame}
+
+
+\begin{frame}[fragile]{Architecture}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=\textwidth]{assets/game simplifie_2.png}
+    \caption{UML game}
+    \label{fig:uml_game}
+\end{figure}
+\end{frame}
+
+% \begin{frame}[fragile]{Client}
+% \begin{figure}[H]
+%     \centering
+%     % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+%     \includegraphics[width=1\textwidth]{assets/jeu.png}
+%     \caption{design jeu}
+%     \label{fig:design_jeu}
+% \end{figure}
+% \end{frame}
+
+
+% \begin{frame}[fragile]{Héritage}
+% \begin{figure}[H]
+%     \centering
+%     % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+%     \includegraphics[width=\textwidth]{assets/heritage.png}
+%     \caption{Héritage}
+%     \label{fig:héritage}
+% \end{figure}
+% \end{frame}
+
+
+\begin{frame}[fragile]{Déplacements}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{assets/deplacement.png}
+\end{figure}
+\end{frame}
 
 %====================================================
 \section{Enregistrement des parties}
+\subsection{Enregistrement}
+\begin{frame}[fragile]{Enregistrement}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=1\textwidth]{assets/record_2.png}
+\end{figure}
+\end{frame}
+\subsection{Replay}
+\begin{frame}[fragile]{Replay}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=0.52\textwidth]{assets/replay.png}
+\end{figure}
+\end{frame}
 
-
-%====================================================
 \section{IA}
 \subsection{Structure de BaseAgent}
-\begin{frame}{BaseAgent}
-texte
+\begin{frame}[fragile]{BaseAgent}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=1\textwidth]{assets/umlAgents.png}
+\end{figure}
 \end{frame}
-\subsection{Sous-classes des fantômes}
-\begin{frame}{Sous-classes des fantômes}
-texte
-\end{frame}
-\subsection{PacmanAgent}
-\begin{frame}{PacmanAgent}
-texte
-\end{frame}
-\subsection{Algorithmes et heuristiques}
-\begin{frame}{Algorithmes de recherche de chemin}
-texte
-\end{frame}
-\begin{frame}{Algorithmes décisionnels avec heuristiques}
-texte
+\begin{frame}[fragile]{BaseAgent}
+    \begin{block}{Multi-agents}
+    \begin{itemize}
+        \item Agents autonomes
+        \item Perception locale
+        \item Décision stratégique
+        \item Interaction
+    \end{itemize}
+\end{block}
 \end{frame}
 
+\subsection{Sous-classes des fantômes}
+\begin{frame}[fragile]{Sous-classes des fantômes}
+\begin{table}[h!]
+\centering
+\resizebox{0.9\textwidth}{!}{
+\small
+\begin{tabular}{|c|c|p{5cm}|p{5cm}|}
+\hline
+\textbf{Fantôme} & \textbf{Couleur} & \textbf{Comportement} & \textbf{Méthode de recherche} \\ \hline
+Blinky & Rouge & Chasseur direct pour suivre Pac-Man. & A* avec comme heuristique la distance de Manhattan.\\ \hline
+Inky & Cyan & Dépend de Blinky et choisit une direction plus imprévisible. & Ne connaît pas la position du Pac-Man et le cherche. \\ \hline
+Pinky & Rose & Ambusher, prévoit la position future de Pac-Man (4 coups) . & Choisit son prochain coup avec un MiniMax et des heuristiques \\ \hline
+Clyde & Orange & Alterne entre poursuite et fuite selon la distance (dist $<$ 4). & Utilise la distance de Manhattan uniquement. \\ \hline
+\end{tabular}
+}
+\caption{Sous-classes des fantômes, leurs comportements et leurs méthodes de recherches}
+\label{tab:ghosts}
+\end{table}
+\end{frame}
+\subsection{PacmanAgent}
+\begin{frame}[fragile]{PacmanAgent}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=1\textwidth]{assets/pacUML.png}
+\end{figure}
+\end{frame}
+\subsection{Algorithmes et heuristiques}
+\begin{frame}[fragile]{Algorithmes de recherche de chemin}
+\begin{block}{Algorithmes}
+    \begin{itemize}
+        \item BFS (Breadth-Fist-Search)
+        \item Dijkstra 
+        \item A* + heuristique distance de Manhattan
+    \end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Algorithmes décisionnels avec heuristiques}
+\begin{block}{Algorithmes}
+    \begin{itemize}
+        \item Minimax : simuler une partie
+        \item AlphaBeta : basé sur Minimax avec coupes 
+    \end{itemize}
+\end{block}
+\begin{block}{Heuristiques}
+    \begin{itemize}
+        \item Distance de Manhattan
+        \item Recherche des power pellets et coins non visités
+        \item Positions récemment visitées pour éviter les répétitions.
+        \item Pondération combinée pour chaque critère.
+    \end{itemize}
+\end{block}
+\end{frame}
 
 %====================================================
 \section{Conclusion}
-\end{document}/home/hugo/Documents/Cours/Master/S1/PC/OralFinal/presentation/assets
+
+\begin{frame}[fragile]{Full stack developper}
+\begin{block}{Développement backend et frontend}
+    \begin{itemize}
+        \item Client
+        \item Server
+    \end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Travail en équipe : Git}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=0.8\textwidth]{assets/git.png}
+\end{figure}
+\end{frame}
+
+%===========REMERCIEMENTS========%
+\begin{frame}[fragile]{Remerciements}
+    Merci pour votre attention !
+\end{frame}
+\end{document}

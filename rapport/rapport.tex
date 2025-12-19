@@ -57,194 +57,7 @@
 \tableofcontents
 \newpage
 
-% ======================================================================================================================
-\chapter{Introduction}
-Dans le cadre de l'Unité d'Enseignement de Travaux d’Etudes et de Recherche du premier semestre de l'année 2025 - 2026,
 
-
-
-
-======================================================================================================================
-
-\chapter{Logique des agents Pac-Man}
-\entetegauche{CUVILLIEZ Fiona}
-\section{Introduction}
-Le fichier BaseAgent.py définit une classe de base pour tous les agents du jeu Pac-Man (fantômes et Pac-Man). Chaque agent peut décider d’une action en fonction de l’état actuel du jeu (GameState). Les agents héritent de BaseAgent et surchargent la méthode chooseMove pour implémenter un comportement propre à chacun.
-\section{Structure de BaseAgent}
-Nous avons mis en place un système multi-agents, c'est-à-dire plusieurs entités autonomes (agents) qui perçoivent leur environnement (avec la classe GameState), prennent des décisions localement (notamment avec la fonction chooseMove) et intéragissent entre elles, soit par coopération, soit par compétition.
-
-Agents autonomes : chaque fantôme et Pac-Man est un agent indépendant, avec sa propre stratégie (chooseMove), mémoire (recent\_positions, visited\_positions) et objectif (maximize ou minimize).
-
-Perception locale : chaque agent sait où se trouvent les autres sauf le fantôme Clyde qui lui essaye de trouver la position de Pac-Man.
-
-Décision stratégique : utilisation de MinMax, AlphaBeta, A*, bfs, dijkstra, heuristiques, etc. pour choisir la meilleure action selon son rôle.
-
-Interaction : les agents interagissent via le plateau de jeu les déplacements de Pac-Man influencent les fantômes et vice versa.
-
-Types de relations entre agents :
-Compétition : Pac-Man et les fantômes ont des objectifs opposés (poursuite vs fuite).
-Coordination implicite : certains fantômes (Inky) utilisent la position de Blinky pour prendre des décisions, ce qui introduit une forme de coopération stratégique.
-
-Afin d'éviter une boucle sur les mêmes cases, nous avons mis en place un système de mémoire pour chaque agent recent\_positions. Il s'agit d'une file (queue en anglais) qui nous permet de stocker les n précédentes positions de l'agents selon la taille que l'on donne à la file. Par exemple, pour PacManAgent self.recent\_positions = deque(maxlen=5) ici on sauvegarde les n=5 dernières positions.
-On enfile ainsi la dernière position du Pac-Man à la fin de la file. Si la file est déjà de taille n, on défile, il s'agit toujours de la première position de la file.
-
-
-
-
-
-
-
-
-\section{Sous-classes des fantômes}
-Au départ, nous nous sommes calqués au Pac-Man original quant à la conception des comportements des fantômes. Cependant, nous avons décidés de modifier ces comportements par différentes méthodes de recherches afin de pouvoir comparer quel fantôme(méthode) atteind le plus vite le Pac-Man et déclenche ainsi le Game Over.
-\begin{table}[h!]
-\centering
-\begin{tabular}{|c|c|p{5cm}|p{5cm}|}
-\hline
-\textbf{Fantôme} & \textbf{Couleur} & \textbf{Comportement} & \textbf{Méthode de recherche} \\ \hline
-Blinky & Rouge & Chasseur direct pour suivre Pac-Man. & A* avec comme heuristique la distance de Manhattan.\\ \hline
-Inky & Cyan & Dépend de Blinky et choisit une direction plus imprévisible. & Ne connaît pas la position du Pac-Man et le cherche. \\ \hline
-Pinky & Rose & Ambusher, prévoit la position future de Pac-Man (4 coups) . & Choisit son prochain coup avec un MiniMax et des heuristiques \\ \hline
-Clyde & Orange & Alterne entre poursuite et fuite selon la distance (dist $<$ 4). & Utilise la distance de Manhattan uniquement. \\ \hline
-\end{tabular}
-\caption{Sous-classes des fantômes, leurs comportements et leurs méthodes de recherches}
-\label{tab:ghosts}
-\end{table}
-
-
-\section{PacmanAgent}
-Pac-Man hérite aussi de BaseAgent. Son comportement se base sur trois stratégies :
-
-- Chasse les fantômes si l'état du Pac-Man est powered=True, le Pac-Man a mangé une power pellets et est invincible pendant quelques secondes et ne fuit plus les fantômes. Il cherche ainsi à minimiser la distance avec le fantôme le plus proche si ce dernier est toujours en vie ( variable alive dans game.py et récupérée dans un tableau) afin d'éviter de chasser inutilement un fantôme déjà mangé. On utilise alors l'algorithme de recherche A* pour atteindre le fantôme.
-
-- Si le Pac-Man a powered=False, il est alors vulnérable et doit alterner entre fuite des fantômes et recherche des power pellets/ découverte des cellules du labyrinthes qui n'ont pas encore été visitées. : 
- - Fuite des fantômes proches (dist <= 10) : maximise la distance avec le fantôme le plus proche.
-- Exploration : Soit il visite les coins car c'est là que les power pellets sont placées seulement si dist <= 10 et que le coin n'a pas encore été visité car les power pellets ne réapparaissent pas.
- Soit il visite les cases non visitées pour maximiser le score.
-    
-Pac-Man utilise également recent\_positions pour éviter de tourner en rond et visited\_corners pour mémoriser les coins atteints.
-
-\section{Algorithmes et heuristiques}
-
-Pour la partie intelligence artificielle de notre projet Pac-Man, nous avons procédé par étapes.  
-
-Choix simple de mouvement :
-Dans un premier temps, le mouvement suivant du fantôme était choisi en évaluant les positions légales selon la \textbf{distance de Manhattan} jusqu'à Pac-Man. 
-
-Algorithmes de recherche de chemin :
-Nous avons ensuite implémenté des algorithmes de recherche de graphe classiques pour calculer le chemin optimal :
-\begin{itemize}
-    \item \textbf{BFS (Breadth-First Search)} : pour trouver le chemin le plus court jusqu'à Pac-Man.
-    \item \textbf{Dijkstra} : pour obtenir la distance minimale dans un graphe pondéré.
-    \item \textbf{A*} : combinant la distance parcourue et une heuristique basée sur la distance de Manhattan.
-\end{itemize}
-
-Algorithmes décisionnels avec heuristiques :
-Pour décider des mouvements, nous avons implémenté :
-\begin{itemize}
-    \item \textbf{Minimax} : pour simuler les choix du joueur et de l'adversaire sur plusieurs coups.
-    \item \textbf{Alpha-Beta} : optimisation de Minimax avec coupes pour réduire l'espace de recherche.
-\end{itemize}
-
-Les heuristiques utilisées pour évaluer les positions incluent :
-\begin{itemize}
-    \item Distance de Manhattan jusqu'à Pac-Man.
-    \item Recherche des \textit{power pellets} et coins non visités.
-    \item Positions récemment visitées pour éviter les répétitions.
-    \item Pondération combinée pour chaque critère.
-\end{itemize}
-
-
-
-% ================================================================================================
-\chapter{Affichage}
-\entetegauche{CLAVEILLE Hugo}
-\section{Debut de l'affichage avec turtle}
-Au début du projet, en parallèle de l'implémentation de la première version du générateur de labyrinthe, nous avons commencé à travailler sur l'affichage du labyrinthe.
-Nous avons utilisé le module turtle de Python pour cela car, étant simple d'utilisation, il nous a permis de rapidement visualiser les labyrinthes générés afin de vérifier que le générateur fonctionnait correctement.
-
-
-\begin{figure}[H]
-    \centering
-    \begin{minipage}{0.20\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{assets/affichage_turtle.png}
-        % \caption{Affichage noir et blanc}
-    \end{minipage}
-    % \hfill
-    \hspace{2cm}
-    \begin{minipage}{0.20\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{assets/affichage_turtle_color.png}
-        % \caption{Affichage en couleur}
-    \end{minipage}
-    \caption{Affichage d'un labyrinthe avec turtle}
-    \label{fig:affichage_turtle}
-\end{figure}
-
-Nous avons aussi implémenté une fonction de remplissage des cases du labyrinthe avec des couleurs différentes selon le degré de chaque cellule (nombre de murs autour de la cellule).
-Ca nous a permis de mieux visualiser la structure du labyrinthe et d'identifier rapidement les zones quand le labyrinthe était complexe.
-\section{Affichage avancé avec Pygame}
-Rapidement, nous avons rencontré les limites de l'affichage avec turtle, notamment en termes de performance, pour un labyrinthe de taille importante (plus de 10x10) l'affichage pouvait prendre plusieurs secondes.
-Nous avons donc décidé de passer à Pygame, une bibliothèque plus performante et plus flexible pour l'affichage graphique en Python.
-Avec Pygame, nous avons pu non seulement améliorer les performances d'affichage, mais aussi ajouter des fonctionnalités interactives, comme la gestion des événements clavier pour regénérer un nouveau labyrinthe ou des entrées utilisateur pour modifier les paramètres du labyrinthe en temps réel.
-\begin{figure}[H]
-    \centering
-    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
-    \includegraphics[trim=5 0 5 5,clip,width=0.55\textwidth]{assets/affichage_pygame.png}
-    \caption{Affichage d'un labyrinthe avec Pygame}
-    \label{fig:affichage_pygame}
-\end{figure}
-Nous pouvons voir sur la figure \ref{fig:affichage_pygame} que nous avons plusieurs boutons qui nous permettent d'interagir avec le labyrinthe affiché :
-\begin{itemize}
-    \item Le bouton \textbf{NEW} permet de générer un nouveau labyrinthe
-    \item Le bouton \textbf{COLOR} fait apparaître les couleurs selon le degré des cellules comme avec turtle
-    \item Le bouton \textbf{COLOR2} permet de mettre en couleur les différentes zones du labyrinthe séparées dans le dictionnaire
-    \item Le bouton \textbf{POS} affiche les coordonnées des cellules 
-    \item Les imputs boxes \textbf{X} et \textbf{Y} permettent de modifier la taille du labyrinthe généré
-    \item Le bouton \textbf{SAVE} permet de sauvegarder l'image du labyrinthe affiché dans un fichier json
-\end{itemize}
-Cet affichage interactif nous a grandement aidé à tester le générateur de labyrinthe et nous a servi durant la quasi-totalité du projet pour visualiser les labyrinthes générés et vérifier le bon fonctionnement des différentes fonctionnalités implémentées.
-\section{Rendu final}
-Pour la fin du projet, nous avons du implémenter un joueur ainsi que des entités mobiles dans le labyrinthe.
-Nous avons donc entierement refait l'affichage avec Pygame pour intégrer ces nouvelles fonctionnalités.
-Nous en avont profité pour améliorer l'interface utilisateur en ajoutant des menus et en changeant le design du labyrinthe afin qu'il respecte mieux le thème du pacman original.
-\begin{figure}[H]
-    \begin{minipage}{0.5\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{assets/affichage_menu1.png}
-        \vspace{-0.5cm}
-        \caption{Menu Principal}
-        \label{fig:affichage_menu1}
-    \end{minipage}
-    % \hfill
-    \begin{minipage}{0.5\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{assets/affichage_menu2.png}
-        \vspace{-0.5cm}
-        \caption{Choix de labyrinthes}
-        \label{fig:affichage_choix_labyrinthes}
-    \end{minipage}
-    \begin{minipage}{0.5\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{assets/affichage_final.png}
-        \vspace{-0.5cm}
-        \caption{Affichage final du jeu}
-        \label{fig:affichage_final}
-    \end{minipage}
-    \begin{minipage}{0.519\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{assets/affichage_arrondi.png}
-        \vspace{-0.5cm}
-        \caption{Arrondis aux coins}
-        \label{fig:affichage_arrondi}
-    \end{minipage}
-\end{figure}
-Afin d'améliorer l'esthétique du labyrinthe, nous avons implémenté des arrondis aux coins des cases du labyrinthe : voir figure \ref{fig:affichage_arrondi}.
-Pour cela, nous avons du modifier la methode d'affichage en passant par une matrice de cases qui chacune, à l'initialisation,
-calcule ses coins arrondis (vers l'extérieur ou l'intérieur) en fonction des murs présents autour de la case.
-
-% ================================================================================================
 \chapter{Génération de labyrinthe}
 
 
@@ -358,7 +171,188 @@ Voici la liste des caractéristiques observées dans ces labyrinthes ainsi que l
     \end{minipage}
 \end{figure}
 
+
 % ================================================================================================
+\chapter{Affichage}
+\entetegauche{CLAVEILLE Hugo}
+\section{Debut de l'affichage avec turtle}
+Au début du projet, en parallèle de l'implémentation de la première version du générateur de labyrinthe, nous avons commencé à travailler sur l'affichage du labyrinthe.
+Nous avons utilisé le module turtle de Python pour cela car, étant simple d'utilisation, il nous a permis de rapidement visualiser les labyrinthes générés afin de vérifier que le générateur fonctionnait correctement.
+
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.20\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/affichage_turtle.png}
+        % \caption{Affichage noir et blanc}
+    \end{minipage}
+    % \hfill
+    \hspace{2cm}
+    \begin{minipage}{0.20\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/affichage_turtle_color.png}
+        % \caption{Affichage en couleur}
+    \end{minipage}
+    \caption{Affichage d'un labyrinthe avec turtle}
+    \label{fig:affichage_turtle}
+\end{figure}
+
+Nous avons aussi implémenté une fonction de remplissage des cases du labyrinthe avec des couleurs différentes selon le degré de chaque cellule (nombre de murs autour de la cellule).
+Ca nous a permis de mieux visualiser la structure du labyrinthe et d'identifier rapidement les zones quand le labyrinthe était complexe.
+\section{Affichage avancé avec Pygame}
+Rapidement, nous avons rencontré les limites de l'affichage avec turtle, notamment en termes de performance, pour un labyrinthe de taille importante (plus de 10x10) l'affichage pouvait prendre plusieurs secondes.
+Nous avons donc décidé de passer à Pygame, une bibliothèque plus performante et plus flexible pour l'affichage graphique en Python.
+Avec Pygame, nous avons pu non seulement améliorer les performances d'affichage, mais aussi ajouter des fonctionnalités interactives, comme la gestion des événements clavier pour regénérer un nouveau labyrinthe ou des entrées utilisateur pour modifier les paramètres du labyrinthe en temps réel.
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[trim=5 0 5 5,clip,width=0.55\textwidth]{assets/affichage_pygame.png}
+    \caption{Affichage d'un labyrinthe avec Pygame}
+    \label{fig:affichage_pygame}
+\end{figure}
+Nous pouvons voir sur la figure \ref{fig:affichage_pygame} que nous avons plusieurs boutons qui nous permettent d'interagir avec le labyrinthe affiché :
+\begin{itemize}
+    \item Le bouton \textbf{NEW} permet de générer un nouveau labyrinthe
+    \item Le bouton \textbf{COLOR} fait apparaître les couleurs selon le degré des cellules comme avec turtle
+    \item Le bouton \textbf{COLOR2} permet de mettre en couleur les différentes zones du labyrinthe séparées dans le dictionnaire
+    \item Le bouton \textbf{POS} affiche les coordonnées des cellules 
+    \item Les imputs boxes \textbf{X} et \textbf{Y} permettent de modifier la taille du labyrinthe généré
+    \item Le bouton \textbf{SAVE} permet de sauvegarder l'image du labyrinthe affiché dans un fichier json
+\end{itemize}
+Cet affichage interactif nous a grandement aidé à tester le générateur de labyrinthe et nous a servi durant la quasi-totalité du projet pour visualiser les labyrinthes générés et vérifier le bon fonctionnement des différentes fonctionnalités implémentées.
+\section{Rendu final}
+Pour la fin du projet, nous avons du implémenter un joueur ainsi que des entités mobiles dans le labyrinthe.
+Nous avons donc entierement refait l'affichage avec Pygame pour intégrer ces nouvelles fonctionnalités.
+Nous en avont profité pour améliorer l'interface utilisateur en ajoutant des menus et en changeant le design du labyrinthe afin qu'il respecte mieux le thème du pacman original.
+\begin{figure}[H]
+    \begin{minipage}{0.5\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/affichage_menu1.png}
+        \vspace{-0.5cm}
+        \caption{Menu Principal}
+        \label{fig:affichage_menu1}
+    \end{minipage}
+    % \hfill
+    \begin{minipage}{0.5\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/affichage_menu2.png}
+        \vspace{-0.5cm}
+        \caption{Choix de labyrinthes}
+        \label{fig:affichage_choix_labyrinthes}
+    \end{minipage}
+    \begin{minipage}{0.5\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/affichage_final.png}
+        \vspace{-0.5cm}
+        \caption{Affichage final du jeu}
+        \label{fig:affichage_final}
+    \end{minipage}
+    \begin{minipage}{0.519\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/affichage_arrondi.png}
+        \vspace{-0.5cm}
+        \caption{Arrondis aux coins}
+        \label{fig:affichage_arrondi}
+    \end{minipage}
+\end{figure}
+Afin d'améliorer l'esthétique du labyrinthe, nous avons implémenté des arrondis aux coins des cases du labyrinthe : voir figure \ref{fig:affichage_arrondi}.
+Pour cela, nous avons du modifier la methode d'affichage en passant par une matrice de cases qui chacune, à l'initialisation,
+calcule ses coins arrondis (vers l'extérieur ou l'intérieur) en fonction des murs présents autour de la case.
+
+% ================================================================================================
+
+% ================================================================================================
+
+\chapter{Logique des agents Pac-Man}
+\entetegauche{CUVILLIEZ Fiona}
+\section{Introduction}
+Le fichier BaseAgent.py définit une classe de base pour tous les agents du jeu Pac-Man (fantômes et Pac-Man). Chaque agent peut décider d’une action en fonction de l’état actuel du jeu (GameState). Les agents héritent de BaseAgent et surchargent la méthode chooseMove pour implémenter un comportement propre à chacun.
+\section{Structure de BaseAgent}
+Nous avons mis en place un système multi-agents, c'est-à-dire plusieurs entités autonomes (agents) qui perçoivent leur environnement (avec la classe GameState), prennent des décisions localement (notamment avec la fonction chooseMove) et intéragissent entre elles, soit par coopération, soit par compétition.
+
+Agents autonomes : chaque fantôme et Pac-Man est un agent indépendant, avec sa propre stratégie (chooseMove), mémoire (recent\_positions, visited\_positions) et objectif (maximize ou minimize).
+
+Perception locale : chaque agent sait où se trouvent les autres sauf le fantôme Clyde qui lui essaye de trouver la position de Pac-Man.
+
+Décision stratégique : utilisation de MinMax, AlphaBeta, A*, bfs, dijkstra, heuristiques, etc. pour choisir la meilleure action selon son rôle.
+
+Interaction : les agents interagissent via le plateau de jeu les déplacements de Pac-Man influencent les fantômes et vice versa.
+
+Types de relations entre agents :
+Compétition : Pac-Man et les fantômes ont des objectifs opposés (poursuite vs fuite).
+Coordination implicite : certains fantômes (Inky) utilisent la position de Blinky pour prendre des décisions, ce qui introduit une forme de coopération stratégique.
+
+Afin d'éviter une boucle sur les mêmes cases, nous avons mis en place un système de mémoire pour chaque agent recent\_positions. Il s'agit d'une file (queue en anglais) qui nous permet de stocker les n précédentes positions de l'agents selon la taille que l'on donne à la file. Par exemple, pour PacManAgent self.recent\_positions = deque(maxlen=5) ici on sauvegarde les n=5 dernières positions.
+On enfile ainsi la dernière position du Pac-Man à la fin de la file. Si la file est déjà de taille n, on défile, il s'agit toujours de la première position de la file.
+
+
+
+
+
+
+
+
+\section{Sous-classes des fantômes}
+Au départ, nous nous sommes calqués au Pac-Man original quant à la conception des comportements des fantômes. Cependant, nous avons décidés de modifier ces comportements par différentes méthodes de recherches afin de pouvoir comparer quel fantôme(méthode) atteind le plus vite le Pac-Man et déclenche ainsi le Game Over.
+\begin{table}[h!]
+\centering
+\begin{tabular}{|c|c|p{5cm}|p{5cm}|}
+\hline
+\textbf{Fantôme} & \textbf{Couleur} & \textbf{Comportement} & \textbf{Méthode de recherche} \\ \hline
+Blinky & Rouge & Chasseur direct pour suivre Pac-Man. & A* avec comme heuristique la distance de Manhattan.\\ \hline
+Inky & Cyan & Dépend de Blinky et choisit une direction plus imprévisible. & Ne connaît pas la position du Pac-Man et le cherche. \\ \hline
+Pinky & Rose & Ambusher, prévoit la position future de Pac-Man (4 coups) . & Choisit son prochain coup avec un MiniMax et des heuristiques \\ \hline
+Clyde & Orange & Alterne entre poursuite et fuite selon la distance (dist $<$ 4). & Utilise la distance de Manhattan uniquement. \\ \hline
+\end{tabular}
+\caption{Sous-classes des fantômes, leurs comportements et leurs méthodes de recherches}
+\label{tab:ghosts}
+\end{table}
+
+
+\section{PacmanAgent}
+Pac-Man hérite aussi de BaseAgent. Son comportement se base sur trois stratégies :
+
+- Chasse les fantômes si l'état du Pac-Man est powered=True, le Pac-Man a mangé une power pellets et est invincible pendant quelques secondes et ne fuit plus les fantômes. Il cherche ainsi à minimiser la distance avec le fantôme le plus proche si ce dernier est toujours en vie ( variable alive dans game.py et récupérée dans un tableau) afin d'éviter de chasser inutilement un fantôme déjà mangé. On utilise alors l'algorithme de recherche A* pour atteindre le fantôme.
+
+- Si le Pac-Man a powered=False, il est alors vulnérable et doit alterner entre fuite des fantômes et recherche des power pellets/ découverte des cellules du labyrinthes qui n'ont pas encore été visitées. : 
+ - Fuite des fantômes proches (dist <= 10) : maximise la distance avec le fantôme le plus proche.
+- Exploration : Soit il visite les coins car c'est là que les power pellets sont placées seulement si dist <= 10 et que le coin n'a pas encore été visité car les power pellets ne réapparaissent pas.
+ Soit il visite les cases non visitées pour maximiser le score.
+    
+Pac-Man utilise également recent\_positions pour éviter de tourner en rond et visited\_corners pour mémoriser les coins atteints.
+
+\section{Algorithmes et heuristiques}
+
+Pour la partie intelligence artificielle de notre projet Pac-Man, nous avons procédé par étapes.  
+
+Choix simple de mouvement :
+Dans un premier temps, le mouvement suivant du fantôme était choisi en évaluant les positions légales selon la \textbf{distance de Manhattan} jusqu'à Pac-Man. 
+
+Algorithmes de recherche de chemin :
+Nous avons ensuite implémenté des algorithmes de recherche de graphe classiques pour calculer le chemin optimal :
+\begin{itemize}
+    \item \textbf{BFS (Breadth-First Search)} : pour trouver le chemin le plus court jusqu'à Pac-Man.
+    \item \textbf{Dijkstra} : pour obtenir la distance minimale dans un graphe pondéré.
+    \item \textbf{A*} : combinant la distance parcourue et une heuristique basée sur la distance de Manhattan.
+\end{itemize}
+
+Algorithmes décisionnels avec heuristiques :
+Pour décider des mouvements, nous avons implémenté :
+\begin{itemize}
+    \item \textbf{Minimax} : pour simuler les choix du joueur et de l'adversaire sur plusieurs coups.
+    \item \textbf{Alpha-Beta} : optimisation de Minimax avec coupes pour réduire l'espace de recherche.
+\end{itemize}
+
+Les heuristiques utilisées pour évaluer les positions incluent :
+\begin{itemize}
+    \item Distance de Manhattan jusqu'à Pac-Man.
+    \item Recherche des \textit{power pellets} et coins non visités.
+    \item Positions récemment visitées pour éviter les répétitions.
+    \item Pondération combinée pour chaque critère.
+\end{itemize}
+
+
 
 
 \end{document}
