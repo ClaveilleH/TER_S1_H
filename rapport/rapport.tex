@@ -1,12 +1,14 @@
 \documentclass{rapportClass} % Classe de document (rapport)
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
 
-
+% -- test 
 
 \title{Rapport de Projet}
 \author{Hugo CLAVEILLE, Fiona CUVILLIEZ, Jade FRELAT}
 % -- Master 1 Informatique
 \date{\today}
-
 
 
 
@@ -20,6 +22,7 @@
 %   \renewcommand{\headrulewidth}{0.4pt}
 % }
 
+
 \begin{document}
 
 \begin{titlepage}
@@ -27,7 +30,7 @@
     
     \begin{center}
         % Logo en haut
-        \includegraphics[width=1\textwidth]{logo.png}\\[2cm]
+        \includegraphics[width=1\textwidth]{assets/logo.png}\\[2cm]
         
         % Titre
         {\Huge \textbf{Rapport de Projet}}\\[1cm]
@@ -54,114 +57,301 @@
 \tableofcontents
 \newpage
 
-% ======================================================================================================================
-\chapter{Introduction}
-Dans le cadre de l'Unité d'Enseignement de Travaux d’Etudes et de Recherche du premier semestre de l'année 2025 - 2026,
 
-il nous a été demandé de réaliser un projet individuel
-visant à étudier et implémenter des méthodes de transmission optimisée de données.
-La transmission de tableaux d’entiers constitue un problème fondamental dans de nombreux systèmes
-informatiques et réseaux, en particulier pour les applications nécessitant un échange rapide et
-efficace de grandes quantités de données. Ce projet s’inscrit donc dans un contexte pratique où
-la performance et l’efficacité des transferts d’information sont essentielles.
-
-L’objectif est d’étudier différentes méthodes de compression de ces tableaux afin de réduire le nombre
-de bits transmis tout en conservant un accès direct à chaque élément. La méthode choisie, appelée Bit Packing,
-représente chaque entier avec le minimum de bits nécessaires, regroupé ensuite dans des entiers standards
-pour la transmission. Deux variantes seront explorées : une autorisant l’écriture d’un entier compressé sur
-deux entiers consécutifs, et une qui ne le permet pas. Le projet inclut également des benchmarks pour évaluer les gains de performance.
-
-La gestion des débordements (overflow) est un aspect crucial de ce projet. En effet, lorsque les entiers à compresser
-dépasse la capacité de bits allouée, il est nécessaire de mettre en place une stratégie efficace pour gérer ces cas.
-La méthode choisie consiste à utiliser des entiers supplémentaires pour stocker les valeurs qui ne peuvent pas être représentées
-dans le format compressé initial. Cette approche permet de maintenir l’intégrité des données tout en optimisant l’espace de stockage.
+\chapter{Génération de labyrinthe}
 
 
-
-
-
-
-% ======================================================================================================================
-\chapter{Présentation du problème et des objectifs}
-
-L’objectif principal du projet est de concevoir et comparer deux méthodes de compression
-de tableaux d’entiers en utilisant le principe du \textit{Bit Packing}.
-Chaque entier est représenté à l’aide du nombre minimal de bits nécessaire, puis compacté dans un tableau
-d’entiers 32 bits standard.
-
-Deux variantes ont été implémentées :
-\begin{itemize}
-    \item \textbf{Méthode 1} : un entier compressé peut être réparti sur deux entiers consécutifs.
-    \item \textbf{Méthode 2} : un entier compressé doit être contenu dans un seul entier.
-\end{itemize}
-
-\vspace{1em}
-Le but de ces deux approches est de déterminer laquelle offre le meilleur compromis entre
-temps de compression, temps de décompression et accessibilité directe à un élément donné.
-Des benchmarks automatisés ont été mis en place pour comparer ces deux méthodes sur des tailles
-de tableaux croissantes, distributions différentes ainsi que différents niveaux de compression (nombre de bits par entier).
-
-
-% ======================================================================================================================
-
-\chapter{PARTIE Fiona}
-\entetegauche{CUVILLIEZ Fiona}
-\section{Exemple de sous partie}
-\subsection{exemple de sous-sous partie}
-\section{Exemple de sous partie}
-\subsection{exemple de sous-sous partie}
-\subsubsection{exemple de sous-sous-sous partie}
-
-% ================================================================================================
-\chapter{PARTIE Hugo}
-\entetegauche{CLAVEILLE Hugo}
-\section{Exemple de sous partie}
-\subsection{exemple de sous-sous partie}
-% texte généré pour tester la mise en page
-\lipsum[1-3]
-\section{Exemple de sous partie}
-\subsection{exemple de sous-sous partie}
-\subsubsection{exemple de sous-sous-sous partie}
-
-% ================================================================================================
-\chapter{PARTIE Jade}
 \entetegauche{FRELAT Jade}
-\section{Exemple de sous partie}
-\subsection{exemple de sous-sous partie}
-\section{Exemple de sous partie}
-\subsection{exemple de sous-sous partie}
-\subsubsection{exemple de sous-sous-sous partie}
 
+\section{Labyrinthes parfaits}
+La première étape pour produire un jeu de type \textit{Pac-Man} a consisté à générer des labyrinthes.
+Avant de créer des labyrinthes spécifiques à \textit{Pac-Man}, nous avons commencé par générer des labyrinthes dits \textit{parfaits},
+car ceux-ci sont plus simples à construire grâce à des algorithmes bien connus.
 
+Un labyrinthe est dit parfait si chaque cellule est reliée à toutes les autres par un chemin unique.
+Par conséquent, dans un labyrinthe parfait, il n’existe ni boucle ni zone inaccessible.
+
+Après avoir étudié différents algorithmes de génération de labyrinthes parfaits, nous avons opté pour l’algorithme de \textit{backtracking}.
+Dans cette modélisation, le labyrinthe est représenté par un graphe dans lequel les sommets représentent les cellules
+et les arêtes représentent les connexions entre deux cellules (l’absence d’arête correspondant à un mur).
+
+Cet algorithme repose sur un parcours en profondeur (\textit{Depth-First Search}, DFS).
+À chaque étape, il crée une connexion vers une cellule adjacente encore non visitée,
+formant ainsi des chemins jusqu’à ce que toutes les cellules du labyrinthe aient été visitées.
+
+\section{Labyrinthe Pac-Man}
+Maintenant que nous sommes capables de générer des labyrinthes parfaits, l’objectif est de créer des labyrinthes similaires à ceux du jeu original \textit{Pac-Man}.
+Voici la liste des caractéristiques observées dans ces labyrinthes ainsi que la manière dont nous avons choisi de les implémenter :
+\vspace{0.5cm}
+\begin{itemize}
+    \item \textbf{Présence de zones inaccessibles, notamment la \textit{ghost house}}\\
+    L’algorithme de backtracking est empêché de traverser ces zones afin d’éviter toute connexion avec l’extérieur.
+    L’intérieur de ces zones est ensuite rempli de connexions internes afin de former un espace isolé.
+    \vspace{0.5cm}
+
+    \item \textbf{Présence d’un passage secret}\\
+    Lors de l’initialisation, des murs sont volontairement placés au centre des extrémités gauche et droite du labyrinthe afin de créer l’entrée du passage secret.
+    Les deux cellules correspondantes sont ensuite reliées par une arête, permettant le déplacement d’un bord à l’autre de la carte.
+    \vspace{0.5cm}
+
+    \item \textbf{Présence de longs couloirs}\\
+    Les probabilités de sélection des cellules adjacentes lors du backtracking sont pondérées afin de favoriser  des chemins plus rectilignes.
+    \vspace{0.5cm}
+
+    \item \textbf{Absence d’impasses}\\
+    Une fois une première ébauche du labyrinthe générée, chaque cellule ne possédant qu’une seule connexion est détectée.
+    Une connexion supplémentaire lui est alors ajoutée, en évitant toute liaison vers les zones inaccessibles.
+    \vspace{0.5cm}
+
+    \item \textbf{Présence de boucles}\\
+    Le labyrinthe étant initialement connexe, l’ajout de nouvelles connexions lors de l’étape précédente entraîne la création de cycle.
+    \vspace{0.5cm}
+
+    \item \textbf{Grande accessibilité}\\
+    Des murs sont supprimés de manière aléatoire afin d’augmenter la liberté de déplacement du joueur et des fantômes.
+    \vspace{0.5cm}
+
+    \item \textbf{Symétrie verticale}\\
+    Lorsque la largeur finale du labyrinthe est impaire, la symétrie est réalisée par rapport à la colonne de cellules la plus à droite du labyrinthe initial.
+    Cette colonne devient l’axe de symétrie.
+    Lorsque la largeur finale est paire,l’approche la plus intuitive consisterait à réaliser une symétrie par rapport au mur droit. Ce qui aurait pour effet de créer une ligne continue au centre du labyrinthe final.
+    Pour éviter ce problème, nous avons choisi d’appliquer la même méthode que pour le cas impair, en effectuant la symétrie par rapport à la colonne de cellules droite.
+    Une fois la symétrie réalisée, la colonne centrale correspondant à l’axe de symétrie est supprimée.
+    
+\end{itemize}
+\section{Exemple}
+
+\begin{figure}[H]
+    \begin{minipage}{0.5\textwidth}
+        \centering
+        \includegraphics[width=0.7\linewidth]{assets/labyrinthe base.png}
+        \vspace{-0.5cm}
+        \caption{Labyrinthe parfait}
+        \label{fig:Labyrinthe parfait}
+    \end{minipage}
+    % \hfill
+    \begin{minipage}{0.5\textwidth}
+        \centering
+        \includegraphics[width=0.7\linewidth]{assets/labyrinthe proba.png}
+        \vspace{-0.5cm}
+        \caption{Labyrinthe pondéré}
+        \label{fig:Labyrinthe pondéré}
+    \end{minipage}
+    \vspace{1 cm}
+
+    \begin{minipage}{0.5\textwidth}
+        \centering
+        \includegraphics[width=0.7\linewidth]{assets/labyrinthe sans impasse.png}
+        \vspace{-0.5cm}
+        \caption{Labyrinthe cyclique}
+        \label{fig:Labyrinthe cyclique}
+    \end{minipage}
+    \begin{minipage}{0.519\textwidth}
+        \centering
+        \includegraphics[width=0.7\linewidth]{assets/labyrinthe symetrie.png}
+        \vspace{-0.5cm}
+        \caption{Labyrinthe symétrique}
+        \label{fig:Labyrinthe symétrique}
+    \end{minipage}
+     \vspace{1cm}
+
+    \begin{minipage}{0.5\textwidth}
+        \centering
+        \includegraphics[width=0.7\textwidth]{assets/labyrinthe ghosthouse zonesfermes tunels.png}
+        \vspace{-0.5cm}
+        \caption{Labyrinthe non connexe}
+        \label{fig:Labyrinthe innaccesible}
+    \end{minipage}
+    \begin{minipage}{0.519\textwidth}
+        \centering
+        \includegraphics[width=0.7\linewidth]{assets/labyrinthe casse.png}
+        \vspace{-0.5cm}
+        \caption{Labyrinthe final}
+        \label{fig:Labyrinthe final}
+    \end{minipage}
+\end{figure}
 
 
 % ================================================================================================
-\chapter{Conception et Implémentation}
+\chapter{Affichage}
+\entetegauche{CLAVEILLE Hugo}
+\section{Debut de l'affichage avec turtle}
+Au début du projet, en parallèle de l'implémentation de la première version du générateur de labyrinthe, nous avons commencé à travailler sur l'affichage du labyrinthe.
+Nous avons utilisé le module turtle de Python pour cela car, étant simple d'utilisation, il nous a permis de rapidement visualiser les labyrinthes générés afin de vérifier que le générateur fonctionnait correctement.
 
-\section{Structure générale du projet}
-Le projet est structuré autour de trois composants principaux :
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.20\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/affichage_turtle.png}
+        % \caption{Affichage noir et blanc}
+    \end{minipage}
+    % \hfill
+    \hspace{2cm}
+    \begin{minipage}{0.20\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/affichage_turtle_color.png}
+        % \caption{Affichage en couleur}
+    \end{minipage}
+    \caption{Affichage d'un labyrinthe avec turtle}
+    \label{fig:affichage_turtle}
+\end{figure}
+
+Nous avons aussi implémenté une fonction de remplissage des cases du labyrinthe avec des couleurs différentes selon le degré de chaque cellule (nombre de murs autour de la cellule).
+Ca nous a permis de mieux visualiser la structure du labyrinthe et d'identifier rapidement les zones quand le labyrinthe était complexe.
+\section{Affichage avancé avec Pygame}
+Rapidement, nous avons rencontré les limites de l'affichage avec turtle, notamment en termes de performance, pour un labyrinthe de taille importante (plus de 10x10) l'affichage pouvait prendre plusieurs secondes.
+Nous avons donc décidé de passer à Pygame, une bibliothèque plus performante et plus flexible pour l'affichage graphique en Python.
+Avec Pygame, nous avons pu non seulement améliorer les performances d'affichage, mais aussi ajouter des fonctionnalités interactives, comme la gestion des événements clavier pour regénérer un nouveau labyrinthe ou des entrées utilisateur pour modifier les paramètres du labyrinthe en temps réel.
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[trim=5 0 5 5,clip,width=0.55\textwidth]{assets/affichage_pygame.png}
+    \caption{Affichage d'un labyrinthe avec Pygame}
+    \label{fig:affichage_pygame}
+\end{figure}
+Nous pouvons voir sur la figure \ref{fig:affichage_pygame} que nous avons plusieurs boutons qui nous permettent d'interagir avec le labyrinthe affiché :
 \begin{itemize}
-    \item Les classes \texttt{Method1Compressor} et \texttt{Method2Compressor} implémentant les deux méthodes de compression ;
-    \item Un module de \textbf{benchmark} mesurant les performances pour différentes tailles de tableaux et valeurs de \texttt{maxbit} ;
-    \item Un générateur de données permettant de produire des listes d'entiers selon plusieurs distributions (aléatoire uniforme, croissante, bruitée).
+    \item Le bouton \textbf{NEW} permet de générer un nouveau labyrinthe
+    \item Le bouton \textbf{COLOR} fait apparaître les couleurs selon le degré des cellules comme avec turtle
+    \item Le bouton \textbf{COLOR2} permet de mettre en couleur les différentes zones du labyrinthe séparées dans le dictionnaire
+    \item Le bouton \textbf{POS} affiche les coordonnées des cellules 
+    \item Les imputs boxes \textbf{X} et \textbf{Y} permettent de modifier la taille du labyrinthe généré
+    \item Le bouton \textbf{SAVE} permet de sauvegarder l'image du labyrinthe affiché dans un fichier json
+\end{itemize}
+Cet affichage interactif nous a grandement aidé à tester le générateur de labyrinthe et nous a servi durant la quasi-totalité du projet pour visualiser les labyrinthes générés et vérifier le bon fonctionnement des différentes fonctionnalités implémentées.
+\section{Rendu final}
+Pour la fin du projet, nous avons du implémenter un joueur ainsi que des entités mobiles dans le labyrinthe.
+Nous avons donc entierement refait l'affichage avec Pygame pour intégrer ces nouvelles fonctionnalités.
+Nous en avont profité pour améliorer l'interface utilisateur en ajoutant des menus et en changeant le design du labyrinthe afin qu'il respecte mieux le thème du pacman original.
+\begin{figure}[H]
+    \begin{minipage}{0.5\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/affichage_menu1.png}
+        \vspace{-0.5cm}
+        \caption{Menu Principal}
+        \label{fig:affichage_menu1}
+    \end{minipage}
+    % \hfill
+    \begin{minipage}{0.5\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/affichage_menu2.png}
+        \vspace{-0.5cm}
+        \caption{Choix de labyrinthes}
+        \label{fig:affichage_choix_labyrinthes}
+    \end{minipage}
+    \begin{minipage}{0.5\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/affichage_final.png}
+        \vspace{-0.5cm}
+        \caption{Affichage final du jeu}
+        \label{fig:affichage_final}
+    \end{minipage}
+    \begin{minipage}{0.519\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{assets/affichage_arrondi.png}
+        \vspace{-0.5cm}
+        \caption{Arrondis aux coins}
+        \label{fig:affichage_arrondi}
+    \end{minipage}
+\end{figure}
+Afin d'améliorer l'esthétique du labyrinthe, nous avons implémenté des arrondis aux coins des cases du labyrinthe : voir figure \ref{fig:affichage_arrondi}.
+Pour cela, nous avons du modifier la methode d'affichage en passant par une matrice de cases qui chacune, à l'initialisation,
+calcule ses coins arrondis (vers l'extérieur ou l'intérieur) en fonction des murs présents autour de la case.
+
+% ================================================================================================
+
+% ================================================================================================
+
+\chapter{Logique des agents Pac-Man}
+\entetegauche{CUVILLIEZ Fiona}
+\section{Introduction}
+Le fichier BaseAgent.py définit une classe de base pour tous les agents du jeu Pac-Man (fantômes et Pac-Man). Chaque agent peut décider d’une action en fonction de l’état actuel du jeu (GameState). Les agents héritent de BaseAgent et surchargent la méthode chooseMove pour implémenter un comportement propre à chacun.
+\section{Structure de BaseAgent}
+Nous avons mis en place un système multi-agents, c'est-à-dire plusieurs entités autonomes (agents) qui perçoivent leur environnement (avec la classe GameState), prennent des décisions localement (notamment avec la fonction chooseMove) et intéragissent entre elles, soit par coopération, soit par compétition.
+
+Agents autonomes : chaque fantôme et Pac-Man est un agent indépendant, avec sa propre stratégie (chooseMove), mémoire (recent\_positions, visited\_positions) et objectif (maximize ou minimize).
+
+Perception locale : chaque agent sait où se trouvent les autres sauf le fantôme Clyde qui lui essaye de trouver la position de Pac-Man.
+
+Décision stratégique : utilisation de MinMax, AlphaBeta, A*, bfs, dijkstra, heuristiques, etc. pour choisir la meilleure action selon son rôle.
+
+Interaction : les agents interagissent via le plateau de jeu les déplacements de Pac-Man influencent les fantômes et vice versa.
+
+Types de relations entre agents :
+Compétition : Pac-Man et les fantômes ont des objectifs opposés (poursuite vs fuite).
+Coordination implicite : certains fantômes (Inky) utilisent la position de Blinky pour prendre des décisions, ce qui introduit une forme de coopération stratégique.
+
+Afin d'éviter une boucle sur les mêmes cases, nous avons mis en place un système de mémoire pour chaque agent recent\_positions. Il s'agit d'une file (queue en anglais) qui nous permet de stocker les n précédentes positions de l'agents selon la taille que l'on donne à la file. Par exemple, pour PacManAgent self.recent\_positions = deque(maxlen=5) ici on sauvegarde les n=5 dernières positions.
+On enfile ainsi la dernière position du Pac-Man à la fin de la file. Si la file est déjà de taille n, on défile, il s'agit toujours de la première position de la file.
+
+
+
+
+
+
+
+
+\section{Sous-classes des fantômes}
+Au départ, nous nous sommes calqués au Pac-Man original quant à la conception des comportements des fantômes. Cependant, nous avons décidés de modifier ces comportements par différentes méthodes de recherches afin de pouvoir comparer quel fantôme(méthode) atteind le plus vite le Pac-Man et déclenche ainsi le Game Over.
+\begin{table}[h!]
+\centering
+\begin{tabular}{|c|c|p{5cm}|p{5cm}|}
+\hline
+\textbf{Fantôme} & \textbf{Couleur} & \textbf{Comportement} & \textbf{Méthode de recherche} \\ \hline
+Blinky & Rouge & Chasseur direct pour suivre Pac-Man. & A* avec comme heuristique la distance de Manhattan.\\ \hline
+Inky & Cyan & Dépend de Blinky et choisit une direction plus imprévisible. & Ne connaît pas la position du Pac-Man et le cherche. \\ \hline
+Pinky & Rose & Ambusher, prévoit la position future de Pac-Man (4 coups) . & Choisit son prochain coup avec un MiniMax et des heuristiques \\ \hline
+Clyde & Orange & Alterne entre poursuite et fuite selon la distance (dist $<$ 4). & Utilise la distance de Manhattan uniquement. \\ \hline
+\end{tabular}
+\caption{Sous-classes des fantômes, leurs comportements et leurs méthodes de recherches}
+\label{tab:ghosts}
+\end{table}
+
+
+\section{PacmanAgent}
+Pac-Man hérite aussi de BaseAgent. Son comportement se base sur trois stratégies :
+
+- Chasse les fantômes si l'état du Pac-Man est powered=True, le Pac-Man a mangé une power pellets et est invincible pendant quelques secondes et ne fuit plus les fantômes. Il cherche ainsi à minimiser la distance avec le fantôme le plus proche si ce dernier est toujours en vie ( variable alive dans game.py et récupérée dans un tableau) afin d'éviter de chasser inutilement un fantôme déjà mangé. On utilise alors l'algorithme de recherche A* pour atteindre le fantôme.
+
+- Si le Pac-Man a powered=False, il est alors vulnérable et doit alterner entre fuite des fantômes et recherche des power pellets/ découverte des cellules du labyrinthes qui n'ont pas encore été visitées. : 
+ - Fuite des fantômes proches (dist <= 10) : maximise la distance avec le fantôme le plus proche.
+- Exploration : Soit il visite les coins car c'est là que les power pellets sont placées seulement si dist <= 10 et que le coin n'a pas encore été visité car les power pellets ne réapparaissent pas.
+ Soit il visite les cases non visitées pour maximiser le score.
+    
+Pac-Man utilise également recent\_positions pour éviter de tourner en rond et visited\_corners pour mémoriser les coins atteints.
+
+\section{Algorithmes et heuristiques}
+
+Pour la partie intelligence artificielle de notre projet Pac-Man, nous avons procédé par étapes.  
+
+Choix simple de mouvement :
+Dans un premier temps, le mouvement suivant du fantôme était choisi en évaluant les positions légales selon la \textbf{distance de Manhattan} jusqu'à Pac-Man. 
+
+Algorithmes de recherche de chemin :
+Nous avons ensuite implémenté des algorithmes de recherche de graphe classiques pour calculer le chemin optimal :
+\begin{itemize}
+    \item \textbf{BFS (Breadth-First Search)} : pour trouver le chemin le plus court jusqu'à Pac-Man.
+    \item \textbf{Dijkstra} : pour obtenir la distance minimale dans un graphe pondéré.
+    \item \textbf{A*} : combinant la distance parcourue et une heuristique basée sur la distance de Manhattan.
 \end{itemize}
 
-\section{Méthodes de compression}
-Les deux classes \texttt{Method1Compressor} et \texttt{Method2Compressor} héritent d'une classe de base \texttt{CompressorBase},
-qui définit l'interface commune pour la compression et la décompression.
-Chaque classe implémente les méthodes \texttt{compress()}, \texttt{decompress()} et \texttt{get()} selon la logique spécifique à chaque méthode.
+Algorithmes décisionnels avec heuristiques :
+Pour décider des mouvements, nous avons implémenté :
+\begin{itemize}
+    \item \textbf{Minimax} : pour simuler les choix du joueur et de l'adversaire sur plusieurs coups.
+    \item \textbf{Alpha-Beta} : optimisation de Minimax avec coupes pour réduire l'espace de recherche.
+\end{itemize}
 
-Les deux méthodes utilisent des algorithmes différents pour gérer la répartition des bits et l'accès aux éléments compressés, que nous détaillerons ci-dessous.
-Nous traiterons plus tard de la gestion des débordements (overflow) lorsque les entiers à compresser dépassent la capacité allouée.
-Chaque entier compressé utilisant un nombre de bits inférieur ou égal à \texttt{maxbit} est annoté d'un préfixe 0 avant sa représentation binaire.
-Si l'entier dépasse cette capacité, il est annoté d'un préfixe 1 et stocké dans une structure dédiée aux débordements, decrite dans la section suivante.
-Dans les deux méthodes, la taille du tableau d'origine, le nombre de bits par entier (\texttt{maxbit}) et le nombre de bits utilisés pour chaque entier compressé en overflow sont stockés dans l'en-tête du tableau compressé pour faciliter la décompression.
-\subsection{Méthode 1 : Entiers scindables}
-Dans cette méthode, un entier compressé peut être réparti sur deux entiers consécutifs.
-Cela permet une utilisation plus efficace de l'espace lorsque les entiers à compresser ne s'alignent pas parfaitement avec les limites des entiers 32 bits.
-Par exemple, si chaque entier compressé utilise 10 bits, trois entiers compressés peuvent être stockés dans un entier 32 bits,
-et le quatrième sera scindé entre le premier et le deuxième entier suivant. (voir Figure 3.1)
-Cette approche maximise l'utilisation de chaque bit disponible, mais complique légèrement la logique d'accès aux éléments compressés.
+Les heuristiques utilisées pour évaluer les positions incluent :
+\begin{itemize}
+    \item Distance de Manhattan jusqu'à Pac-Man.
+    \item Recherche des \textit{power pellets} et coins non visités.
+    \item Positions récemment visitées pour éviter les répétitions.
+    \item Pondération combinée pour chaque critère.
+\end{itemize}
+
 
 
 
