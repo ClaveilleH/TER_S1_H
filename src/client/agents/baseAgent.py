@@ -16,7 +16,7 @@ class BaseAgent:
         self.index = index
         self.maximize = maximize  # True = fuir, False = chasser
         self.distanceEval = distanceEval
-        self.recent_positions = deque(maxlen=3)
+        self.recent_positions = deque(maxlen=4)
         self.visited_positions = set()
 
     def chooseMove(self, state, legal, home):
@@ -297,7 +297,7 @@ class PacmanAgent(BaseAgent):  # Pac-Man
         self.current_dir = "DOWN"
         self.visited_corners = []
         self.last_pos = None
-        self.recent_positions = deque(maxlen=5)  # mémorise les 3 dernières positions
+        self.recent_positions = deque(maxlen=3)  # mémorise les 3 dernières positions
 
     def chooseMove(self, state, legal, powered):
         data = {

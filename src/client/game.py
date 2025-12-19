@@ -1382,6 +1382,7 @@ class Main:
             result = request_replay_session(maze_id)
             print("Session de replay reçue avec succès :", result)
             self.game.replay = True
+            self.player.elapsed_time = 0.0
             pygame.event.post(pygame.event.Event(MAZE_REPLAY_FETCH_DONE, {"result": result}))
         except Exception as e:
             print("Erreur lors de la récupération de la session de replay :", str(e))
