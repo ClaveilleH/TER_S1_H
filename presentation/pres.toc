@@ -1,0 +1,14 @@
+\beamer@sectionintoc {1}{Contexte et objectif}{3}{0}{1}
+\beamer@subsectionintoc {1}{1}{Présentation du projet}{3}{0}{1}
+\beamer@sectionintoc {2}{Génération du labyrinthe}{4}{0}{2}
+\beamer@sectionintoc {3}{Cloud}{4}{0}{3}
+\beamer@subsectionintoc {3}{1}{MongoDB}{4}{0}{3}
+\beamer@subsectionintoc {3}{2}{API}{5}{0}{3}
+\beamer@subsectionintoc {3}{3}{CI/CD}{13}{0}{3}
+\beamer@sectionintoc {4}{Client}{15}{0}{4}
+\beamer@sectionintoc {5}{Enregistrement des parties}{24}{0}{5}
+\beamer@sectionintoc {6}{IA}{24}{0}{6}
+\beamer@subsectionintoc {6}{1}{Structure de BaseAgent}{24}{0}{6}
+\beamer@subsectionintoc {6}{2}{Sous-classes des fantômes}{25}{0}{6}
+\beamer@subsectionintoc {6}{3}{PacmanAgent}{26}{0}{6}
+\beamer@subsectionintoc {6}{4}{Algorithmes et heuristiques}{27}{0}{6}

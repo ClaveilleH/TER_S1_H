@@ -1,0 +1,8 @@
+\frametitle{Affichage}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=\textwidth]{assets/affichage_final.png}
+    \caption{Jeu}
+    \label{fig:héritage}
+\end{figure}

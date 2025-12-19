@@ -1,4 +1,7 @@
 \documentclass{rapportClass} % Classe de document (rapport)
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
 
 % -- test 
 
@@ -18,6 +21,7 @@
 %   \fancyfoot[C]{\thepage}
 %   \renewcommand{\headrulewidth}{0.4pt}
 % }
+
 
 \begin{document}
 
@@ -60,20 +64,97 @@ Dans le cadre de l'Unité d'Enseignement de Travaux d’Etudes et de Recherche d
 
 
 
+======================================================================================================================
 
-% ======================================================================================================================
-\chapter{Présentation du problème et des objectifs}
-
-
-% ======================================================================================================================
-
-\chapter{PARTIE Fiona}
+\chapter{Logique des agents Pac-Man}
 \entetegauche{CUVILLIEZ Fiona}
-\section{Exemple de sous partie}
-\subsection{exemple de sous-sous partie}
-\section{Exemple de sous partie}
-\subsection{exemple de sous-sous partie}
-\subsubsection{exemple de sous-sous-sous partie}
+\section{Introduction}
+Le fichier BaseAgent.py définit une classe de base pour tous les agents du jeu Pac-Man (fantômes et Pac-Man). Chaque agent peut décider d’une action en fonction de l’état actuel du jeu (GameState). Les agents héritent de BaseAgent et surchargent la méthode chooseMove pour implémenter un comportement propre à chacun.
+\section{Structure de BaseAgent}
+Nous avons mis en place un système multi-agents, c'est-à-dire plusieurs entités autonomes (agents) qui perçoivent leur environnement (avec la classe GameState), prennent des décisions localement (notamment avec la fonction chooseMove) et intéragissent entre elles, soit par coopération, soit par compétition.
+
+Agents autonomes : chaque fantôme et Pac-Man est un agent indépendant, avec sa propre stratégie (chooseMove), mémoire (recent\_positions, visited\_positions) et objectif (maximize ou minimize).
+
+Perception locale : chaque agent sait où se trouvent les autres sauf le fantôme Clyde qui lui essaye de trouver la position de Pac-Man.
+
+Décision stratégique : utilisation de MinMax, AlphaBeta, A*, bfs, dijkstra, heuristiques, etc. pour choisir la meilleure action selon son rôle.
+
+Interaction : les agents interagissent via le plateau de jeu les déplacements de Pac-Man influencent les fantômes et vice versa.
+
+Types de relations entre agents :
+Compétition : Pac-Man et les fantômes ont des objectifs opposés (poursuite vs fuite).
+Coordination implicite : certains fantômes (Inky) utilisent la position de Blinky pour prendre des décisions, ce qui introduit une forme de coopération stratégique.
+
+Afin d'éviter une boucle sur les mêmes cases, nous avons mis en place un système de mémoire pour chaque agent recent\_positions. Il s'agit d'une file (queue en anglais) qui nous permet de stocker les n précédentes positions de l'agents selon la taille que l'on donne à la file. Par exemple, pour PacManAgent self.recent\_positions = deque(maxlen=5) ici on sauvegarde les n=5 dernières positions.
+On enfile ainsi la dernière position du Pac-Man à la fin de la file. Si la file est déjà de taille n, on défile, il s'agit toujours de la première position de la file.
+
+
+
+
+
+
+
+
+\section{Sous-classes des fantômes}
+Au départ, nous nous sommes calqués au Pac-Man original quant à la conception des comportements des fantômes. Cependant, nous avons décidés de modifier ces comportements par différentes méthodes de recherches afin de pouvoir comparer quel fantôme(méthode) atteind le plus vite le Pac-Man et déclenche ainsi le Game Over.
+\begin{table}[h!]
+\centering
+\begin{tabular}{|c|c|p{5cm}|p{5cm}|}
+\hline
+\textbf{Fantôme} & \textbf{Couleur} & \textbf{Comportement} & \textbf{Méthode de recherche} \\ \hline
+Blinky & Rouge & Chasseur direct pour suivre Pac-Man. & A* avec comme heuristique la distance de Manhattan.\\ \hline
+Inky & Cyan & Dépend de Blinky et choisit une direction plus imprévisible. & Ne connaît pas la position du Pac-Man et le cherche. \\ \hline
+Pinky & Rose & Ambusher, prévoit la position future de Pac-Man (4 coups) . & Choisit son prochain coup avec un MiniMax et des heuristiques \\ \hline
+Clyde & Orange & Alterne entre poursuite et fuite selon la distance (dist $<$ 4). & Utilise la distance de Manhattan uniquement. \\ \hline
+\end{tabular}
+\caption{Sous-classes des fantômes, leurs comportements et leurs méthodes de recherches}
+\label{tab:ghosts}
+\end{table}
+
+
+\section{PacmanAgent}
+Pac-Man hérite aussi de BaseAgent. Son comportement se base sur trois stratégies :
+
+- Chasse les fantômes si l'état du Pac-Man est powered=True, le Pac-Man a mangé une power pellets et est invincible pendant quelques secondes et ne fuit plus les fantômes. Il cherche ainsi à minimiser la distance avec le fantôme le plus proche si ce dernier est toujours en vie ( variable alive dans game.py et récupérée dans un tableau) afin d'éviter de chasser inutilement un fantôme déjà mangé. On utilise alors l'algorithme de recherche A* pour atteindre le fantôme.
+
+- Si le Pac-Man a powered=False, il est alors vulnérable et doit alterner entre fuite des fantômes et recherche des power pellets/ découverte des cellules du labyrinthes qui n'ont pas encore été visitées. : 
+ - Fuite des fantômes proches (dist <= 10) : maximise la distance avec le fantôme le plus proche.
+- Exploration : Soit il visite les coins car c'est là que les power pellets sont placées seulement si dist <= 10 et que le coin n'a pas encore été visité car les power pellets ne réapparaissent pas.
+ Soit il visite les cases non visitées pour maximiser le score.
+    
+Pac-Man utilise également recent\_positions pour éviter de tourner en rond et visited\_corners pour mémoriser les coins atteints.
+
+\section{Algorithmes et heuristiques}
+
+Pour la partie intelligence artificielle de notre projet Pac-Man, nous avons procédé par étapes.  
+
+Choix simple de mouvement :
+Dans un premier temps, le mouvement suivant du fantôme était choisi en évaluant les positions légales selon la \textbf{distance de Manhattan} jusqu'à Pac-Man. 
+
+Algorithmes de recherche de chemin :
+Nous avons ensuite implémenté des algorithmes de recherche de graphe classiques pour calculer le chemin optimal :
+\begin{itemize}
+    \item \textbf{BFS (Breadth-First Search)} : pour trouver le chemin le plus court jusqu'à Pac-Man.
+    \item \textbf{Dijkstra} : pour obtenir la distance minimale dans un graphe pondéré.
+    \item \textbf{A*} : combinant la distance parcourue et une heuristique basée sur la distance de Manhattan.
+\end{itemize}
+
+Algorithmes décisionnels avec heuristiques :
+Pour décider des mouvements, nous avons implémenté :
+\begin{itemize}
+    \item \textbf{Minimax} : pour simuler les choix du joueur et de l'adversaire sur plusieurs coups.
+    \item \textbf{Alpha-Beta} : optimisation de Minimax avec coupes pour réduire l'espace de recherche.
+\end{itemize}
+
+Les heuristiques utilisées pour évaluer les positions incluent :
+\begin{itemize}
+    \item Distance de Manhattan jusqu'à Pac-Man.
+    \item Recherche des \textit{power pellets} et coins non visités.
+    \item Positions récemment visitées pour éviter les répétitions.
+    \item Pondération combinée pour chaque critère.
+\end{itemize}
+
+
 
 % ================================================================================================
 \chapter{Affichage}
@@ -163,21 +244,121 @@ Afin d'améliorer l'esthétique du labyrinthe, nous avons implémenté des arron
 Pour cela, nous avons du modifier la methode d'affichage en passant par une matrice de cases qui chacune, à l'initialisation,
 calcule ses coins arrondis (vers l'extérieur ou l'intérieur) en fonction des murs présents autour de la case.
 
-
 % ================================================================================================
-\chapter{PARTIE Jade}
+\chapter{Génération de labyrinthe}
+
+
 \entetegauche{FRELAT Jade}
-\section{Exemple de sous partie}
-\subsection{exemple de sous-sous partie}
-\section{Exemple de sous partie}
-\subsection{exemple de sous-sous partie}
-\subsubsection{exemple de sous-sous-sous partie}
 
+\section{Labyrinthes parfaits}
+La première étape pour produire un jeu de type \textit{Pac-Man} a consisté à générer des labyrinthes.
+Avant de créer des labyrinthes spécifiques à \textit{Pac-Man}, nous avons commencé par générer des labyrinthes dits \textit{parfaits},
+car ceux-ci sont plus simples à construire grâce à des algorithmes bien connus.
 
+Un labyrinthe est dit parfait si chaque cellule est reliée à toutes les autres par un chemin unique.
+Par conséquent, dans un labyrinthe parfait, il n’existe ni boucle ni zone inaccessible.
 
+Après avoir étudié différents algorithmes de génération de labyrinthes parfaits, nous avons opté pour l’algorithme de \textit{backtracking}.
+Dans cette modélisation, le labyrinthe est représenté par un graphe dans lequel les sommets représentent les cellules
+et les arêtes représentent les connexions entre deux cellules (l’absence d’arête correspondant à un mur).
+
+Cet algorithme repose sur un parcours en profondeur (\textit{Depth-First Search}, DFS).
+À chaque étape, il crée une connexion vers une cellule adjacente encore non visitée,
+formant ainsi des chemins jusqu’à ce que toutes les cellules du labyrinthe aient été visitées.
+
+\section{Labyrinthe Pac-Man}
+Maintenant que nous sommes capables de générer des labyrinthes parfaits, l’objectif est de créer des labyrinthes similaires à ceux du jeu original \textit{Pac-Man}.
+Voici la liste des caractéristiques observées dans ces labyrinthes ainsi que la manière dont nous avons choisi de les implémenter :
+\vspace{0.5cm}
+\begin{itemize}
+    \item \textbf{Présence de zones inaccessibles, notamment la \textit{ghost house}}\\
+    L’algorithme de backtracking est empêché de traverser ces zones afin d’éviter toute connexion avec l’extérieur.
+    L’intérieur de ces zones est ensuite rempli de connexions internes afin de former un espace isolé.
+    \vspace{0.5cm}
+
+    \item \textbf{Présence d’un passage secret}\\
+    Lors de l’initialisation, des murs sont volontairement placés au centre des extrémités gauche et droite du labyrinthe afin de créer l’entrée du passage secret.
+    Les deux cellules correspondantes sont ensuite reliées par une arête, permettant le déplacement d’un bord à l’autre de la carte.
+    \vspace{0.5cm}
+
+    \item \textbf{Présence de longs couloirs}\\
+    Les probabilités de sélection des cellules adjacentes lors du backtracking sont pondérées afin de favoriser  des chemins plus rectilignes.
+    \vspace{0.5cm}
+
+    \item \textbf{Absence d’impasses}\\
+    Une fois une première ébauche du labyrinthe générée, chaque cellule ne possédant qu’une seule connexion est détectée.
+    Une connexion supplémentaire lui est alors ajoutée, en évitant toute liaison vers les zones inaccessibles.
+    \vspace{0.5cm}
+
+    \item \textbf{Présence de boucles}\\
+    Le labyrinthe étant initialement connexe, l’ajout de nouvelles connexions lors de l’étape précédente entraîne la création de cycle.
+    \vspace{0.5cm}
+
+    \item \textbf{Grande accessibilité}\\
+    Des murs sont supprimés de manière aléatoire afin d’augmenter la liberté de déplacement du joueur et des fantômes.
+    \vspace{0.5cm}
+
+    \item \textbf{Symétrie verticale}\\
+    Lorsque la largeur finale du labyrinthe est impaire, la symétrie est réalisée par rapport à la colonne de cellules la plus à droite du labyrinthe initial.
+    Cette colonne devient l’axe de symétrie.
+    Lorsque la largeur finale est paire,l’approche la plus intuitive consisterait à réaliser une symétrie par rapport au mur droit. Ce qui aurait pour effet de créer une ligne continue au centre du labyrinthe final.
+    Pour éviter ce problème, nous avons choisi d’appliquer la même méthode que pour le cas impair, en effectuant la symétrie par rapport à la colonne de cellules droite.
+    Une fois la symétrie réalisée, la colonne centrale correspondant à l’axe de symétrie est supprimée.
+    
+\end{itemize}
+\section{Exemple}
+
+\begin{figure}[H]
+    \begin{minipage}{0.5\textwidth}
+        \centering
+        \includegraphics[width=0.7\linewidth]{assets/labyrinthe base.png}
+        \vspace{-0.5cm}
+        \caption{Labyrinthe parfait}
+        \label{fig:Labyrinthe parfait}
+    \end{minipage}
+    % \hfill
+    \begin{minipage}{0.5\textwidth}
+        \centering
+        \includegraphics[width=0.7\linewidth]{assets/labyrinthe proba.png}
+        \vspace{-0.5cm}
+        \caption{Labyrinthe pondéré}
+        \label{fig:Labyrinthe pondéré}
+    \end{minipage}
+    \vspace{1 cm}
+
+    \begin{minipage}{0.5\textwidth}
+        \centering
+        \includegraphics[width=0.7\linewidth]{assets/labyrinthe sans impasse.png}
+        \vspace{-0.5cm}
+        \caption{Labyrinthe cyclique}
+        \label{fig:Labyrinthe cyclique}
+    \end{minipage}
+    \begin{minipage}{0.519\textwidth}
+        \centering
+        \includegraphics[width=0.7\linewidth]{assets/labyrinthe symetrie.png}
+        \vspace{-0.5cm}
+        \caption{Labyrinthe symétrique}
+        \label{fig:Labyrinthe symétrique}
+    \end{minipage}
+     \vspace{1cm}
+
+    \begin{minipage}{0.5\textwidth}
+        \centering
+        \includegraphics[width=0.7\textwidth]{assets/labyrinthe ghosthouse zonesfermes tunels.png}
+        \vspace{-0.5cm}
+        \caption{Labyrinthe non connexe}
+        \label{fig:Labyrinthe innaccesible}
+    \end{minipage}
+    \begin{minipage}{0.519\textwidth}
+        \centering
+        \includegraphics[width=0.7\linewidth]{assets/labyrinthe casse.png}
+        \vspace{-0.5cm}
+        \caption{Labyrinthe final}
+        \label{fig:Labyrinthe final}
+    \end{minipage}
+\end{figure}
 
 % ================================================================================================
-\chapter{Conception et Implémentation}
 
 
 \end{document}

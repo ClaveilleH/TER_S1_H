@@ -1,0 +1,112 @@
+% A small Beamer style package to standardize colors, fonts and a simple title slide.
+\mode<presentation>
+
+% Define a couple of project colors used below.
+\RequirePackage{xcolor}
+\definecolor{accent}{RGB}{50,134,255} % blue accent
+% Secondary accent color used by some templates (links, subsections in TOC)
+\definecolor{accent2}{RGB}{100,170,255} % lighter blue
+\definecolor{dark}{RGB}{40,40,40}     % near-black for text
+
+\definecolor{yellow}{RGB}{255,204,0}  % yellow for highlighting
+\definecolor{green}{RGB}{50,153,51}     % green for success
+\definecolor{red}{RGB}{255,51,51}       % red for errors
+% -------------------- Title page --------------------
+\def\insertsubtitle{}
+% Use single #1 here: this 
+% \\renewcommand takes one argument, so inside its replacement text
+% the parameter token for that argument is #1 (not ##1). Using ##1
+% produced an illegal parameter token when \gdef tried to set \inserttitle.
+\renewcommand{\title}[1]{\gdef\inserttitle{#1}\@ifundefined{insertsubtitle}{}{} }
+\newcommand{\subtitlex}[1]{\gdef\insertsubtitle{#1}}
+
+
+\setbeamertemplate{title page}{%
+\vbox{%
+\vspace{1em}
+\begin{centering}
+{\usebeamerfont{title}\Huge\inserttitle}\par\vspace{0.8em}
+{\usebeamerfont{subtitle}\large\insertsubtitle}\par\vspace{1.2em}
+{\usebeamerfont{author}\insertauthor}\par\vspace{0.3em}
+{\usebeamerfont{date}\insertdate}\par
+\end{centering}
+}
+}
+
+
+% -------------------- Frame footline --------------------
+% Make the footline boxes use the accent color (blue) with white text.
+% This makes the footline appear blue across the bottom.
+\setbeamercolor{author in head/foot}{fg=white,bg=accent}
+\setbeamercolor{title in head/foot}{fg=white,bg=accent}
+\setbeamercolor{page in head/foot}{fg=white,bg=accent}
+\setbeamertemplate{footline}{%
+\leavevmode%
+\hbox{%
+    \begin{beamercolorbox}[wd=0.33\paperwidth,ht=2.5ex,dp=1ex,left]{author in head/foot}%
+    \hspace{1ex}\insertshortauthor
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.34\paperwidth,ht=2.5ex,dp=1ex,center]{title in head/foot}%
+    \insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.33\paperwidth,ht=2.5ex,dp=1ex,right]{page in head/foot}%
+    \insertframenumber{} / \inserttotalframenumber\hspace{1ex}
+    \end{beamercolorbox}}
+}
+
+
+% -------------------- Block styling --------------------
+\setbeamertemplate{blocks}[rounded]
+\setbeamercolor{block title}{fg=white,bg=accent}
+% \setbeamercolor{block body}{fg=dark,bg=white}
+\setbeamercolor{block body}{fg=dark,bg=yellow!15}
+
+
+
+% -------------------- Code highlighting (listings) --------------------
+\RequirePackage{listings}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single}
+
+
+% -------------------- Helpers --------------------
+\newcommand{\code}[1]{\texttt{#1}}
+
+% prérequis : couleurs et underline "jolie"
+\usepackage{xcolor}           % si pas déjà chargé
+\usepackage[normalem]{ulem}   % fournit \uline (soulignement propre)
+
+
+% -------------------- Pseudocode
+
+% --- Algorithmes / pseudocode ---
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+
+
+% --- Style cohérent avec ton thème ---
+% \algrenewcommand\algorithmicwhile{\textbf{tant que}}
+% \algrenewcommand\algorithmicdo{\textbf{faire}}
+% \algrenewcommand\algorithmicif{\textbf{si}}
+% \algrenewcommand\algorithmicthen{\textbf{alors}}
+% \algrenewcommand\algorithmicelse{\textbf{sinon}}
+% \algrenewcommand\algorithmicend{\textbf{fin}}
+
+\algrenewcommand\algorithmicrequire{\textbf{Entrée:}}
+\algrenewcommand\algorithmicensure{\textbf{Sortie:}}
+\algrenewcommand\algorithmicfor{\textbf{pour}}
+\algrenewcommand\algorithmicforall{\textbf{pour chaque}}
+\algrenewcommand\algorithmicdo{\textbf{faire}}
+\algrenewcommand\algorithmicwhile{\textbf{tant que}}
+\algrenewcommand\algorithmicif{\textbf{si}}
+\algrenewcommand\algorithmicthen{\textbf{alors}}
+\algrenewcommand\algorithmicelse{\textbf{sinon}}
+\algrenewcommand\algorithmicend{\textbf{fin}}
+\algrenewcommand\algorithmicreturn{\textbf{retourner}}
+
+% commande robuste : texte normal + ligne soulignée en rouge
+\DeclareRobustCommand{\reduline}[1]{%
+  \uline{\textcolor{red}{\phantom{#1}}}\llap{#1}%
+}
+
+
+

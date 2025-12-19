@@ -1,0 +1,83 @@
+\headcommand {\slideentry {0}{0}{1}{1/1}{}{0}}
+\headcommand {\beamer@framepages {1}{1}}
+\headcommand {\slideentry {0}{0}{2}{2/2}{}{0}}
+\headcommand {\beamer@framepages {2}{2}}
+\headcommand {\beamer@sectionpages {1}{2}}
+\headcommand {\beamer@subsectionpages {1}{2}}
+\headcommand {\sectionentry {1}{Contexte et objectif}{3}{Contexte et objectif}{0}}
+\headcommand {\beamer@subsectionpages {3}{2}}
+\headcommand {\beamer@subsectionentry {0}{1}{1}{3}{Présentation du projet}}
+\headcommand {\slideentry {1}{1}{1}{3/3}{Présentation du projet}{0}}
+\headcommand {\beamer@framepages {3}{3}}
+\headcommand {\beamer@sectionpages {3}{3}}
+\headcommand {\beamer@subsectionpages {3}{3}}
+\headcommand {\sectionentry {2}{Génération du labyrinthe}{4}{Génération du labyrinthe}{0}}
+\headcommand {\beamer@sectionpages {4}{3}}
+\headcommand {\beamer@subsectionpages {4}{3}}
+\headcommand {\sectionentry {3}{Cloud}{4}{Cloud}{0}}
+\headcommand {\beamer@subsectionpages {4}{3}}
+\headcommand {\beamer@subsectionentry {0}{3}{1}{4}{MongoDB}}
+\headcommand {\slideentry {3}{1}{1}{4/4}{MongoDB}{0}}
+\headcommand {\beamer@framepages {4}{4}}
+\headcommand {\beamer@subsectionpages {4}{4}}
+\headcommand {\beamer@subsectionentry {0}{3}{2}{5}{API}}
+\headcommand {\slideentry {3}{2}{1}{5/10}{API}{0}}
+\headcommand {\beamer@framepages {5}{10}}
+\headcommand {\slideentry {3}{2}{2}{11/11}{API}{0}}
+\headcommand {\beamer@framepages {11}{11}}
+\headcommand {\slideentry {3}{2}{3}{12/12}{API}{0}}
+\headcommand {\beamer@framepages {12}{12}}
+\headcommand {\beamer@subsectionpages {5}{12}}
+\headcommand {\beamer@subsectionentry {0}{3}{3}{13}{CI/CD}}
+\headcommand {\slideentry {3}{3}{1}{13/14}{CI/CD}{0}}
+\headcommand {\beamer@framepages {13}{14}}
+\headcommand {\beamer@sectionpages {4}{14}}
+\headcommand {\beamer@subsectionpages {13}{14}}
+\headcommand {\sectionentry {4}{Client}{15}{Client}{0}}
+\headcommand {\slideentry {4}{0}{1}{15/15}{}{0}}
+\headcommand {\beamer@framepages {15}{15}}
+\headcommand {\slideentry {4}{0}{2}{16/16}{}{0}}
+\headcommand {\beamer@framepages {16}{16}}
+\headcommand {\slideentry {4}{0}{3}{17/17}{}{0}}
+\headcommand {\beamer@framepages {17}{17}}
+\headcommand {\slideentry {4}{0}{4}{18/18}{}{0}}
+\headcommand {\beamer@framepages {18}{18}}
+\headcommand {\slideentry {4}{0}{5}{19/19}{}{0}}
+\headcommand {\beamer@framepages {19}{19}}
+\headcommand {\slideentry {4}{0}{6}{20/20}{}{0}}
+\headcommand {\beamer@framepages {20}{20}}
+\headcommand {\slideentry {4}{0}{7}{21/21}{}{0}}
+\headcommand {\beamer@framepages {21}{21}}
+\headcommand {\slideentry {4}{0}{8}{22/22}{}{0}}
+\headcommand {\beamer@framepages {22}{22}}
+\headcommand {\slideentry {4}{0}{9}{23/23}{}{0}}
+\headcommand {\beamer@framepages {23}{23}}
+\headcommand {\beamer@sectionpages {15}{23}}
+\headcommand {\beamer@subsectionpages {15}{23}}
+\headcommand {\sectionentry {5}{Enregistrement des parties}{24}{Enregistrement des parties}{0}}
+\headcommand {\beamer@sectionpages {24}{23}}
+\headcommand {\beamer@subsectionpages {24}{23}}
+\headcommand {\sectionentry {6}{IA}{24}{IA}{0}}
+\headcommand {\beamer@subsectionpages {24}{23}}
+\headcommand {\beamer@subsectionentry {0}{6}{1}{24}{Structure de BaseAgent}}
+\headcommand {\slideentry {6}{1}{1}{24/24}{Structure de BaseAgent}{0}}
+\headcommand {\beamer@framepages {24}{24}}
+\headcommand {\beamer@subsectionpages {24}{24}}
+\headcommand {\beamer@subsectionentry {0}{6}{2}{25}{Sous-classes des fantômes}}
+\headcommand {\slideentry {6}{2}{1}{25/25}{Sous-classes des fantômes}{0}}
+\headcommand {\beamer@framepages {25}{25}}
+\headcommand {\beamer@subsectionpages {25}{25}}
+\headcommand {\beamer@subsectionentry {0}{6}{3}{26}{PacmanAgent}}
+\headcommand {\slideentry {6}{3}{1}{26/26}{PacmanAgent}{0}}
+\headcommand {\beamer@framepages {26}{26}}
+\headcommand {\beamer@subsectionpages {26}{26}}
+\headcommand {\beamer@subsectionentry {0}{6}{4}{27}{Algorithmes et heuristiques}}
+\headcommand {\slideentry {6}{4}{1}{27/27}{Algorithmes et heuristiques}{0}}
+\headcommand {\beamer@framepages {27}{27}}
+\headcommand {\slideentry {6}{4}{2}{28/28}{Algorithmes et heuristiques}{0}}
+\headcommand {\beamer@framepages {28}{28}}
+\headcommand {\beamer@partpages {1}{28}}
+\headcommand {\beamer@subsectionpages {29}{28}}
+\headcommand {\beamer@sectionpages {29}{28}}
+\headcommand {\beamer@documentpages {28}}
+\headcommand {\gdef \inserttotalframenumber {22}}

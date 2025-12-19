@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2025.11.7)  18 DEC 2025 11:48
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2025.11.7)  19 DEC 2025 10:55
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -883,39 +883,52 @@ Package: titlesec 2023/10/27 v2.16 Sectioning titles
 \titlewidth=\dimen303
 \titlewidthlast=\dimen304
 \titlewidthfirst=\dimen305
-)) (./rapport.aux)
+))
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.meta.
+code.tex
+File: pgflibraryarrows.meta.code.tex 2023-01-15 v3.1.10 (3.1.10)
+\pgfarrowinset=\dimen306
+\pgfarrowlength=\dimen307
+\pgfarrowwidth=\dimen308
+\pgfarrowlinewidth=\dimen309
+)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tik
+zlibrarypositioning.code.tex
+File: tikzlibrarypositioning.code.tex 2023-01-15 v3.1.10 (3.1.10)
+) (./rapport.aux)
 \openout1 = `rapport.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Info: Redefining \degres on input line 22.
-LaTeX Info: Redefining \up on input line 22.
- (/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Info: Redefining \degres on input line 26.
+LaTeX Info: Redefining \up on input line 26.
+
+(/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
 \scratchcounter=\count340
-\scratchdimen=\dimen306
+\scratchdimen=\dimen310
 \scratchbox=\box73
 \nofMPsegments=\count341
 \nofMParguments=\count342
 \everyMPshowfont=\toks51
 \MPscratchCnt=\count343
-\MPscratchDim=\dimen307
+\MPscratchDim=\dimen311
 \MPnumerator=\count344
 \makeMPintoPDFobject=\count345
 \everyMPtoPDFconversion=\toks52
@@ -928,7 +941,7 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
-Package hyperref Info: Link coloring OFF on input line 22.
+Package hyperref Info: Link coloring OFF on input line 26.
 
 (./rapport.out) (./rapport.out)
 \@outlinefile=\write4
@@ -973,51 +986,51 @@ s been generated with the most recent feature set (\pgfplotsset{compat=1.18}).
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-<assets/logo.png, id=75, 250.536pt x 105.7551pt>
+<assets/logo.png, id=67, 250.536pt x 105.7551pt>
 File: assets/logo.png Graphic file (type png)
 <use assets/logo.png>
-Package pdftex.def Info: assets/logo.png  used on input line 29.
+Package pdftex.def Info: assets/logo.png  used on input line 33.
 (pdftex.def)             Requested size: 455.24411pt x 192.16797pt.
 [1
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf/fonts/enc/
 dvips/lm/lm-ec.enc} <./assets/logo.png>] (./rapport.toc
-LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 5
+LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 4
 .
 
 (/usr/share/texmf/tex/latex/lm/ot1lmr.fd
 File: ot1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for OML+lmm on input line 5
+LaTeX Font Info:    Trying to load font information for OML+lmm on input line 4
 .
 
 (/usr/share/texmf/tex/latex/lm/omllmm.fd
 File: omllmm.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 
-5.
+4.
 
 (/usr/share/texmf/tex/latex/lm/omslmsy.fd
 File: omslmsy.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 
-5.
+4.
 
 (/usr/share/texmf/tex/latex/lm/omxlmex.fd
 File: omxlmex.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <12> on input line 5.
+(Font)              <12> on input line 4.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <8> on input line 5.
+(Font)              <8> on input line 4.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <6> on input line 5.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 5.
+(Font)              <6> on input line 4.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 4.
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 5.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 4.
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
@@ -1030,11 +1043,17 @@ pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has
 been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.54 \newpage
+l.58 \newpage
               [1
 
 ]
 Chapitre 1.
+
+Overfull \hbox (640.7836pt too wide) in paragraph at lines 67--68
+[]\T1/lmr/m/n/12 ==============================================================
+======================================================== 
+ []
+
 [2
 
 ]
@@ -1042,129 +1061,225 @@ Chapitre 2.
 [3
 
 ]
-Chapitre 3.
-[4
+Underfull \hbox (badness 1383) in paragraph at lines 107--107
+\T1/lmr/m/n/12 avec un Mi-ni-Max et des
+ []
 
-]
-Chapitre 4.
-<assets/affichage_turtle.png, id=119, 391.4625pt x 733.74126pt>
+[4{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathit.enc}
+pdfTeX warning (ext4): destination with the same identifier (name{table.2.1}) h
+as been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.124 
+      ] [5]
+Chapitre 3.
+<assets/affichage_turtle.png, id=117, 391.4625pt x 733.74126pt>
 File: assets/affichage_turtle.png Graphic file (type png)
 <use assets/affichage_turtle.png>
-Package pdftex.def Info: assets/affichage_turtle.png  used on input line 90.
+Package pdftex.def Info: assets/affichage_turtle.png  used on input line 171.
 (pdftex.def)             Requested size: 91.04742pt x 170.64906pt.
-<assets/affichage_turtle_color.png, id=120, 391.4625pt x 733.74126pt>
+<assets/affichage_turtle_color.png, id=118, 391.4625pt x 733.74126pt>
 File: assets/affichage_turtle_color.png Graphic file (type png)
 <use assets/affichage_turtle_color.png>
 Package pdftex.def Info: assets/affichage_turtle_color.png  used on input line 
-97.
+178.
 (pdftex.def)             Requested size: 91.04742pt x 170.64906pt.
-<assets/affichage_pygame.png, id=121, 807.015pt x 605.26125pt>
+<assets/affichage_pygame.png, id=119, 807.015pt x 605.26125pt>
 File: assets/affichage_pygame.png Graphic file (type png)
 <use assets/affichage_pygame.png>
-Package pdftex.def Info: assets/affichage_pygame.png  used on input line 113.
+Package pdftex.def Info: assets/affichage_pygame.png  used on input line 194.
 (pdftex.def)             Requested size: 250.38564pt x 188.57364pt.
-[5
+[6
 
 
-pdfTeX warning (ext4): destination with the same identifier (name{figure.4.1}) 
+pdfTeX warning (ext4): destination with the same identifier (name{figure.3.1}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.116 \end{figure}
+l.197 \end{figure}
                    <./assets/affichage_turtle.png> <./assets/affichage_turtle_c
 olor.png>]
-<assets/affichage_menu1.png, id=132, 1408.26125pt x 804.00375pt>
+<assets/affichage_menu1.png, id=130, 1408.26125pt x 804.00375pt>
 File: assets/affichage_menu1.png Graphic file (type png)
 <use assets/affichage_menu1.png>
-Package pdftex.def Info: assets/affichage_menu1.png  used on input line 134.
+Package pdftex.def Info: assets/affichage_menu1.png  used on input line 215.
 (pdftex.def)             Requested size: 227.62206pt x 129.94365pt.
-<assets/affichage_menu2.png, id=133, 1408.26125pt x 804.00375pt>
+<assets/affichage_menu2.png, id=131, 1408.26125pt x 804.00375pt>
 File: assets/affichage_menu2.png Graphic file (type png)
 <use assets/affichage_menu2.png>
-Package pdftex.def Info: assets/affichage_menu2.png  used on input line 142.
+Package pdftex.def Info: assets/affichage_menu2.png  used on input line 223.
 (pdftex.def)             Requested size: 227.62206pt x 129.94365pt.
-<assets/affichage_final.png, id=134, 1407.2575pt x 803.0pt>
+<assets/affichage_final.png, id=132, 1407.2575pt x 803.0pt>
 File: assets/affichage_final.png Graphic file (type png)
 <use assets/affichage_final.png>
-Package pdftex.def Info: assets/affichage_final.png  used on input line 149.
+Package pdftex.def Info: assets/affichage_final.png  used on input line 230.
 (pdftex.def)             Requested size: 227.62206pt x 129.87944pt.
-<assets/affichage_arrondi.png, id=135, 252.945pt x 139.52126pt>
+<assets/affichage_arrondi.png, id=133, 252.945pt x 139.52126pt>
 File: assets/affichage_arrondi.png Graphic file (type png)
 <use assets/affichage_arrondi.png>
-Package pdftex.def Info: assets/affichage_arrondi.png  used on input line 156.
+Package pdftex.def Info: assets/affichage_arrondi.png  used on input line 237.
 (pdftex.def)             Requested size: 236.2704pt x 130.3261pt.
 
-Overfull \hbox (2.61107pt too wide) in paragraph at lines 132--161
+Overfull \hbox (2.61107pt too wide) in paragraph at lines 213--242
 []$[]$ $[]$
  []
 
 
-Overfull \hbox (11.25941pt too wide) in paragraph at lines 132--161
+Overfull \hbox (11.25941pt too wide) in paragraph at lines 213--242
 []$ $[]$ 
  []
 
-[6
+[7
+pdfTeX warning (ext4): destination with the same identifier (name{figure.3.2}) 
+has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.242 \end{figure}
+                   <./assets/affichage_pygame.png>] [8
+pdfTeX warning (ext4): destination with the same identifier (name{figure.3.3}) 
+has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.248 \chapter
+              {Génération de labyrinthe}
+pdfTeX warning (ext4): destination with the same identifier (name{figure.3.4}) 
+has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.248 \chapter
+              {Génération de labyrinthe}
+pdfTeX warning (ext4): destination with the same identifier (name{figure.3.5}) 
+has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.248 \chapter
+              {Génération de labyrinthe}
+pdfTeX warning (ext4): destination with the same identifier (name{figure.3.6}) 
+has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.248 \chapter
+              {Génération de labyrinthe} <./assets/affichage_menu1.png> <./as
+sets/affichage_menu2.png> <./assets/affichage_final.png> <./assets/affichage_ar
+rondi.png>]
+Chapitre 4.
+[9
+
+]
+<assets/labyrinthe base.png, id=160, 434.8245pt x 434.8245pt>
+File: assets/labyrinthe base.png Graphic file (type png)
+<use assets/labyrinthe base.png>
+Package pdftex.def Info: assets/labyrinthe base.png  used on input line 314.
+(pdftex.def)             Requested size: 159.33473pt x 159.33661pt.
+<assets/labyrinthe proba.png, id=161, 425.79076pt x 430.60875pt>
+File: assets/labyrinthe proba.png Graphic file (type png)
+<use assets/labyrinthe proba.png>
+Package pdftex.def Info: assets/labyrinthe proba.png  used on input line 322.
+(pdftex.def)             Requested size: 159.33473pt x 161.1362pt.
+
+Overfull \hbox (2.61107pt too wide) in paragraph at lines 312--328
+[]$[]$ $[]$
+ []
+
+<assets/labyrinthe sans impasse.png, id=162, 428.802pt x 430.60875pt>
+File: assets/labyrinthe sans impasse.png Graphic file (type png)
+<use assets/labyrinthe sans impasse.png>
+Package pdftex.def Info: assets/labyrinthe sans impasse.png  used on input line
+ 331.
+(pdftex.def)             Requested size: 159.33473pt x 160.00607pt.
+<assets/labyrinthe symetrie.png, id=163, 425.79076pt x 429.40425pt>
+File: assets/labyrinthe symetrie.png Graphic file (type png)
+<use assets/labyrinthe symetrie.png>
+Package pdftex.def Info: assets/labyrinthe symetrie.png  used on input line 338
+.
+(pdftex.def)             Requested size: 165.38855pt x 166.7921pt.
+
+Overfull \hbox (11.25941pt too wide) in paragraph at lines 329--344
+[]$[]$ $[]$
+ []
+
+<assets/labyrinthe ghosthouse zonesfermes tunels.png, id=164, 431.81325pt x 434
+.8245pt>
+File: assets/labyrinthe ghosthouse zonesfermes tunels.png Graphic file (type pn
+g)
+<use assets/labyrinthe ghosthouse zonesfermes tunels.png>
+Package pdftex.def Info: assets/labyrinthe ghosthouse zonesfermes tunels.png  u
+sed on input line 347.
+(pdftex.def)             Requested size: 159.33473pt x 160.45126pt.
+<assets/labyrinthe casse.png, id=165, 414.348pt x 397.485pt>
+File: assets/labyrinthe casse.png Graphic file (type png)
+<use assets/labyrinthe casse.png>
+Package pdftex.def Info: assets/labyrinthe casse.png  used on input line 354.
+(pdftex.def)             Requested size: 165.38855pt x 158.6576pt.
+
+Overfull \hbox (11.25941pt too wide) in paragraph at lines 345--359
+[]$[]$ $[]$ 
+ []
+
+[10] [11
+pdfTeX warning (ext4): destination with the same identifier (name{figure.4.1}) 
+has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.364 \end{document}
+                    
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.2}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.161 \end{figure}
-                   <./assets/affichage_pygame.png>] [7
+l.364 \end{document}
+                    
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.3}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.168 \chapter
-              {PARTIE Jade}
+l.364 \end{document}
+                    
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.4}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.168 \chapter
-              {PARTIE Jade}
+l.364 \end{document}
+                    
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.5}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.168 \chapter
-              {PARTIE Jade}
+l.364 \end{document}
+                    
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4.6}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.168 \chapter
-              {PARTIE Jade} <./assets/affichage_menu1.png> <./assets/affichage_
-menu2.png> <./assets/affichage_final.png> <./assets/affichage_arrondi.png>]
-Chapitre 5.
-[8
-
-]
-Chapitre 6.
-[9
-
-] (./rapport.aux)
+l.364 \end{document}
+                     <./assets/labyrinthe base.png> <./assets/labyrinthe proba.
+png> <./assets/labyrinthe sans impasse.png> <./assets/labyrinthe symetrie.png> 
+<./assets/labyrinthe ghosthouse zonesfermes tunels.png> <./assets/labyrinthe ca
+sse.png>] (./rapport.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
 Package rerunfilecheck Info: File `rapport.out' has not changed.
-(rerunfilecheck)             Checksum: 87C4470CCD3F85BAA7F3BA1E4AB9C3FE;2923.
+(rerunfilecheck)             Checksum: D5FE791CDF1170BCF8A1FE2D41EB1AFA;2267.
  ) 
 Here is how much of TeX's memory you used:
- 35697 strings out of 476080
- 813203 string characters out of 5792744
- 1932975 words of memory out of 5000000
- 57116 multiletter control sequences out of 15000+600000
- 598206 words of font info for 63 fonts, out of 8000000 for 9000
+ 36109 strings out of 476080
+ 824807 string characters out of 5792744
+ 1934975 words of memory out of 5000000
+ 57511 multiletter control sequences out of 15000+600000
+ 603741 words of font info for 64 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 129i,11n,129p,771b,609s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 129i,12n,129p,789b,609s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/ty
-pe1/public/lm/lmcsc10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr12.pfb></u
-sr/share/texmf/fonts/type1/public/lm/lmr17.pfb>
-Output written on rapport.pdf (10 pages, 266756 bytes).
+pe1/public/lm/lmbxi10.pfb></usr/share/texmf/fonts/type1/public/lm/lmcsc10.pfb><
+/usr/share/texmf/fonts/type1/public/lm/lmmi12.pfb></usr/share/texmf/fonts/type1
+/public/lm/lmr12.pfb></usr/share/texmf/fonts/type1/public/lm/lmr17.pfb></usr/sh
+are/texmf/fonts/type1/public/lm/lmri12.pfb>
+Output written on rapport.pdf (12 pages, 381816 bytes).
 PDF statistics:
- 195 PDF objects out of 1000 (max. 8388607)
- 156 compressed objects within 2 object streams
- 34 named destinations out of 1000 (max. 500000)
- 195 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 231 PDF objects out of 1000 (max. 8388607)
+ 172 compressed objects within 2 object streams
+ 41 named destinations out of 1000 (max. 500000)
+ 209 words of extra memory for PDF output out of 10000 (max. 10000000)
 

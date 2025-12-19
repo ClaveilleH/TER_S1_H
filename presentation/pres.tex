@@ -1,0 +1,284 @@
+\documentclass{pres}
+
+\title{Travaux d'Etudes et de Recherche S1}
+\subtitlex{Presentation Finale}
+\author{FRELAT Jade\\CLAVEILLE Hugo\\CUVILLIEZ Fiona}
+\date{\today}
+
+
+\begin{document}
+
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+
+\begin{frame}{Plan}
+    % Personnalisation
+    \setbeamercolor{section in toc}{fg=accent,bg=white}
+    \setbeamercolor{subsection in toc}{fg=accent2,bg=white}
+    \setbeamerfont{section in toc}{series=\bfseries}
+    \setbeamerfont{subsection in toc}{size=\small}
+
+    \setbeamertemplate{section in toc}[sections numbered]
+    %   \setbeamertemplate{subsection in toc}[subsections numbered]
+    \setbeamertemplate{subsection in toc}[ball unnumbered] 
+    % Table of contents - afficher uniquement les sections (pas les subsections)
+    \setcounter{tocdepth}{1}
+\tableofcontents
+\end{frame}
+
+
+%====================================== Présentation objectif ======================================%
+\section{Contexte et objectif}
+
+\subsection{Présentation du projet}
+
+\begin{frame}{Présentation du projet}
+\begin{block}{Entrées}
+    \begin{itemize}
+        \item Un entier T, le temps du plongeon.
+        \item Un entier N, le nombre de figures disponibles.
+        \item Une liste de figures, chacune composée d'un score et d'une durée : (durée, score)
+    \end{itemize}
+\end{block}
+\end{frame}
+
+
+%====================================================
+\section{Génération du labyrinthe}
+
+
+%====================================================
+\section{Cloud}
+
+\subsection{MongoDB}
+\begin{frame}{Enregistrement}
+\begin{figure}[H]
+    \includegraphics[trim=0 80 0 100,clip,width=0.55\textwidth]{assets/mongodb.png}
+\end{figure}
+\begin{block}{Json}
+    \begin{itemize}
+        \item ``\_id'' : identifiant unique
+        \item ``AdjList'' : Liste d'adjacence généré
+        \item ``width'' \& ``height'' : dimensions du labyrinthe
+        \item ``wrapCell1'' \& ``wrapCell2'' : coordonnées des cellules de téléportation
+        \item ``closedSpaces'' : liste des zones fermées
+        \item ``ghostHouse'' : coordonnées de la ghost house
+        \item ``ghostDoors'' : liste des portes de la ghost house
+        \item ``rating'' : score donné au labyrinthe
+    \end{itemize}
+\end{block}
+\end{frame}
+
+\subsection{API}
+\begin{frame}{API}
+    \setbeamercolor{block title}{fg=white,bg=red!80!black}
+    \begin{block}{URL}
+        https://pacmaze-s1-h.onrender.com/
+    \end{block}
+    \setbeamercolor{block title}{fg=white,bg=accent}
+    \begin{block}{Requêtes}
+        \begin{itemize}
+            \item \textbf{/get\_lab\_list} : \texttt{GET}  : liste des id de labyrinthes
+            \pause
+            \item \textbf{/get\_lab/$<$id$>$} : \texttt{GET}  : récupération d'un labyrinthe via son id
+            \pause
+            \item \textbf{/get\_lab/} : \texttt{GET}  : génération d'un nouveau labyrinthe
+            \pause
+            \item \textbf{/rate/$<$id$>$} : \texttt{POST}  : enregistrement du score donné
+            \pause
+            \item \textbf{/record/$<$maze\_ident$>$} : \texttt{POST}  : enregistrement des mouvements
+            \pause
+            \item \textbf{/replay/$<$maze\_ident$>$} : \texttt{GET}  : récupération des mouvements enregistrés
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+\begin{frame}{API - Exemple}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.8\textwidth]{assets/api_example.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{API - Exemple (suite)}
+    \begin{minipage}{0.48\textwidth}
+        \begin{figure}[H]
+            \includegraphics[width=\textwidth]{assets/api_example.png}
+        \end{figure}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \begin{figure}[H]
+            \includegraphics[width=\textwidth]{assets/api_example2.png}
+        \end{figure}
+    \end{minipage}
+\end{frame}
+
+\subsection{CI/CD}
+\begin{frame}{CI/CD}
+    \begin{figure}[H]
+        \begin{minipage}{0.2\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{assets/action.png}
+        \end{minipage}\hfill
+        \begin{minipage}{0.75\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{assets/workflow.png}
+        \end{minipage}
+    \end{figure}
+    \pause
+    \begin{itemize}
+        \item Tests automatiques à chaque push sur la branche main
+        \item Déploiement automatique sur Render à chaque push sur la branche main
+    \end{itemize}
+\end{frame}
+
+
+%====================================================
+\section{Client}
+
+
+
+
+\begin{frame}[fragile]{Client}
+    \begin{itemize}
+        \item Architecture \& Héritage
+        \item Affichage
+        \item Déplacements / Gestion des collisions
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Architecture}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=0.6\textwidth]{assets/main simplifié.png}
+    \caption{UML main}
+    \label{fig:uml_main}
+\end{figure}
+\end{frame}
+
+
+\begin{frame}[fragile]{Architecture}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=\textwidth]{assets/game simplifie_2.png}
+    \caption{UML game}
+    \label{fig:uml_game}
+\end{figure}
+\end{frame}
+
+% \begin{frame}[fragile]{Client}
+% \begin{figure}[H]
+%     \centering
+%     % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+%     \includegraphics[width=1\textwidth]{assets/jeu.png}
+%     \caption{design jeu}
+%     \label{fig:design_jeu}
+% \end{figure}
+% \end{frame}
+
+
+\begin{frame}[fragile]{Héritage}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=\textwidth]{assets/heritage.png}
+    \caption{Héritage}
+    \label{fig:héritage}
+\end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{Premier Affichage}
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.28\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/affichage_turtle.png}
+        \caption{Classique}
+    \end{minipage}
+    \hspace{2cm}
+    \begin{minipage}{0.28\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/affichage_turtle_color.png}
+        \caption{Coloré}
+    \end{minipage}
+    \caption{Turtle}
+\end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{Pygame}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[trim={3 0 3 5},clip,width=\textwidth]{assets/affichage_pygame.png}
+    \caption{Main Menu}
+    \label{fig:héritage}
+\end{figure}
+\end{frame}
+
+
+\begin{frame}[fragile]{Affichage Final}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=\textwidth]{assets/affichage_menu1.png}
+    \caption{Main Menu}
+    \label{fig:héritage}
+\end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{Affichage Final}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=\textwidth]{assets/affichage_menu2.png}
+    \caption{Menu de sélection de labyrinthe}
+    \label{fig:héritage}
+\end{figure}
+\end{frame}
+
+\begin{frame}[fragile]{Affichage}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[trim={<gauche> <bas> <droite> <haut>},clip]{fichier}
+    \includegraphics[width=\textwidth]{assets/affichage_final.png}
+    \caption{Jeu}
+    \label{fig:héritage}
+\end{figure}
+\end{frame}
+
+
+%====================================================
+\section{Enregistrement des parties}
+
+
+%====================================================
+\section{IA}
+\subsection{Structure de BaseAgent}
+\begin{frame}{BaseAgent}
+texte
+\end{frame}
+\subsection{Sous-classes des fantômes}
+\begin{frame}{Sous-classes des fantômes}
+texte
+\end{frame}
+\subsection{PacmanAgent}
+\begin{frame}{PacmanAgent}
+texte
+\end{frame}
+\subsection{Algorithmes et heuristiques}
+\begin{frame}{Algorithmes de recherche de chemin}
+texte
+\end{frame}
+\begin{frame}{Algorithmes décisionnels avec heuristiques}
+texte
+\end{frame}
+
+
+%====================================================
+\section{Conclusion}
+\end{document}/home/hugo/Documents/Cours/Master/S1/PC/OralFinal/presentation/assets
